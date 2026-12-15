@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { totalEur } from '../domain/value'
+import { COIN_FINE_GRAMS, totalEur } from '../domain/value'
 import { convertPrototype, ImportError, parsePrototypeJson } from './prototype'
 import sample from './__fixtures__/prototype-sample.json'
 
 const text = JSON.stringify(sample)
 
-/** Prototipteki calc() fonksiyonunun toplamı, aynı girdilerle elle hesaplanmış. */
+/** Prototipteki calc() fonksiyonunun toplamı, aynı girdilerle elle hesaplanmış.
+ *  Tek fark: çeyrek/yarım/tam fiyatı artık gram fiyatından türetiliyor. */
 function prototypeTotal(v: typeof sample.values, excluded: Record<string, boolean>) {
-  const gold = v.gTam * v.pTam + v.gYarim * v.pYarim + v.gCeyrek * v.pCeyrek + v.gGram * v.pGram + v.gBil * v.pBil
+  const c = (u: keyof typeof COIN_FINE_GRAMS) => v.pGram * COIN_FINE_GRAMS[u]
+  const gold = v.gTam * c('tam') + v.gYarim * c('yarim') + v.gCeyrek * c('ceyrek') + v.gGram * v.pGram + v.gBil * v.pBil
   const ronPart = Math.max(v.ronFund - (v.btInv + v.btPL) * v.eurRon, 0)
   const groups: Record<string, number> = {
     ana: v.bankEur + v.ron / v.eurRon,
@@ -88,5 +90,12 @@ describe('importAny', async () => {
   })
   it('bozuk yedeği reddeder', () => {
     expect(() => importAny('{"format":"fintrack","version":1}')).toThrow(ImportError)
+  })
+})
+
+describe('ziynet altını fiyatı', () => {
+  it('çeyrek gram fiyatının ~1,607 katı, tam = 4 çeyrek', () => {
+    expect(COIN_FINE_GRAMS.ceyrek).toBeCloseTo(1.6067, 3)
+    expect(COIN_FINE_GRAMS.tam).toBeCloseTo(4 * COIN_FINE_GRAMS.ceyrek, 9)
   })
 })

@@ -121,7 +121,7 @@
     },
     "rates": {
       "title": "Kurlar ve altın fiyatları",
-      "help": "Kurlar her açılışta ECB'den güncellenir; burada elle düzeltebilirsin. Altın alış fiyatlarını şimdilik elle gir (otomatik fiyat 3. haftada).",
+      "help": "Kurlar her açılışta ECB'den güncellenir; burada elle düzeltebilirsin. Gram (24 ayar) ve bilezik alış fiyatını elle gir. Çeyrek, yarım ve tam gram fiyatından hesaplanır (1,75 / 3,5 / 7 g, 22 ayar); işçilik payı dahil olmadığı için ~ yaklaşıktır.",
       "per": "1 € = ? {{c}}",
       "gold": "{{unit}} alış (TL)"
     }

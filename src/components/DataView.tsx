@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { DB } from '../db/db'
 import { deleteInstitution, deleteItem, putInstitution, putItem, type Snapshot } from '../db/repo'
 import type { Institution, Item, Settings } from '../db/types'
-import { itemValueEur, totalEur } from '../domain/value'
+import { isDerivedGold, itemValueEur, totalEur } from '../domain/value'
 import { useNumberFormat } from './format'
 
 interface Props { db: DB; data: Snapshot; settings: Settings; onChange: () => Promise<void>; ratesFailed: boolean }
@@ -80,11 +80,11 @@ export function DataView({ db, data, settings: s, onChange, ratesFailed }: Props
               </small>
             </td>
             <td>
-              <span className="tag">{t(`role.${it.role}`)}</span>
+              <span className={`tag r-${it.role}`}>{t(`role.${it.role}`)}</span>
               <IncludeToggle on={it.included} onClick={() => p.onToggleItem(it)} />
               <button className="x" aria-label={t('data.delete')} title={t('data.delete')} onClick={() => p.onDeleteItem(it)}>×</button>
             </td>
-            <td className="num">{nf(p.value(it))} €</td>
+            <td className="num">{it.kind === 'gold' && isDerivedGold(it.goldUnit) ? '~' : ''}{nf(p.value(it))} €</td>
           </tr>
         ))}
       </>

@@ -29,7 +29,7 @@ export function ImportPanel({ onImport, hasData }: { onImport: (s: Snapshot) => 
   }
 
   return (
-    <section className="pan">
+    <section className="pan half">
       <h2>{t('import.title')}</h2>
       <p className="muted">{t('import.help')}</p>
       <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={t('import.placeholder')} rows={5} />

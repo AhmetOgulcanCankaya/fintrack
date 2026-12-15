@@ -90,7 +90,7 @@ export default function App() {
         <>
           <DataView db={db} data={data} settings={data.settings} onChange={reload} ratesFailed={ratesFailed} />
           <Editors db={db} data={data} settings={data.settings} onChange={reload} />
-          <section className="pan">
+          <section className="pan half">
             <h2>{t('backup.title')}</h2>
             <p className="muted">{t('backup.help')}</p>
             <div className="row">

@@ -7,6 +7,8 @@ import {
   type Currency, type GoldUnit, type Item, type ItemKind, type Owner, type Role, type Settings,
 } from '../db/types'
 import { newId } from '../domain/defaults'
+import { goldUnitPrice, isDerivedGold } from '../domain/value'
+import { useNumberFormat } from './format'
 
 interface Props { db: DB; data: Snapshot; settings: Settings; onChange: () => Promise<void> }
 
@@ -43,7 +45,7 @@ function AddInstitution({ db, data, onChange }: Props) {
     await onChange()
   }
   return (
-    <section className="pan">
+    <section className="pan half">
       <h2>{t('edit.institution.title')}</h2>
       <form className="form" onSubmit={submit}>
         <label>{t('edit.institution.name')}<input name="name" required placeholder={t('edit.institution.namePh')} /></label>
@@ -82,7 +84,7 @@ function AddItem({ db, data, onChange }: Props) {
   }
 
   return (
-    <section className="pan">
+    <section className="pan half">
       <h2>{t('edit.item.title')}</h2>
       <form className="form" onSubmit={submit}>
         <label>{t('edit.item.institution')}
@@ -122,12 +124,15 @@ function AddItem({ db, data, onChange }: Props) {
 
 function RatesForm({ db, settings: s, onChange }: Props) {
   const { t } = useTranslation()
+  const nf = useNumberFormat()
+  const [gram, setGram] = useState(s.goldPrices.gram24)
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
     const r = { TRY: num(f.get('TRY')), RON: num(f.get('RON')), USD: num(f.get('USD')) }
     if (!(r.TRY > 0 && r.RON > 0 && r.USD > 0)) return
     const g = Object.fromEntries(GOLD_UNITS.map((u) => [u, num(f.get(u)) || 0])) as Record<GoldUnit, number>
+    for (const u of GOLD_UNITS) if (isDerivedGold(u)) g[u] = goldUnitPrice(u, { ...g, date: '' })
     const ratesChanged = r.TRY !== s.rates.TRY || r.RON !== s.rates.RON || r.USD !== s.rates.USD
     const goldChanged = GOLD_UNITS.some((u) => g[u] !== s.goldPrices[u])
     const now = new Date().toISOString()
@@ -139,7 +144,7 @@ function RatesForm({ db, settings: s, onChange }: Props) {
     await onChange()
   }
   return (
-    <section className="pan">
+    <section className="pan half">
       <h2>{t('edit.rates.title')}</h2>
       <p className="muted small">{t('edit.rates.help')}</p>
       {/* key: kayıt değişince form yeni değerlerle yeniden kurulur */}
@@ -147,9 +152,14 @@ function RatesForm({ db, settings: s, onChange }: Props) {
         {(['TRY', 'RON', 'USD'] as const).map((c) => (
           <label key={c}>{t('edit.rates.per', { c })}<input name={c} inputMode="decimal" defaultValue={s.rates[c]} /></label>
         ))}
-        {GOLD_UNITS.map((u) => (
+        {GOLD_UNITS.map((u) => isDerivedGold(u) ? (
           <label key={u}>{t('edit.rates.gold', { unit: t(`goldUnitName.${u}`) })}
-            <input name={u} inputMode="decimal" defaultValue={s.goldPrices[u] || ''} />
+            <output className="derived">~{nf(goldUnitPrice(u, { ...s.goldPrices, gram24: gram }))} TL</output>
+          </label>
+        ) : (
+          <label key={u}>{t('edit.rates.gold', { unit: t(`goldUnitName.${u}`) })}
+            <input name={u} inputMode="decimal" defaultValue={s.goldPrices[u] || ''}
+              onChange={u === 'gram24' ? (e) => setGram(num(e.target.value) || 0) : undefined} />
           </label>
         ))}
         <div className="end"><button className="btn p">{t('edit.save')}</button></div>
