@@ -1,15 +1,34 @@
-import type { Currency, GoldPrices, GoldUnit, Institution, Item, Rates } from '../db/types'
+import { CURRENCIES, type Currency, type GoldPrices, type GoldUnit, type Institution, type Item, type Rates } from '../db/types'
 
 // Spec'teki hesaplama kuralları. Saf fonksiyonlar: veritabanına dokunmaz, kolay test edilir.
 
-/** Bir para birimindeki tutarı EUR'ya çevirir: tutar ÷ (1 EUR karşılığı). */
-export function toEur(amount: number, currency: Currency, rates: Rates): number {
-  return currency === 'EUR' ? amount : amount / rates[currency]
+/** Kullanılabilir tüm birimler: dört temel birim + kullanıcının ekledikleri. */
+export const allCurrencies = (rates: Rates): Currency[] => [...CURRENCIES, ...Object.keys(rates.custom ?? {})]
+
+/** 1 EUR kaç birim eder. Bilinmeyen birimde NaN (toplamı bozar, gözden kaçmaz). */
+export function rateOf(currency: Currency, rates: Rates): number {
+  if (currency === 'EUR') return 1
+  if (currency === 'TRY' || currency === 'RON' || currency === 'USD') return rates[currency]
+  return rates.custom?.[currency]?.rate ?? NaN
 }
 
+/** Bir para birimindeki tutarı EUR'ya çevirir: tutar ÷ (1 EUR karşılığı). */
+export const toEur = (amount: number, currency: Currency, rates: Rates) => amount / rateOf(currency, rates)
+
 /** EUR tutarını gösterim para birimine çevirir. */
-export function fromEur(eur: number, currency: Currency, rates: Rates): number {
-  return currency === 'EUR' ? eur : eur * rates[currency]
+export const fromEur = (eur: number, currency: Currency, rates: Rates) => eur * rateOf(currency, rates)
+
+/** Dahil olan kalemler: hem kendisi hem kurumu "dahil". */
+export function includedItems(institutions: Institution[], items: Item[]): Item[] {
+  const included = new Set(institutions.filter((i) => i.included).map((i) => i.id))
+  return items.filter((it) => it.included && included.has(it.institutionId))
+}
+
+/** Dahil kalemlerin EUR toplamını bir anahtara göre gruplar (para birimi, rol...). Büyükten küçüğe. */
+export function groupEur(items: Item[], key: (i: Item) => string, rates: Rates, gold: GoldPrices) {
+  const m = new Map<string, number>()
+  for (const it of items) m.set(key(it), (m.get(key(it)) ?? 0) + itemValueEur(it, rates, gold))
+  return [...m].map(([k, eur]) => ({ key: k, eur })).sort((a, b) => b.eur - a.eur)
 }
 
 /** Ziynet altınlarındaki saf (24 ayar) altın, gram: standart ağırlık × 22 ayar (0,916). */
@@ -31,8 +50,5 @@ export function itemValueEur(item: Item, rates: Rates, gold: GoldPrices): number
 
 /** Toplam: yalnızca hem kendisi hem kurumu "dahil" olan kalemler. */
 export function totalEur(institutions: Institution[], items: Item[], rates: Rates, gold: GoldPrices): number {
-  const included = new Set(institutions.filter((i) => i.included).map((i) => i.id))
-  return items
-    .filter((it) => it.included && included.has(it.institutionId))
-    .reduce((s, it) => s + itemValueEur(it, rates, gold), 0)
+  return includedItems(institutions, items).reduce((s, it) => s + itemValueEur(it, rates, gold), 0)
 }

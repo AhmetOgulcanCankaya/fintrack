@@ -16,7 +16,7 @@
     "local": "Verilerin yalnızca bu tarayıcıda, IndexedDB'de duruyor. Hiçbir sunucuya gönderilmez."
   },
   "data": {
-    "title": "Kayıtlı veriler",
+    "title": "Hesaplar",
     "institutions_one": "{{count}} kurum",
     "institutions_other": "{{count}} kurum",
     "items_one": "{{count}} kalem",
@@ -79,9 +79,10 @@
     "bilezik22": "{{count}} g"
   },
   "start": {
-    "title": "Başla",
-    "help": "Boş bir kayıtla başla ve kurumlarını, kalemlerini aşağıdan ekle. Ya da prototipten veya bir FinTrack yedek dosyasından içe aktar.",
-    "empty": "Boş başla"
+    "title": "Hoş geldin",
+    "help": "Tüm hesaplarını, fonlarını ve altınını tek ekranda topla. Verilerin yalnızca bu tarayıcıda kalır. Boş başla, ilk hesabını iki adımda ekle.",
+    "empty": "Başla",
+    "import": "Yedekten veya prototipten aktar"
   },
   "rates": {
     "offline": "Güncel kur çekilemedi, son kayıtlı kur kullanılıyor.",
@@ -132,5 +133,30 @@
     "ceyrek": "Çeyrek (adet)",
     "gram24": "Gram, 24 ayar",
     "bilezik22": "Bilezik, 22 ayar (g)"
+  },
+  "first": {
+    "title": "İlk adım",
+    "institution": "Paranın durduğu yeri ekle: banka, sigorta şirketi ya da \"Cüzdan\".",
+    "item": "Oraya bir kalem ekle: hesap, fon, poliçe, BES veya altın. İlk kalemden sonra panon açılır.",
+    "more": "Başka seçenekler"
+  },
+  "dash": {
+    "title": "Pano",
+    "display": "Gösterim para birimi",
+    "byCurrency": "Para birimine göre",
+    "byRole": "Role göre"
+  },
+  "currency": {
+    "title": "Para birimi ekle",
+    "help": "EUR, TRY, RON ve USD dışında bir birim mi kullanıyorsun? 3 harfli kodunu yaz (ör. CHF, GBP). ECB yayımlıyorsa kur her açılışta otomatik gelir; yayımlamıyorsa 1 € karşılığını sen gir.",
+    "code": "Kod",
+    "rate": "1 € = ? (ECB'de yoksa)",
+    "ratePh": "ör. 0,94",
+    "invalid": "Kod 3 harf olmalı, ör. CHF.",
+    "exists": "{{code}} zaten listede.",
+    "notEcb": "{{code}} ECB'de yok. Kuru elle gir: 1 € kaç {{code}}?",
+    "offline": "Kur servisine ulaşılamadı. Kuru elle girersen yine eklenir.",
+    "addedEcb": "{{code}} eklendi, kur ECB'den: 1 € = {{rate}} {{code}}.",
+    "addedManual": "{{code}} eklendi, kur elle: 1 € = {{rate}} {{code}}."
   }
 }
