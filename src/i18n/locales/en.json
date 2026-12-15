@@ -158,5 +158,8 @@
     "offline": "Couldn't reach the rate service. Enter the rate manually and it will still be added.",
     "addedEcb": "{{code}} added, rate from ECB: €1 = {{rate}} {{code}}.",
     "addedManual": "{{code}} added, manual rate: €1 = {{rate}} {{code}}."
+  },
+  "theme": {
+    "dark": "Night mode"
   }
 }

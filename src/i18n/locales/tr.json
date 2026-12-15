@@ -158,5 +158,8 @@
     "offline": "Kur servisine ulaşılamadı. Kuru elle girersen yine eklenir.",
     "addedEcb": "{{code}} eklendi, kur ECB'den: 1 € = {{rate}} {{code}}.",
     "addedManual": "{{code}} eklendi, kur elle: 1 € = {{rate}} {{code}}."
+  },
+  "theme": {
+    "dark": "Gece modu"
   }
 }

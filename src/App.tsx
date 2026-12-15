@@ -21,6 +21,12 @@ export default function App() {
   const [persist, setPersist] = useState<boolean | 'unsupported' | null>(null)
   const [ratesFailed, setRatesFailed] = useState(false)
   const [showImport, setShowImport] = useState(false)
+  // Gece modu isteğe bağlı: varsayılan açık tema. Seçim bu tarayıcıda hatırlanır (finans verisi değil).
+  const [dark, setDark] = useState(() => localStorage.getItem('theme') === 'dark')
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+    localStorage.setItem('theme', dark ? 'dark' : 'light')
+  }, [dark])
 
   useEffect(() => {
     requestPersistentStorage().then(setPersist, () => setPersist(false))
@@ -63,12 +69,16 @@ export default function App() {
           <h1>{t('app.title')}</h1>
           <p className="muted">{t('app.tagline')}</p>
         </div>
-        <div className="seg" role="group" aria-label={t('lang.label')}>
-          {LANGUAGES.map((l) => (
-            <button key={l} aria-pressed={lang === l} onClick={() => void i18n.changeLanguage(l)}>
-              {t(`lang.${l}`)}
-            </button>
-          ))}
+        <div className="row">
+          <div className="seg" role="group" aria-label={t('lang.label')}>
+            {LANGUAGES.map((l) => (
+              <button key={l} aria-pressed={lang === l} onClick={() => void i18n.changeLanguage(l)}>
+                {t(`lang.${l}`)}
+              </button>
+            ))}
+          </div>
+          <button className="btn icon" aria-pressed={dark} title={t('theme.dark')} aria-label={t('theme.dark')}
+            onClick={() => setDark(!dark)}>{dark ? '☀' : '☾'}</button>
         </div>
       </header>
 
