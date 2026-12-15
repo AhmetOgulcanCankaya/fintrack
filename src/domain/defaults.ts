@@ -15,6 +15,7 @@ export function defaultSettings(rates: Rates = FALLBACK_RATES): Settings {
     emergencyMonths: 6,
     pendingTransferEur: 0,
     planSteps: [],
+    createdAt: new Date().toISOString(),
   }
 }
 

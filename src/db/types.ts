@@ -137,4 +137,8 @@ export interface Settings {
   /** Kullanıcının kendi toplam varlık tahmini (TL), "eksik kalem var mı" kontrolü için. */
   reportedTotalTry?: number
   planSteps: PlanStep[]
+  /** Son yedeğin indirildiği an (ISO). Yedek hatırlatması buna bakar. */
+  lastBackupAt?: string
+  /** Kullanıcının başladığı an (ISO). Hiç yedek yoksa hatırlatma buradan sayar. */
+  createdAt?: string
 }

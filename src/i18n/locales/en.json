@@ -82,7 +82,8 @@
     "title": "Welcome",
     "help": "Bring all your accounts, funds and gold together on one screen. Your data stays in this browser only. Start empty and add your first account in two steps.",
     "empty": "Get started",
-    "import": "Import a backup or the prototype"
+    "import": "Import a backup or the prototype",
+    "sample": "Try with sample data"
   },
   "rates": {
     "offline": "Couldn't fetch current rates; using the last saved ones.",
@@ -161,5 +162,38 @@
   },
   "theme": {
     "dark": "Night mode"
+  },
+  "flow": {
+    "title": "Monthly cash flow",
+    "empty": "Add income and costs that repeat every month: salary, rent, bills, premiums, investment orders.",
+    "essential": "essential",
+    "essentialHelp": "Essential cost (counts toward emergency fund)",
+    "remaining": "Left at month end",
+    "name": "Name",
+    "namePh": "e.g. Rent",
+    "kind": "Type"
+  },
+  "flowKind": {
+    "income": "Income",
+    "fixed": "Fixed cost",
+    "premium": "Premium",
+    "investment": "Investment order",
+    "spending": "Spending budget"
+  },
+  "emergency": {
+    "title": "Emergency fund",
+    "months": "How many months of essential costs?",
+    "noEssential": "Mark at least one cost as \"essential\" in the monthly cash flow to set a target.",
+    "of": "/ target {{target}}",
+    "surplus": "{{v}} above target: the surplus can be invested.",
+    "deficit": "{{v}} short of target.",
+    "basis": "Target = {{n}} months × {{monthly}} essential costs.",
+    "pending": "Pending fund transfer: {{v}} (kept apart from the emergency fund).",
+    "noItems": "To count an item here, set its role to \"Emergency fund\"."
+  },
+  "backupReminder": {
+    "never": "You haven't made a backup yet. If the browser clears its data, everything is lost.",
+    "old": "Your last backup was {{days}} days ago. Make a new one.",
+    "action": "Back up now"
   }
 }

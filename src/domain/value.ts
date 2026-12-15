@@ -1,4 +1,4 @@
-import { CURRENCIES, type Currency, type GoldPrices, type GoldUnit, type Institution, type Item, type Rates } from '../db/types'
+import { CURRENCIES, type Currency, type GoldPrices, type GoldUnit, type Institution, type Item, type MonthlyFlow, type Rates } from '../db/types'
 
 // Spec'teki hesaplama kuralları. Saf fonksiyonlar: veritabanına dokunmaz, kolay test edilir.
 
@@ -51,4 +51,24 @@ export function itemValueEur(item: Item, rates: Rates, gold: GoldPrices): number
 /** Toplam: yalnızca hem kendisi hem kurumu "dahil" olan kalemler. */
 export function totalEur(institutions: Institution[], items: Item[], rates: Rates, gold: GoldPrices): number {
   return includedItems(institutions, items).reduce((s, it) => s + itemValueEur(it, rates, gold), 0)
+}
+
+const flowEur = (f: MonthlyFlow, rates: Rates) => toEur(f.amount, f.currency, rates)
+
+/** Ay sonu kalan, EUR: gelirler − (sabit giderler + primler + yatırım talimatları + harcama bütçesi). */
+export const monthEndEur = (flows: MonthlyFlow[], rates: Rates) =>
+  flows.reduce((s, f) => s + (f.kind === 'income' ? 1 : -1) * flowEur(f, rates), 0)
+
+/** Zorunlu aylık gider, EUR: acil fon hedefinin tabanı. */
+export const essentialEur = (flows: MonthlyFlow[], rates: Rates) =>
+  flows.filter((f) => f.essential && f.kind !== 'income').reduce((s, f) => s + flowEur(f, rates), 0)
+
+/** Acil fonda duran, EUR: dahil olan ve rolü "güvenlik fonu" olan kalemler. */
+export const emergencyHeldEur = (institutions: Institution[], items: Item[], rates: Rates, gold: GoldPrices) =>
+  includedItems(institutions, items).filter((i) => i.role === 'emergency').reduce((s, i) => s + itemValueEur(i, rates, gold), 0)
+
+/** Yedek hatırlatması: son yedekten (yoksa başlangıçtan) bu yana gün. Hiç tarih yoksa Infinity. */
+export function daysSinceBackup(s: { lastBackupAt?: string; createdAt?: string }, now = Date.now()): number {
+  const since = s.lastBackupAt ?? s.createdAt
+  return since ? (now - Date.parse(since)) / 86_400_000 : Infinity
 }

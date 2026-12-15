@@ -3,9 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { Dashboard } from './components/Dashboard'
 import { DataView } from './components/DataView'
 import { AddInstitution, AddItem, CurrencyForm, RatesForm } from './components/Editors'
+import { EmergencyPanel, FlowsPanel } from './components/Monthly'
 import { ImportPanel } from './components/ImportPanel'
 import { requestPersistentStorage } from './db/db'
 import { getSettings, putSettings, replaceAll } from './db/repo'
+import { sampleSnapshot } from './domain/sample'
+import { daysSinceBackup } from './domain/value'
 import { defaultSettings, emptySnapshot } from './domain/defaults'
 import { fetchEcbAll, fetchEcbRates, toRates } from './domain/rates'
 import { LANGUAGES } from './i18n'
@@ -53,10 +56,18 @@ export default function App() {
     return () => ctrl.abort()
   }, [db, started, reload])
 
-  async function startEmpty() {
+  async function start(sample: boolean) {
     if (!db) return
     const rates = await fetchEcbRates().catch(() => undefined)
-    await replaceAll(db, emptySnapshot(defaultSettings(rates)))
+    await replaceAll(db, sample ? sampleSnapshot(lang, rates) : emptySnapshot(defaultSettings(rates)))
+    await reload()
+  }
+
+  async function backupNow() {
+    if (!db || !data?.settings) return
+    const settings = { ...data.settings, lastBackupAt: new Date().toISOString() }
+    await putSettings(db, settings)
+    downloadSnapshot({ ...data, settings, exportedAt: settings.lastBackupAt })
     await reload()
   }
 
@@ -89,7 +100,8 @@ export default function App() {
           <h2>{t('start.title')}</h2>
           <p className="muted">{t('start.help')}</p>
           <div className="row">
-            <button className="btn p" onClick={() => void startEmpty()}>{t('start.empty')}</button>
+            <button className="btn p" onClick={() => void start(false)}>{t('start.empty')}</button>
+            <button className="btn" onClick={() => void start(true)}>{t('start.sample')}</button>
             <button className="btn" aria-expanded={showImport} onClick={() => setShowImport(!showImport)}>{t('start.import')}</button>
           </div>
           <p className="muted small">{t('storage.local')}</p>
@@ -121,7 +133,17 @@ export default function App() {
         const p = { db, data, settings: data.settings, onChange: reload }
         return (
           <>
+            {daysSinceBackup(data.settings) >= 30 && (
+              <section className="pan banner" role="status">
+                <span>{data.settings.lastBackupAt
+                  ? t('backupReminder.old', { days: Math.floor(daysSinceBackup(data.settings)) })
+                  : t('backupReminder.never')}</span>
+                <button className="btn p" onClick={() => void backupNow()}>{t('backupReminder.action')}</button>
+              </section>
+            )}
             <Dashboard {...p} ratesFailed={ratesFailed} />
+            <EmergencyPanel {...p} />
+            <FlowsPanel {...p} />
             <DataView {...p} />
             <AddInstitution {...p} />
             <AddItem {...p} />
@@ -131,7 +153,7 @@ export default function App() {
               <h2>{t('backup.title')}</h2>
               <p className="muted">{t('backup.help')}</p>
               <div className="row">
-                <button className="btn p" onClick={() => downloadSnapshot({ ...data, exportedAt: new Date().toISOString() })}>
+                <button className="btn p" onClick={() => void backupNow()}>
                   {t('backup.export')}
                 </button>
                 <button className="btn" onClick={async () => {

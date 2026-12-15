@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import type { Institution, Item, Rates } from '../db/types'
 import { EMPTY_GOLD } from './defaults'
 import { toRates } from './rates'
-import { allCurrencies, fromEur, groupEur, includedItems, toEur } from './value'
+import { sampleSnapshot } from './sample'
+import { allCurrencies, daysSinceBackup, emergencyHeldEur, essentialEur, fromEur, groupEur, includedItems, monthEndEur, toEur } from './value'
 
 const rates: Rates = { TRY: 50, RON: 5, USD: 1.1, custom: { CHF: { rate: 0.9, ecb: true }, BTC: { rate: 0.00001, ecb: false } }, date: '2026-12-15', source: 'ecb' }
 
@@ -34,5 +35,35 @@ describe('dağılım', () => {
     expect(inc.map((i) => i.id)).toEqual(['1', '2'])
     expect(groupEur(inc, (i) => (i.kind === 'gold' ? 'gold' : i.currency), rates, EMPTY_GOLD))
       .toEqual([{ key: 'TRY', eur: 200 }, { key: 'EUR', eur: 100 }])
+  })
+})
+
+describe('aylık akış, acil fon, örnek veri', () => {
+  const s = sampleSnapshot('tr', rates, new Date('2026-12-15T12:00:00Z'))
+
+  it('örnek veride her bölümde en az 2 satır var', () => {
+    expect(s.institutions.length).toBeGreaterThanOrEqual(2)
+    expect(s.closes).toHaveLength(2)
+    expect(s.settings!.planSteps.length).toBeGreaterThanOrEqual(2)
+    for (const k of ['cash', 'fund', 'policy', 'pension', 'gold'])
+      expect(s.items.filter((i) => i.kind === k).length).toBeGreaterThanOrEqual(2)
+    for (const k of ['income', 'fixed', 'premium', 'investment', 'spending'])
+      expect(s.flows.filter((f) => f.kind === k).length).toBeGreaterThanOrEqual(2)
+    expect(s.closes.map((c) => c.month)).toEqual(['2026-10', '2026-11'])
+  })
+
+  it('ay sonu kalan ve acil fon hedefi', () => {
+    const flows = s.flows.filter((f) => ['salary', 'rent', 'living'].some((id) => f.id === `flow-${id}`))
+    expect(monthEndEur(flows, rates)).toBe(4200 - 600 - 900)
+    expect(essentialEur(s.flows, rates)).toBe(600 + 750 / 5 + 900)
+    // Euro hesabı 9000 + lei 15000 / 5
+    expect(emergencyHeldEur(s.institutions, s.items, rates, EMPTY_GOLD)).toBe(9000 + 3000)
+  })
+
+  it('yedek hatırlatması son yedekten, yoksa başlangıçtan sayar', () => {
+    const now = Date.parse('2026-12-31T00:00:00Z')
+    expect(daysSinceBackup({ createdAt: '2026-12-01T00:00:00Z' }, now)).toBe(30)
+    expect(daysSinceBackup({ createdAt: '2026-01-01T00:00:00Z', lastBackupAt: '2026-12-30T00:00:00Z' }, now)).toBe(1)
+    expect(daysSinceBackup({}, now)).toBe(Infinity)
   })
 })
