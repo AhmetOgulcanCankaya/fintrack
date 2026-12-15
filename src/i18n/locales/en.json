@@ -3,7 +3,11 @@
     "title": "FinTrack",
     "tagline": "Everything you own, and what's left at month end, on one screen."
   },
-  "lang": { "label": "Language", "tr": "Türkçe", "en": "English" },
+  "lang": {
+    "label": "Language",
+    "tr": "Türkçe",
+    "en": "English"
+  },
   "storage": {
     "title": "Storage",
     "persisted": "Persistent storage is on: the browser won't clear your data on its own.",
@@ -21,21 +25,25 @@
     "flows_other": "{{count}} monthly flows",
     "closes_one": "{{count}} monthly close",
     "closes_other": "{{count}} monthly closes",
-    "empty": "No data yet. Start by importing from the prototype.",
     "total": "Total (included only)",
     "excluded": "Excluded",
     "spouse": "spouse",
     "rates": "Rates: €1 = {{TRY}} TRY · {{RON}} RON · {{USD}} USD ({{date}})",
     "clear": "Delete all data",
-    "clearConfirm": "All FinTrack data in this browser will be deleted. Are you sure?"
+    "clearConfirm": "All FinTrack data in this browser will be deleted. Are you sure?",
+    "emptyStarted": "No institutions yet. Add your first one below.",
+    "included": "Included",
+    "delete": "Delete",
+    "deleteInstitutionConfirm": "Delete \"{{name}}\" and all its items?",
+    "deleteItemConfirm": "Delete \"{{name}}\"?"
   },
   "import": {
-    "title": "Import from the prototype",
-    "help": "On the prototype page, press \"Export to new app\" at the bottom, copy the text and paste it here.",
+    "title": "Import",
+    "help": "To move from the prototype, press \"Export to new app\" at the bottom of the prototype page and paste the text here. You can also load a FinTrack backup file here.",
     "placeholder": "{ \"source\": \"finpano\", ... }",
     "file": "or choose a file",
     "submit": "Import",
-    "replaceWarning": "This replaces the data currently in this browser.",
+    "replaceWarning": "Importing replaces the data currently in this browser.",
     "done": "Imported: {{institutions}} institutions, {{items}} items, {{flows}} monthly flows.",
     "errors": {
       "invalidJson": "The text is not valid JSON.",
@@ -47,7 +55,13 @@
       "noIncome": "No monthly net income entered; month-end remainder can't be calculated."
     }
   },
-  "kind": { "cash": "Cash", "fund": "Fund", "policy": "Policy", "pension": "Pension", "gold": "Gold" },
+  "kind": {
+    "cash": "Cash",
+    "fund": "Fund",
+    "policy": "Policy",
+    "pension": "Pension",
+    "gold": "Gold"
+  },
   "role": {
     "emergency": "Emergency fund",
     "invested": "Invested",
@@ -63,5 +77,60 @@
     "ceyrek": "{{count}} pcs",
     "gram24": "{{count}} g",
     "bilezik22": "{{count}} g"
+  },
+  "start": {
+    "title": "Get started",
+    "help": "Start with an empty record and add your institutions and items below. Or import from the prototype or a FinTrack backup file.",
+    "empty": "Start empty"
+  },
+  "rates": {
+    "offline": "Couldn't fetch current rates; using the last saved ones.",
+    "source": {
+      "ecb": "ECB",
+      "manual": "entered manually",
+      "import": "imported"
+    }
+  },
+  "backup": {
+    "title": "Backup",
+    "help": "Download all your data as a single .json file. You can load it in another browser or device with the import box below. (Password encryption comes in week 3.)",
+    "export": "Download backup (.json)"
+  },
+  "edit": {
+    "add": "Add",
+    "save": "Save",
+    "institution": {
+      "title": "Add institution",
+      "name": "Institution name",
+      "namePh": "e.g. BT Bank, Allianz, Wallet",
+      "country": "Country code"
+    },
+    "item": {
+      "title": "Add item",
+      "institution": "Institution",
+      "name": "Item name",
+      "namePh": "e.g. Euro account",
+      "kind": "Type",
+      "currency": "Currency",
+      "amount": "Amount",
+      "quantity": "Pieces / grams",
+      "goldUnit": "Gold type",
+      "role": "Role",
+      "owner": "Owner",
+      "me": "me"
+    },
+    "rates": {
+      "title": "Rates and gold prices",
+      "help": "Rates update from the ECB each time you open the app; you can correct them here. Enter gold buy prices manually for now (automatic prices in week 3).",
+      "per": "€1 = ? {{c}}",
+      "gold": "{{unit}} buy (TRY)"
+    }
+  },
+  "goldUnitName": {
+    "tam": "Full coin (pcs)",
+    "yarim": "Half coin (pcs)",
+    "ceyrek": "Quarter coin (pcs)",
+    "gram24": "Gram, 24k",
+    "bilezik22": "Bangle, 22k (g)"
   }
 }

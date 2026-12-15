@@ -3,7 +3,11 @@
     "title": "FinTrack",
     "tagline": "Tüm varlığın ve ay sonunda ne kaldığı, tek ekranda."
   },
-  "lang": { "label": "Dil", "tr": "Türkçe", "en": "English" },
+  "lang": {
+    "label": "Dil",
+    "tr": "Türkçe",
+    "en": "English"
+  },
   "storage": {
     "title": "Depolama",
     "persisted": "Kalıcı depolama açık: tarayıcı verini kendiliğinden silmez.",
@@ -21,21 +25,25 @@
     "flows_other": "{{count}} aylık akış",
     "closes_one": "{{count}} aylık kapanış",
     "closes_other": "{{count}} aylık kapanış",
-    "empty": "Henüz veri yok. Prototipten içe aktararak başla.",
     "total": "Toplam (dahil olanlar)",
     "excluded": "Hariç",
     "spouse": "eşim",
     "rates": "Kurlar: 1 € = {{TRY}} TL · {{RON}} lei · {{USD}} $ ({{date}})",
     "clear": "Tüm verileri sil",
-    "clearConfirm": "Bu tarayıcıdaki tüm FinTrack verileri silinecek. Emin misin?"
+    "clearConfirm": "Bu tarayıcıdaki tüm FinTrack verileri silinecek. Emin misin?",
+    "emptyStarted": "Henüz kurum yok. Aşağıdan ilk kurumunu ekle.",
+    "included": "Dahil",
+    "delete": "Sil",
+    "deleteInstitutionConfirm": "\"{{name}}\" ve altındaki tüm kalemler silinsin mi?",
+    "deleteItemConfirm": "\"{{name}}\" silinsin mi?"
   },
   "import": {
-    "title": "Prototipten içe aktar",
-    "help": "Prototip sayfasında en alttaki \"Yeni uygulamaya aktar\" düğmesine bas, çıkan metni kopyala ve buraya yapıştır.",
+    "title": "İçe aktar",
+    "help": "Prototipten taşımak için prototip sayfasının en altındaki \"Yeni uygulamaya aktar\" düğmesine bas ve çıkan metni buraya yapıştır. FinTrack yedek dosyasını da buradan yükleyebilirsin.",
     "placeholder": "{ \"source\": \"finpano\", ... }",
     "file": "veya dosya seç",
     "submit": "İçe aktar",
-    "replaceWarning": "Bu tarayıcıdaki mevcut verilerin yerini alır.",
+    "replaceWarning": "İçe aktarma, bu tarayıcıdaki mevcut verilerin yerini alır.",
     "done": "İçe aktarıldı: {{institutions}} kurum, {{items}} kalem, {{flows}} aylık akış.",
     "errors": {
       "invalidJson": "Metin geçerli bir JSON değil.",
@@ -47,7 +55,13 @@
       "noIncome": "Aylık net gelir girilmemiş; ay sonu kalan hesaplanamayacak."
     }
   },
-  "kind": { "cash": "Nakit", "fund": "Fon", "policy": "Poliçe", "pension": "BES", "gold": "Altın" },
+  "kind": {
+    "cash": "Nakit",
+    "fund": "Fon",
+    "policy": "Poliçe",
+    "pension": "BES",
+    "gold": "Altın"
+  },
   "role": {
     "emergency": "Güvenlik fonu",
     "invested": "Yatırımda",
@@ -63,5 +77,60 @@
     "ceyrek": "{{count}} adet",
     "gram24": "{{count}} g",
     "bilezik22": "{{count}} g"
+  },
+  "start": {
+    "title": "Başla",
+    "help": "Boş bir kayıtla başla ve kurumlarını, kalemlerini aşağıdan ekle. Ya da prototipten veya bir FinTrack yedek dosyasından içe aktar.",
+    "empty": "Boş başla"
+  },
+  "rates": {
+    "offline": "Güncel kur çekilemedi, son kayıtlı kur kullanılıyor.",
+    "source": {
+      "ecb": "ECB",
+      "manual": "elle girildi",
+      "import": "içe aktarıldı"
+    }
+  },
+  "backup": {
+    "title": "Yedek",
+    "help": "Tüm verini tek bir .json dosyası olarak indir. Bu dosyayı aşağıdaki içe aktarma kutusuyla başka bir tarayıcıya veya cihaza yükleyebilirsin. (Parolayla şifreleme 3. haftada.)",
+    "export": "Yedeği indir (.json)"
+  },
+  "edit": {
+    "add": "Ekle",
+    "save": "Kaydet",
+    "institution": {
+      "title": "Kurum ekle",
+      "name": "Kurum adı",
+      "namePh": "ör. BT Bank, Allianz, Cüzdan",
+      "country": "Ülke kodu"
+    },
+    "item": {
+      "title": "Kalem ekle",
+      "institution": "Kurum",
+      "name": "Kalem adı",
+      "namePh": "ör. Euro hesabı",
+      "kind": "Tür",
+      "currency": "Para birimi",
+      "amount": "Tutar",
+      "quantity": "Adet / gram",
+      "goldUnit": "Altın cinsi",
+      "role": "Rol",
+      "owner": "Sahibi",
+      "me": "ben"
+    },
+    "rates": {
+      "title": "Kurlar ve altın fiyatları",
+      "help": "Kurlar her açılışta ECB'den güncellenir; burada elle düzeltebilirsin. Altın alış fiyatlarını şimdilik elle gir (otomatik fiyat 3. haftada).",
+      "per": "1 € = ? {{c}}",
+      "gold": "{{unit}} alış (TL)"
+    }
+  },
+  "goldUnitName": {
+    "tam": "Tam (adet)",
+    "yarim": "Yarım (adet)",
+    "ceyrek": "Çeyrek (adet)",
+    "gram24": "Gram, 24 ayar",
+    "bilezik22": "Bilezik, 22 ayar (g)"
   }
 }

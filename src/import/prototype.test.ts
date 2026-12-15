@@ -75,3 +75,18 @@ describe('prototip içe aktarma', () => {
     expect(() => convertPrototype({ source: 'finpano', values: { bankEur: 1 } })).toThrow('missingRates')
   })
 })
+
+describe('importAny', async () => {
+  const { importAny } = await import('./index')
+  it('FinTrack yedeğini olduğu gibi geri yükler', () => {
+    const { snapshot } = convertPrototype(parsePrototypeJson(text))
+    const back = importAny(JSON.stringify(snapshot)).snapshot
+    expect(back).toEqual(snapshot)
+  })
+  it('prototip çıktısını da tanır', () => {
+    expect(importAny(text).snapshot.items.length).toBe(19)
+  })
+  it('bozuk yedeği reddeder', () => {
+    expect(() => importAny('{"format":"fintrack","version":1}')).toThrow(ImportError)
+  })
+})

@@ -27,7 +27,10 @@ src/
   import/
     prototype.ts   Tek sayfalık prototipin verisini yeni modele çevirir
   i18n/            react-i18next kurulumu, tr.json ve en.json
-  App.tsx          1. hafta ekranı: depolama durumu, kayıtlı veriler, içe aktarma
+  domain/defaults.ts  Boş başlayan kullanıcı için varsayılan ayarlar
+  domain/rates.ts     ECB kurları (Frankfurter), açılışta çekilir
+  components/      Veri listesi, basit ekleme formları, içe aktarma
+  App.tsx          Ana sayfa: boş başla / içe aktar, veriler, yedek indir
 ```
 
 ## Teknik kararlar (kısaca neden)
@@ -50,6 +53,12 @@ src/
   Türkçe ve İngilizce dışındaki dillerde İngilizce açılır.
 - **Testler**: Vitest + `fake-indexeddb`, veri katmanını Node içinde gerçek IndexedDB
   API'siyle dener. İçe aktarma testi, toplamın prototipin hesabıyla aynı çıktığını doğrular.
+
+## Başlangıç
+
+- **Boş başla**: varsayılan ayarlarla boş bir kayıt açar, kurlar ECB'den çekilir.
+  Kurum ve kalemleri sayfadaki basit formlarla eklersin (tam düzenleme ekranları 4. haftada).
+- **Yedeği indir**: tüm veriyi `.json` olarak indirir; aynı kutudan geri yüklenir.
 
 ## Prototip verisini taşıma
 
