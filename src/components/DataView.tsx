@@ -2,15 +2,16 @@ import { useTranslation } from 'react-i18next'
 import type { DB } from '../db/db'
 import { deleteInstitution, deleteItem, putInstitution, putItem, type Snapshot } from '../db/repo'
 import type { Institution, Item, Settings } from '../db/types'
-import { isDerivedGold, itemValueEur, totalEur } from '../domain/value'
-import { useNumberFormat } from './format'
+import { isDerivedGold, itemValueEur } from '../domain/value'
+import { useMoney, useNumberFormat } from './format'
 
-interface Props { db: DB; data: Snapshot; settings: Settings; onChange: () => Promise<void>; ratesFailed: boolean }
+interface Props { db: DB; data: Snapshot; settings: Settings; onChange: () => Promise<void> }
 
 /** Kayıtlı kurum ve kalemlerin listesi: Dahil/Hariç ve silme burada. */
-export function DataView({ db, data, settings: s, onChange, ratesFailed }: Props) {
+export function DataView({ db, data, settings: s, onChange }: Props) {
   const { t } = useTranslation()
   const nf = useNumberFormat()
+  const money = useMoney(s)
   const value = (it: Item) => itemValueEur(it, s.rates, s.goldPrices)
 
   return (
@@ -23,15 +24,6 @@ export function DataView({ db, data, settings: s, onChange, ratesFailed }: Props
           t('data.flows', { count: data.flows.length }),
           t('data.closes', { count: data.closes.length }),
         ].join(' · ')}
-      </p>
-      <p className="muted small">
-        {t('data.rates', { TRY: nf(s.rates.TRY, 2), RON: nf(s.rates.RON, 4), USD: nf(s.rates.USD, 4), date: s.rates.date })}
-        {' · '}{t(`rates.source.${s.rates.source}`)}
-        {ratesFailed && <span className="warn"> · {t('rates.offline')}</span>}
-      </p>
-      <p className="big">
-        {nf(totalEur(data.institutions, data.items, s.rates, s.goldPrices))} €
-        <span className="muted small"> {t('data.total')}</span>
       </p>
       {data.institutions.length === 0 && <p className="muted">{t('data.emptyStarted')}</p>}
       <table>
@@ -67,7 +59,7 @@ export function DataView({ db, data, settings: s, onChange, ratesFailed }: Props
             <IncludeToggle on={p.inst.included} onClick={p.onToggle} />
             <button className="x" aria-label={t('data.delete')} title={t('data.delete')} onClick={p.onDelete}>×</button>
           </td>
-          <td className="num">{nf(p.items.reduce((sum, i) => sum + p.value(i), 0))} €</td>
+          <td className="num">{money(p.items.reduce((sum, i) => sum + p.value(i), 0))}</td>
         </tr>
         {p.items.map((it) => (
           <tr key={it.id} className={p.inst.included && it.included ? '' : 'off'}>
@@ -84,7 +76,7 @@ export function DataView({ db, data, settings: s, onChange, ratesFailed }: Props
               <IncludeToggle on={it.included} onClick={() => p.onToggleItem(it)} />
               <button className="x" aria-label={t('data.delete')} title={t('data.delete')} onClick={() => p.onDeleteItem(it)}>×</button>
             </td>
-            <td className="num">{it.kind === 'gold' && isDerivedGold(it.goldUnit) ? '~' : ''}{nf(p.value(it))} €</td>
+            <td className="num">{it.kind === 'gold' && isDerivedGold(it.goldUnit) ? '~' : ''}{money(p.value(it))}</td>
           </tr>
         ))}
       </>

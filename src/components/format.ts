@@ -1,9 +1,25 @@
 import { useTranslation } from 'react-i18next'
+import type { Settings } from '../db/types'
+import { fromEur } from '../domain/value'
+
+export const useLocale = () => (useTranslation().i18n.resolvedLanguage === 'tr' ? 'tr-TR' : 'en-GB')
 
 /** Seçili dile göre sayı biçimlendirici: tr'de 1.234,56, en'de 1,234.56. */
 export function useNumberFormat() {
-  const { i18n } = useTranslation()
-  const locale = i18n.resolvedLanguage === 'tr' ? 'tr-TR' : 'en-GB'
+  const locale = useLocale()
   return (n: number, d = 0) =>
     new Intl.NumberFormat(locale, { maximumFractionDigits: d, minimumFractionDigits: d }).format(n)
+}
+
+/** Kur gösterimi: anlamlı 6 basamak, böylece 0,000012 BTC de 50,5 TL de okunur. */
+export function useRateFormat() {
+  const f = new Intl.NumberFormat(useLocale(), { maximumSignificantDigits: 6 })
+  return (n: number) => f.format(n)
+}
+
+/** EUR tutarını gösterim para biriminde, para işaretiyle yazar: 12.345 € veya ₺512.000. */
+export function useMoney(s: Settings) {
+  const locale = useLocale()
+  const f = new Intl.NumberFormat(locale, { style: 'currency', currency: s.displayCurrency, maximumFractionDigits: 0, minimumFractionDigits: 0 })
+  return (eur: number) => f.format(fromEur(eur, s.displayCurrency, s.rates))
 }

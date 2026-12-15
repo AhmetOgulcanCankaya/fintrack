@@ -65,3 +65,22 @@ textarea { width: 100%; font: 13px/1.4 ui-monospace, Menlo, monospace; padding: 
 .r-longTerm { background: light-dark(#8a8178, #8f877e); border-color: transparent; color: #fff; }
 .r-excluded { border-style: dashed; border-color: var(--mut); color: var(--mut); }
 .big .small { font-size: 14px; font-weight: 400; letter-spacing: 0; margin-left: 8px; }
+/* Pano */
+h3 { font-size: 15px; font-weight: 800; margin: 0 0 4px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--mut); }
+.dash-top { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+.dash-top .seg { max-width: 100%; overflow-x: auto; }
+.dash-top .seg button { flex: none; }
+@media (max-width: 600px) { .big .small { display: block; margin: 10px 0 0; } }
+.dist { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px 40px; margin-top: 20px; }
+.bars td { padding: 8px 4px; }
+.bars td:first-child { width: 100%; padding-right: 16px; }
+.bar { display: block; height: 8px; margin-top: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.bar .fill { display: block; height: 100%; border-radius: 999px; }
+.fill:not([class*='r-']) { background: var(--ink); }
+.fill.r-reserveCash { background: var(--mut); }
+/* İlk adım */
+.steps { margin: 8px 0 0; padding-left: 22px; }
+.steps li { margin: 6px 0; }
+.steps li.done { color: var(--mut); text-decoration: line-through; }
+.more summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.more > .pan { padding: 16px 0 0; }

@@ -1,24 +1,26 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Dashboard } from './components/Dashboard'
 import { DataView } from './components/DataView'
-import { Editors } from './components/Editors'
+import { AddInstitution, AddItem, CurrencyForm, RatesForm } from './components/Editors'
 import { ImportPanel } from './components/ImportPanel'
 import { requestPersistentStorage } from './db/db'
 import { getSettings, putSettings, replaceAll } from './db/repo'
 import { defaultSettings, emptySnapshot } from './domain/defaults'
-import { fetchEcbRates } from './domain/rates'
+import { fetchEcbAll, fetchEcbRates, toRates } from './domain/rates'
 import { LANGUAGES } from './i18n'
 import { downloadSnapshot } from './import/snapshot'
 import { useFinTrackData } from './useFinTrackData'
 
-// 1. hafta ekranı: veri katmanını, boş başlamayı ve içe/dışa aktarmayı gösteren basit bir sayfa.
-// Asıl pano 2. haftada, tam düzenleme ekranları 4. haftada gelecek.
+// Akış: yeni kullanıcı yalnızca "Başla" kartını görür. Boş başlayınca ilk adım (kurum + kalem ekleme)
+// gelir; ilk kalem eklenince pano ve diğer her şey açılır. Böylece ilk ekran sade kalır.
 
 export default function App() {
   const { t, i18n } = useTranslation()
   const { db, data, error, reload } = useFinTrackData()
   const [persist, setPersist] = useState<boolean | 'unsupported' | null>(null)
   const [ratesFailed, setRatesFailed] = useState(false)
+  const [showImport, setShowImport] = useState(false)
 
   useEffect(() => {
     requestPersistentStorage().then(setPersist, () => setPersist(false))
@@ -26,13 +28,17 @@ export default function App() {
 
   // Spec: kurlar sayfa her açıldığında ECB'den çekilir; çekilemezse son kayıtlı kur kalır.
   const started = !!data?.settings
+  const hasItems = !!data?.items.length
   useEffect(() => {
     if (!db || !started) return
     const ctrl = new AbortController()
-    fetchEcbRates(ctrl.signal)
-      .then(async (rates) => {
+    fetchEcbAll(ctrl.signal)
+      .then(async (ecb) => {
         const s = await getSettings(db)
-        if (s && (s.rates.date !== rates.date || s.rates.source !== 'ecb')) {
+        if (!s) return
+        // Eklenen birimlerden ECB'de olanlar güncellenir, elle girilenler korunur.
+        const rates = toRates(ecb, s.rates.custom)
+        if (JSON.stringify(rates) !== JSON.stringify(s.rates)) {
           await putSettings(db, { ...s, rates })
           await reload()
         }
@@ -68,47 +74,81 @@ export default function App() {
 
       {error && <p className="err">{error}</p>}
 
-      <section className="pan">
-        <h2>{t('storage.title')}</h2>
-        <p>{t('storage.local')}</p>
-        {persist !== null && (
-          <p className={persist === true ? 'ok' : 'warn'}>
-            {persist === true ? t('storage.persisted') : persist === 'unsupported' ? t('storage.unsupported') : t('storage.notPersisted')}
-          </p>
-        )}
-      </section>
-
       {db && data && !started && (
         <section className="pan">
           <h2>{t('start.title')}</h2>
           <p className="muted">{t('start.help')}</p>
-          <button className="btn p" onClick={() => void startEmpty()}>{t('start.empty')}</button>
+          <div className="row">
+            <button className="btn p" onClick={() => void startEmpty()}>{t('start.empty')}</button>
+            <button className="btn" aria-expanded={showImport} onClick={() => setShowImport(!showImport)}>{t('start.import')}</button>
+          </div>
+          <p className="muted small">{t('storage.local')}</p>
         </section>
       )}
 
-      {db && data?.settings && (
-        <>
-          <DataView db={db} data={data} settings={data.settings} onChange={reload} ratesFailed={ratesFailed} />
-          <Editors db={db} data={data} settings={data.settings} onChange={reload} />
-          <section className="pan half">
-            <h2>{t('backup.title')}</h2>
-            <p className="muted">{t('backup.help')}</p>
-            <div className="row">
-              <button className="btn p" onClick={() => downloadSnapshot({ ...data, exportedAt: new Date().toISOString() })}>
-                {t('backup.export')}
-              </button>
-              <button className="btn" onClick={async () => {
-                if (!confirm(t('data.clearConfirm'))) return
-                await replaceAll(db, emptySnapshot())
-                await reload()
-              }}>{t('data.clear')}</button>
-            </div>
-          </section>
-        </>
+      {db && data?.settings && !hasItems && (() => {
+        const p = { db, data, settings: data.settings, onChange: reload }
+        return (
+          <>
+            <section className="pan">
+              <h2>{t('first.title')}</h2>
+              <ol className="steps">
+                <li className={data.institutions.length ? 'done' : ''}>{t('first.institution')}</li>
+                <li>{t('first.item')}</li>
+              </ol>
+            </section>
+            {data.institutions.length ? <AddItem {...p} /> : <AddInstitution {...p} />}
+            <details className="pan half more">
+              <summary>{t('first.more')}</summary>
+              {data.institutions.length > 0 && <AddInstitution {...p} />}
+              <CurrencyForm {...p} />
+            </details>
+          </>
+        )
+      })()}
+
+      {db && data?.settings && hasItems && (() => {
+        const p = { db, data, settings: data.settings, onChange: reload }
+        return (
+          <>
+            <Dashboard {...p} ratesFailed={ratesFailed} />
+            <DataView {...p} />
+            <AddInstitution {...p} />
+            <AddItem {...p} />
+            <RatesForm {...p} />
+            <CurrencyForm {...p} />
+            <section className="pan half">
+              <h2>{t('backup.title')}</h2>
+              <p className="muted">{t('backup.help')}</p>
+              <div className="row">
+                <button className="btn p" onClick={() => downloadSnapshot({ ...data, exportedAt: new Date().toISOString() })}>
+                  {t('backup.export')}
+                </button>
+                <button className="btn" onClick={async () => {
+                  if (!confirm(t('data.clearConfirm'))) return
+                  await replaceAll(db, emptySnapshot())
+                  await reload()
+                }}>{t('data.clear')}</button>
+              </div>
+            </section>
+          </>
+        )
+      })()}
+
+      {db && data && (started ? hasItems : showImport) && (
+        <ImportPanel hasData={started} onImport={async (s) => { await replaceAll(db, s); await reload() }} />
       )}
 
-      {db && data && (
-        <ImportPanel hasData={started} onImport={async (s) => { await replaceAll(db, s); await reload() }} />
+      {started && hasItems && (
+        <section className="pan">
+          <h2>{t('storage.title')}</h2>
+          <p>{t('storage.local')}</p>
+          {persist !== null && (
+            <p className={persist === true ? 'ok' : 'warn'}>
+              {persist === true ? t('storage.persisted') : persist === 'unsupported' ? t('storage.unsupported') : t('storage.notPersisted')}
+            </p>
+          )}
+        </section>
       )}
     </main>
   )

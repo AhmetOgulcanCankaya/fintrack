@@ -2,8 +2,11 @@
 // Spec'teki dört temel kayıt: Kurum, Kalem, Aylık akış, Aylık kapanış.
 // Hiçbir toplam burada saklanmaz; toplamlar her zaman bu kayıtlardan hesaplanır.
 
+/** Dört temel birim. Kullanıcı bunlara ek birim ekleyebilir (Rates.custom). */
 export const CURRENCIES = ['EUR', 'TRY', 'RON', 'USD'] as const
-export type Currency = (typeof CURRENCIES)[number]
+export type CoreCurrency = (typeof CURRENCIES)[number]
+/** ISO 4217 tarzı 3 harfli kod: temel birimlerden biri veya Rates.custom'daki bir kod. */
+export type Currency = string
 
 /** Kalemin türü. Altın para birimi taşımaz, adet/gram ile tutulur. */
 export type ItemKind = 'cash' | 'fund' | 'policy' | 'pension' | 'gold'
@@ -89,6 +92,8 @@ export interface Rates {
   TRY: number
   RON: number
   USD: number
+  /** Kullanıcının eklediği birimler: kod → 1 EUR karşılığı. ecb: true ise açılışta ECB'den güncellenir. */
+  custom?: Record<string, { rate: number; ecb: boolean }>
   /** Kurun tarihi, YYYY-MM-DD. */
   date: string
   source: 'ecb' | 'manual' | 'import'

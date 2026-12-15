@@ -16,7 +16,7 @@
     "local": "Your data lives only in this browser, in IndexedDB. It is never sent to a server."
   },
   "data": {
-    "title": "Stored data",
+    "title": "Accounts",
     "institutions_one": "{{count}} institution",
     "institutions_other": "{{count}} institutions",
     "items_one": "{{count}} item",
@@ -79,9 +79,10 @@
     "bilezik22": "{{count}} g"
   },
   "start": {
-    "title": "Get started",
-    "help": "Start with an empty record and add your institutions and items below. Or import from the prototype or a FinTrack backup file.",
-    "empty": "Start empty"
+    "title": "Welcome",
+    "help": "Bring all your accounts, funds and gold together on one screen. Your data stays in this browser only. Start empty and add your first account in two steps.",
+    "empty": "Get started",
+    "import": "Import a backup or the prototype"
   },
   "rates": {
     "offline": "Couldn't fetch current rates; using the last saved ones.",
@@ -132,5 +133,30 @@
     "ceyrek": "Quarter coin (pcs)",
     "gram24": "Gram, 24k",
     "bilezik22": "Bangle, 22k (g)"
+  },
+  "first": {
+    "title": "First step",
+    "institution": "Add where your money is: a bank, an insurer, or \"Wallet\".",
+    "item": "Add an item there: an account, fund, policy, pension or gold. Your dashboard opens after the first item.",
+    "more": "More options"
+  },
+  "dash": {
+    "title": "Dashboard",
+    "display": "Display currency",
+    "byCurrency": "By currency",
+    "byRole": "By role"
+  },
+  "currency": {
+    "title": "Add a currency",
+    "help": "Using a currency other than EUR, TRY, RON and USD? Type its 3-letter code (e.g. CHF, GBP). If the ECB publishes it, the rate updates automatically on every open; otherwise enter what €1 is worth.",
+    "code": "Code",
+    "rate": "€1 = ? (if not on ECB)",
+    "ratePh": "e.g. 0.94",
+    "invalid": "The code must be 3 letters, e.g. CHF.",
+    "exists": "{{code}} is already in the list.",
+    "notEcb": "The ECB doesn't publish {{code}}. Enter the rate: how many {{code}} is €1?",
+    "offline": "Couldn't reach the rate service. Enter the rate manually and it will still be added.",
+    "addedEcb": "{{code}} added, rate from ECB: €1 = {{rate}} {{code}}.",
+    "addedManual": "{{code}} added, manual rate: €1 = {{rate}} {{code}}."
   }
 }

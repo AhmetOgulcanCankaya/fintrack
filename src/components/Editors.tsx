@@ -3,33 +3,24 @@ import { useTranslation } from 'react-i18next'
 import type { DB } from '../db/db'
 import { putInstitution, putItem, putSettings, type Snapshot } from '../db/repo'
 import {
-  CURRENCIES, GOLD_UNITS, ROLES,
+  GOLD_UNITS, ROLES,
   type Currency, type GoldUnit, type Item, type ItemKind, type Owner, type Role, type Settings,
 } from '../db/types'
 import { newId } from '../domain/defaults'
-import { goldUnitPrice, isDerivedGold } from '../domain/value'
-import { useNumberFormat } from './format'
+import { fetchEcbAll } from '../domain/rates'
+import { allCurrencies, goldUnitPrice, isDerivedGold, rateOf } from '../domain/value'
+import { useNumberFormat, useRateFormat } from './format'
 
 interface Props { db: DB; data: Snapshot; settings: Settings; onChange: () => Promise<void> }
 
-// Basit ekleme formları. Tam düzenleme ekranları (mevcut kaydı değiştirme, aylık akışlar)
+// Basit ekleme formları; App hangilerinin ne zaman görüneceğine karar verir. Tam düzenleme ekranları (mevcut kaydı değiştirme, aylık akışlar)
 // yol haritasında 4. haftada.
 
 const KINDS: ItemKind[] = ['cash', 'fund', 'policy', 'pension', 'gold']
 /** Formdaki sayı alanı: boşsa NaN döner, virgüllü yazımı da kabul eder. */
 const num = (v: FormDataEntryValue | null) => parseFloat(String(v ?? '').replace(',', '.'))
 
-export function Editors(p: Props) {
-  return (
-    <>
-      <AddInstitution {...p} />
-      {p.data.institutions.length > 0 && <AddItem {...p} />}
-      <RatesForm {...p} />
-    </>
-  )
-}
-
-function AddInstitution({ db, data, onChange }: Props) {
+export function AddInstitution({ db, data, onChange }: Props) {
   const { t } = useTranslation()
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -56,7 +47,7 @@ function AddInstitution({ db, data, onChange }: Props) {
   )
 }
 
-function AddItem({ db, data, onChange }: Props) {
+export function AddItem({ db, data, settings: s, onChange }: Props) {
   const { t } = useTranslation()
   const [kind, setKind] = useState<ItemKind>('cash')
   const isGold = kind === 'gold'
@@ -102,7 +93,7 @@ function AddItem({ db, data, onChange }: Props) {
           </label>
         ) : (
           <label>{t('edit.item.currency')}
-            <select name="currency">{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select>
+            <select name="currency">{allCurrencies(s.rates).map((c) => <option key={c}>{c}</option>)}</select>
           </label>
         )}
         <label>{isGold ? t('edit.item.quantity') : t('edit.item.amount')}
@@ -122,7 +113,7 @@ function AddItem({ db, data, onChange }: Props) {
   )
 }
 
-function RatesForm({ db, settings: s, onChange }: Props) {
+export function RatesForm({ db, settings: s, onChange }: Props) {
   const { t } = useTranslation()
   const nf = useNumberFormat()
   const [gram, setGram] = useState(s.goldPrices.gram24)
@@ -133,12 +124,17 @@ function RatesForm({ db, settings: s, onChange }: Props) {
     if (!(r.TRY > 0 && r.RON > 0 && r.USD > 0)) return
     const g = Object.fromEntries(GOLD_UNITS.map((u) => [u, num(f.get(u)) || 0])) as Record<GoldUnit, number>
     for (const u of GOLD_UNITS) if (isDerivedGold(u)) g[u] = goldUnitPrice(u, { ...g, date: '' })
-    const ratesChanged = r.TRY !== s.rates.TRY || r.RON !== s.rates.RON || r.USD !== s.rates.USD
+    const custom = Object.fromEntries(Object.entries(s.rates.custom ?? {}).map(([c, v]) => {
+      const rate = num(f.get(c))
+      return [c, rate > 0 ? { ...v, rate } : v]
+    }))
+    const ratesChanged = r.TRY !== s.rates.TRY || r.RON !== s.rates.RON || r.USD !== s.rates.USD ||
+      Object.entries(custom).some(([c, v]) => v.rate !== s.rates.custom?.[c]?.rate)
     const goldChanged = GOLD_UNITS.some((u) => g[u] !== s.goldPrices[u])
     const now = new Date().toISOString()
     await putSettings(db, {
       ...s,
-      rates: ratesChanged ? { ...r, date: now.slice(0, 10), source: 'manual' } : s.rates,
+      rates: ratesChanged ? { ...r, ...(s.rates.custom && { custom }), date: now.slice(0, 10), source: 'manual' } : s.rates,
       goldPrices: goldChanged ? { ...g, date: now } : s.goldPrices,
     })
     await onChange()
@@ -148,9 +144,9 @@ function RatesForm({ db, settings: s, onChange }: Props) {
       <h2>{t('edit.rates.title')}</h2>
       <p className="muted small">{t('edit.rates.help')}</p>
       {/* key: kayıt değişince form yeni değerlerle yeniden kurulur */}
-      <form className="form" onSubmit={submit} key={s.rates.date + s.rates.TRY + s.goldPrices.date}>
-        {(['TRY', 'RON', 'USD'] as const).map((c) => (
-          <label key={c}>{t('edit.rates.per', { c })}<input name={c} inputMode="decimal" defaultValue={s.rates[c]} /></label>
+      <form className="form" onSubmit={submit} key={JSON.stringify(s.rates) + s.goldPrices.date}>
+        {allCurrencies(s.rates).filter((c) => c !== 'EUR').map((c) => (
+          <label key={c}>{t('edit.rates.per', { c })}<input name={c} inputMode="decimal" defaultValue={rateOf(c, s.rates)} /></label>
         ))}
         {GOLD_UNITS.map((u) => isDerivedGold(u) ? (
           <label key={u}>{t('edit.rates.gold', { unit: t(`goldUnitName.${u}`) })}
@@ -164,6 +160,68 @@ function RatesForm({ db, settings: s, onChange }: Props) {
         ))}
         <div className="end"><button className="btn p">{t('edit.save')}</button></div>
       </form>
+    </section>
+  )
+}
+
+/**
+ * Temel dört birimin dışında para birimi ekler. Kod ECB'de varsa kuru oradan gelir ve her açılışta
+ * güncellenir; yoksa kullanıcının girdiği kur kullanılır (ör. kripto veya ECB'nin yayımlamadığı birimler).
+ */
+export function CurrencyForm({ db, data, settings: s, onChange }: Props) {
+  const { t } = useTranslation()
+  const rf = useRateFormat()
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  const [busy, setBusy] = useState(false)
+  const custom = Object.entries(s.rates.custom ?? {})
+  const used = new Set<string>([s.displayCurrency, ...data.items.flatMap((i) => (i.kind === 'gold' ? [] : [i.currency])), ...data.flows.map((f) => f.currency)])
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const form = e.currentTarget
+    const f = new FormData(form)
+    const code = String(f.get('code')).trim().toUpperCase()
+    if (!/^[A-Z]{3}$/.test(code)) return setMsg({ ok: false, text: t('currency.invalid') })
+    if (allCurrencies(s.rates).includes(code)) return setMsg({ ok: false, text: t('currency.exists', { code }) })
+    setBusy(true)
+    const ecb = await fetchEcbAll().then((j) => j.rates[code], () => null)
+    setBusy(false)
+    const manual = num(f.get('rate'))
+    const rate = ecb && ecb > 0 ? ecb : manual
+    if (!(rate > 0)) return setMsg({ ok: false, text: t(ecb === null ? 'currency.offline' : 'currency.notEcb', { code }) })
+    await putSettings(db, { ...s, rates: { ...s.rates, custom: { ...s.rates.custom, [code]: { rate, ecb: !!ecb } } } })
+    form.reset()
+    setMsg({ ok: true, text: t(ecb ? 'currency.addedEcb' : 'currency.addedManual', { code, rate: rf(rate) }) })
+    await onChange()
+  }
+
+  async function remove(code: string) {
+    const rest = { ...s.rates.custom }
+    delete rest[code]
+    await putSettings(db, { ...s, rates: { ...s.rates, custom: rest } })
+    await onChange()
+  }
+
+  return (
+    <section className="pan half">
+      <h2>{t('currency.title')}</h2>
+      <p className="muted small">{t('currency.help')}</p>
+      {custom.length > 0 && (
+        <p>
+          {custom.map(([c, v]) => (
+            <span key={c} className="tag">
+              {c} · {rf(v.rate)} · {v.ecb ? 'ECB' : t('rates.source.manual')}
+              {!used.has(c) && <button className="x" aria-label={t('data.delete')} title={t('data.delete')} onClick={() => void remove(c)}>×</button>}
+            </span>
+          ))}
+        </p>
+      )}
+      <form className="form" onSubmit={submit}>
+        <label>{t('currency.code')}<input name="code" required maxLength={3} placeholder="CHF" autoCapitalize="characters" /></label>
+        <label>{t('currency.rate')}<input name="rate" inputMode="decimal" placeholder={t('currency.ratePh')} /></label>
+        <div className="end"><button className="btn p" disabled={busy}>{t('edit.add')}</button></div>
+      </form>
+      {msg && <p className={msg.ok ? 'ok small' : 'err small'} role="status">{msg.text}</p>}
     </section>
   )
 }
