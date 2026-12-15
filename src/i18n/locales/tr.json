@@ -1,0 +1,67 @@
+{
+  "app": {
+    "title": "FinTrack",
+    "tagline": "Tüm varlığın ve ay sonunda ne kaldığı, tek ekranda."
+  },
+  "lang": { "label": "Dil", "tr": "Türkçe", "en": "English" },
+  "storage": {
+    "title": "Depolama",
+    "persisted": "Kalıcı depolama açık: tarayıcı verini kendiliğinden silmez.",
+    "notPersisted": "Kalıcı depolama verilmedi: tarayıcı yer açmak için verini silebilir. Düzenli yedek al.",
+    "unsupported": "Bu tarayıcı kalıcı depolamayı desteklemiyor.",
+    "local": "Verilerin yalnızca bu tarayıcıda, IndexedDB'de duruyor. Hiçbir sunucuya gönderilmez."
+  },
+  "data": {
+    "title": "Kayıtlı veriler",
+    "institutions_one": "{{count}} kurum",
+    "institutions_other": "{{count}} kurum",
+    "items_one": "{{count}} kalem",
+    "items_other": "{{count}} kalem",
+    "flows_one": "{{count}} aylık akış",
+    "flows_other": "{{count}} aylık akış",
+    "closes_one": "{{count}} aylık kapanış",
+    "closes_other": "{{count}} aylık kapanış",
+    "empty": "Henüz veri yok. Prototipten içe aktararak başla.",
+    "total": "Toplam (dahil olanlar)",
+    "excluded": "Hariç",
+    "spouse": "eşim",
+    "rates": "Kurlar: 1 € = {{TRY}} TL · {{RON}} lei · {{USD}} $ ({{date}})",
+    "clear": "Tüm verileri sil",
+    "clearConfirm": "Bu tarayıcıdaki tüm FinTrack verileri silinecek. Emin misin?"
+  },
+  "import": {
+    "title": "Prototipten içe aktar",
+    "help": "Prototip sayfasında en alttaki \"Yeni uygulamaya aktar\" düğmesine bas, çıkan metni kopyala ve buraya yapıştır.",
+    "placeholder": "{ \"source\": \"finpano\", ... }",
+    "file": "veya dosya seç",
+    "submit": "İçe aktar",
+    "replaceWarning": "Bu tarayıcıdaki mevcut verilerin yerini alır.",
+    "done": "İçe aktarıldı: {{institutions}} kurum, {{items}} kalem, {{flows}} aylık akış.",
+    "errors": {
+      "invalidJson": "Metin geçerli bir JSON değil.",
+      "notPrototype": "Bu, prototipin dışa aktarma biçimine benzemiyor.",
+      "missingRates": "Kurlar eksik veya sıfır."
+    },
+    "warnings": {
+      "missingField": "Prototipte \"{{field}}\" alanı yoktu, 0 kabul edildi.",
+      "noIncome": "Aylık net gelir girilmemiş; ay sonu kalan hesaplanamayacak."
+    }
+  },
+  "kind": { "cash": "Nakit", "fund": "Fon", "policy": "Poliçe", "pension": "BES", "gold": "Altın" },
+  "role": {
+    "emergency": "Güvenlik fonu",
+    "invested": "Yatırımda",
+    "investable": "Yatırıma ayrılabilir",
+    "longTerm": "Uzun vadeli birikim",
+    "gold": "Altın",
+    "reserveCash": "Yedek nakit",
+    "excluded": "Toplama dahil değil"
+  },
+  "goldUnit": {
+    "tam": "{{count}} adet",
+    "yarim": "{{count}} adet",
+    "ceyrek": "{{count}} adet",
+    "gram24": "{{count}} g",
+    "bilezik22": "{{count}} g"
+  }
+}

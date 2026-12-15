@@ -1,0 +1,19 @@
+{
+  "source": "finpano",
+  "values": {
+    "eurTry": 50, "eurRon": 5, "eurUsd": 1.25,
+    "bankEur": 10000, "trip": 1000, "ron": 20000, "tryDep": 100000,
+    "btEur": 200, "btRon": 1000, "ronFund": 10000, "ronFundM": 1000, "btInv": 1000, "btPL": 100, "btQueue": 3000, "btMonthly": 300,
+    "polMe": 2500, "polWife": 500, "besTry": 20000,
+    "rent": 500, "bills": 100, "living": 800,
+    "insUsd": 250, "besMonthly": 2000,
+    "gTam": 1, "gYarim": 2, "gCeyrek": 4, "gGram": 10, "gBil": 20,
+    "pTam": 40000, "pYarim": 20000, "pCeyrek": 10000, "pGram": 6000, "pBil": 5500,
+    "wEur": 2000, "wUsd": 500, "wTry": 5000,
+    "income": 4000, "efMonths": 6, "reported": 1500000
+  },
+  "excluded": { "trip": true, "es": true },
+  "steps": { "etf": true },
+  "stepTexts": [["efbond", "Acil durum fonunu ayır", "Açıklama"], ["etf", "Fazla euroyu kademeli yatır", "Açıklama"]],
+  "ratesDate": "2026-12-14"
+}

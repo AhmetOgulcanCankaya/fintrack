@@ -1,0 +1,67 @@
+{
+  "app": {
+    "title": "FinTrack",
+    "tagline": "Everything you own, and what's left at month end, on one screen."
+  },
+  "lang": { "label": "Language", "tr": "Türkçe", "en": "English" },
+  "storage": {
+    "title": "Storage",
+    "persisted": "Persistent storage is on: the browser won't clear your data on its own.",
+    "notPersisted": "Persistent storage was not granted: the browser may clear your data to free space. Back up regularly.",
+    "unsupported": "This browser doesn't support persistent storage.",
+    "local": "Your data lives only in this browser, in IndexedDB. It is never sent to a server."
+  },
+  "data": {
+    "title": "Stored data",
+    "institutions_one": "{{count}} institution",
+    "institutions_other": "{{count}} institutions",
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} items",
+    "flows_one": "{{count}} monthly flow",
+    "flows_other": "{{count}} monthly flows",
+    "closes_one": "{{count}} monthly close",
+    "closes_other": "{{count}} monthly closes",
+    "empty": "No data yet. Start by importing from the prototype.",
+    "total": "Total (included only)",
+    "excluded": "Excluded",
+    "spouse": "spouse",
+    "rates": "Rates: €1 = {{TRY}} TRY · {{RON}} RON · {{USD}} USD ({{date}})",
+    "clear": "Delete all data",
+    "clearConfirm": "All FinTrack data in this browser will be deleted. Are you sure?"
+  },
+  "import": {
+    "title": "Import from the prototype",
+    "help": "On the prototype page, press \"Export to new app\" at the bottom, copy the text and paste it here.",
+    "placeholder": "{ \"source\": \"finpano\", ... }",
+    "file": "or choose a file",
+    "submit": "Import",
+    "replaceWarning": "This replaces the data currently in this browser.",
+    "done": "Imported: {{institutions}} institutions, {{items}} items, {{flows}} monthly flows.",
+    "errors": {
+      "invalidJson": "The text is not valid JSON.",
+      "notPrototype": "This doesn't look like the prototype's export format.",
+      "missingRates": "Exchange rates are missing or zero."
+    },
+    "warnings": {
+      "missingField": "The prototype had no \"{{field}}\" field; it was set to 0.",
+      "noIncome": "No monthly net income entered; month-end remainder can't be calculated."
+    }
+  },
+  "kind": { "cash": "Cash", "fund": "Fund", "policy": "Policy", "pension": "Pension", "gold": "Gold" },
+  "role": {
+    "emergency": "Emergency fund",
+    "invested": "Invested",
+    "investable": "Available to invest",
+    "longTerm": "Long-term savings",
+    "gold": "Gold",
+    "reserveCash": "Reserve cash",
+    "excluded": "Not in total"
+  },
+  "goldUnit": {
+    "tam": "{{count}} pcs",
+    "yarim": "{{count}} pcs",
+    "ceyrek": "{{count}} pcs",
+    "gram24": "{{count}} g",
+    "bilezik22": "{{count}} g"
+  }
+}
