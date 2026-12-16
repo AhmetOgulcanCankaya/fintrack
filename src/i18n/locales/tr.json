@@ -257,5 +257,10 @@
     "step": "Adım",
     "stepPh": "ör. Fazla euroyu kademeli yatır",
     "note": "Not (isteğe bağlı)"
+  },
+  "trend": {
+    "title": "Toplam varlık",
+    "summary": "{{from}} → {{to}}: {{change}} (kurlar o günkü kurlarla, kur etkisi ayrılmadı).",
+    "aria": "{{n}} aylık kapanıştan toplam varlık çizgisi; değerler altındaki listede."
   }
 }

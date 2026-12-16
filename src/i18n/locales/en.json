@@ -257,5 +257,10 @@
     "step": "Step",
     "stepPh": "e.g. Invest surplus euros gradually",
     "note": "Note (optional)"
+  },
+  "trend": {
+    "title": "Total assets",
+    "summary": "{{from}} → {{to}}: {{change}} (at each month's own rates; currency effect not separated).",
+    "aria": "Line of total assets over {{n}} monthly closes; values are listed below."
   }
 }

@@ -166,3 +166,7 @@ h3 { font-size: 15px; font-weight: 800; margin: 0 0 4px; text-transform: upperca
 .plan input { width: 22px; height: 22px; margin-top: 2px; flex: none; }
 .plan small { display: block; color: var(--mut); font-size: 13px; }
 .struck { color: var(--mut); text-decoration: line-through; }
+.trend { margin: 16px 0 0; }
+.trend h3 { margin: 0; }
+.trend svg { width: 100%; height: auto; display: block; margin-top: 8px; }
+.trend .ax { font-size: 11px; fill: var(--mut); }
