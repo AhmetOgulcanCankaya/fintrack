@@ -159,7 +159,13 @@
     "title": "Pano",
     "display": "Gösterim para birimi",
     "byCurrency": "Para birimine göre",
-    "byRole": "Role göre"
+    "byRole": "Role göre",
+    "owner": "Kişiye göre",
+    "who": {
+      "all": "Hepsi",
+      "me": "Ben",
+      "spouse": "Eşim"
+    }
   },
   "currency": {
     "title": "Para birimi ekle",
