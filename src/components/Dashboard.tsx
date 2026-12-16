@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DB } from '../db/db'
 import { putSettings, type Snapshot } from '../db/repo'
@@ -13,7 +14,8 @@ export function Dashboard({ db, data, settings: s, onChange, ratesFailed }: Prop
   const nf = useNumberFormat()
   const money = useMoney(s)
   const rf = useRateFormat()
-  const items = includedItems(data.institutions, data.items)
+  const [who, setWho] = useState<'all' | 'me' | 'spouse'>('all')
+  const items = includedItems(data.institutions, data.items).filter((i) => who === 'all' || i.owner === who)
   const byCurrency = groupEur(items, (i) => (i.kind === 'gold' ? 'gold' : i.currency), s.rates, s.goldPrices)
   const byRole = groupEur(items, (i: Item) => i.role, s.rates, s.goldPrices)
   const total = byCurrency.reduce((sum, g) => sum + g.eur, 0)
@@ -30,6 +32,13 @@ export function Dashboard({ db, data, settings: s, onChange, ratesFailed }: Prop
           ))}
         </div>
       </div>
+      {data.items.some((i) => i.owner === 'spouse') && (
+        <div className="seg" role="group" aria-label={t('dash.owner')}>
+          {(['all', 'me', 'spouse'] as const).map((w) => (
+            <button key={w} aria-pressed={who === w} onClick={() => setWho(w)}>{t(`dash.who.${w}`)}</button>
+          ))}
+        </div>
+      )}
       <p className="big">{money(total)}<span className="small muted">{t('data.total')}</span></p>
       <p className="muted small">
         {t('data.rates', { TRY: nf(s.rates.TRY, 2), RON: nf(s.rates.RON, 4), USD: nf(s.rates.USD, 4), date: s.rates.date })}
