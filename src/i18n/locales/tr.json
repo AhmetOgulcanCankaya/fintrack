@@ -203,5 +203,12 @@
     "never": "Henüz yedek almadın. Tarayıcı verisi silinirse her şey gider.",
     "old": "Son yedeğin {{days}} gün önce. Yeni bir yedek al.",
     "action": "Şimdi yedek al"
+  },
+  "report": {
+    "button": "PDF rapor",
+    "title": "FinTrack raporu",
+    "accounts": "Kurum ve kalemler",
+    "compact": "Çok kalem olduğu için yalnızca kurum toplamları gösteriliyor.",
+    "footer": "Yalnızca \"dahil\" kalemler sayılır. Veriler bu cihazda tutulur."
   }
 }

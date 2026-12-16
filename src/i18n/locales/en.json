@@ -203,5 +203,12 @@
     "never": "You haven't made a backup yet. If the browser clears its data, everything is lost.",
     "old": "Your last backup was {{days}} days ago. Make a new one.",
     "action": "Back up now"
+  },
+  "report": {
+    "button": "PDF report",
+    "title": "FinTrack report",
+    "accounts": "Institutions and items",
+    "compact": "Many items, so only institution totals are shown.",
+    "footer": "Only included items are counted. Data stays on this device."
   }
 }

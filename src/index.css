@@ -118,3 +118,32 @@ h3 { font-size: 15px; font-weight: 800; margin: 0 0 4px; text-transform: upperca
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 /* 320px'te hesap tablosu sığsın diye etiket yazısı satır kırabilir; yoksa tutar sütunu kesilir. */
 @media (max-width: 480px) { td .tag { white-space: normal; } }
+/* Rapor: ekranda gizli, yazdırırken (PDF olarak kaydet) tek A4 sayfa. Yazı boyutu sabit, küçültme yok. */
+.report { display: none; }
+@page { size: A4; margin: 12mm; }
+@media print {
+  :root { color-scheme: light; font-size: 10pt; --bg: #fff; --ink: #161412; --mut: #5e5852; --line: #cfcac3; --acc: #c8371e; }
+  body { background: #fff; color: #161412; }
+  #root > main { display: none; }
+  .report { display: block; font-size: 10pt; line-height: 1.35; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .report header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #161412; padding-bottom: 6pt; }
+  .report h1 { font-size: 22pt; margin: 0; }
+  .report h3 { font-size: 9pt; margin: 12pt 0 4pt; }
+  .report p { margin: 2pt 0; }
+  .rp-total { font-size: 34pt; font-weight: 800; line-height: 1.1; margin: 10pt 0 2pt; }
+  .rp-total.sm { font-size: 20pt; margin: 2pt 0; }
+  .rp-total span { font-size: 10pt; font-weight: 400; margin-left: 8pt; color: #5e5852; }
+  .rp-note { color: #5e5852; font-size: 9pt; }
+  .rp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24pt; }
+  .rp-cols { columns: 2; column-gap: 24pt; }
+  .report table { width: 100%; border-collapse: collapse; margin: 0 0 4pt; break-inside: avoid; }
+  .report th, .report td { padding: 2pt 3pt; border-bottom: 0.5pt solid #cfcac3; vertical-align: top; text-align: left; }
+  .report .num { text-align: right; white-space: nowrap; }
+  .report td small, .report th small { display: block; font-size: 8pt; color: #5e5852; font-weight: 400; }
+  .report th small { display: inline; }
+  .report tr.gh > * { font-weight: 800; border-bottom: 1pt solid #161412; padding-top: 6pt; }
+  .rp-bar { display: block; height: 5pt; background: #cfcac3; border-radius: 3pt; margin-top: 2pt; overflow: hidden; }
+  .rp-bar span { display: block; height: 100%; background: #161412; }
+  .rp-sum td { font-weight: 800; border-top: 1pt solid #161412; }
+  .report footer { margin-top: 10pt; font-size: 8pt; color: #5e5852; }
+}

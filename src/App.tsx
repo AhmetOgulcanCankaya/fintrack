@@ -5,6 +5,7 @@ import { DataView } from './components/DataView'
 import { AddInstitution, AddItem, CurrencyForm, RatesForm } from './components/Editors'
 import { EmergencyPanel, FlowsPanel } from './components/Monthly'
 import { ImportPanel } from './components/ImportPanel'
+import { Report } from './components/Report'
 import { requestPersistentStorage } from './db/db'
 import { getSettings, putSettings, replaceAll } from './db/repo'
 import { sampleSnapshot } from './domain/sample'
@@ -76,6 +77,7 @@ export default function App() {
   const lang = i18n.resolvedLanguage ?? 'en'
 
   return (
+    <>
     <main className="wrap">
       <header className="top">
         <div>
@@ -158,6 +160,7 @@ export default function App() {
                 <button className="btn p" onClick={() => void backupNow()}>
                   {t('backup.export')}
                 </button>
+                <button className="btn" onClick={() => window.print()}>{t('report.button')}</button>
                 <button className="btn" onClick={async () => {
                   if (!confirm(t('data.clearConfirm'))) return
                   await replaceAll(db, emptySnapshot())
@@ -185,5 +188,7 @@ export default function App() {
         </section>
       )}
     </main>
+    {data?.settings && hasItems && <Report data={data} settings={data.settings} />}
+    </>
   )
 }
