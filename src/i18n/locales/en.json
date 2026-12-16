@@ -232,5 +232,13 @@
     "filename": "File name",
     "download": "Download backup",
     "later": "Not now"
+  },
+  "check": {
+    "title": "Compare with my own estimate",
+    "label": "My total estimate (TRY)",
+    "clear": "Clear estimate",
+    "ok": "Calculated total matches your estimate (off by {{pct}}%).",
+    "under": "Calculated total ({{calc}} TRY) is {{pct}}% below your estimate: an item may be missing.",
+    "over": "Calculated total ({{calc}} TRY) is {{pct}}% above your estimate: an item may be entered twice, or the estimate is old."
   }
 }
