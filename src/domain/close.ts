@@ -1,0 +1,38 @@
+import type { Snapshot } from '../db/repo'
+import type { MonthlyClose, Settings } from '../db/types'
+import { monthEndEur, totalEur } from './value'
+
+/** "2026-12" biçiminde ay anahtarı (yerel saat). */
+export const monthKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+
+/** Verilen ayın kapanışı: bugünkü bakiyeler ve kurlar dondurulur. */
+export function buildClose(data: Snapshot, s: Settings, month: string, now = new Date()): MonthlyClose {
+  return {
+    month,
+    balances: Object.fromEntries(data.items.map((i) => [i.id, i.kind === 'gold' ? i.quantity : i.amount])),
+    rates: s.rates,
+    goldPrices: s.goldPrices,
+    remainingEur: monthEndEur(data.flows, s.rates),
+    totalEur: totalEur(data.institutions, data.items, s.rates, s.goldPrices),
+    closedAt: now.toISOString(),
+  }
+}
+
+/**
+ * Bitmiş ama kapanmamış son ay (geçen ay), yoksa null. Kullanıcı o ay başlamadan önce başladıysa sayılır;
+ * yeni kullanıcıya geçmiş ay için hatırlatma gösterilmez.
+ */
+export function missedMonth(closes: MonthlyClose[], s: Settings, now = new Date()): string | null {
+  const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1)
+  const month = monthKey(prev)
+  if (closes.some((c) => c.month === month)) return null
+  const created = s.createdAt ? new Date(s.createdAt) : null
+  return created && created < new Date(now.getFullYear(), now.getMonth(), 1) ? month : null
+}
+
+/** Kapanış toplamı: kayıtlıysa o, eski kapanışlarda bakiyeler ve o günün kurlarıyla (bugünkü dahil/hariç durumuna göre) yeniden hesaplanır. */
+export function closeTotalEur(c: MonthlyClose, data: Snapshot): number {
+  if (c.totalEur !== undefined) return c.totalEur
+  const items = data.items.map((i) => (i.id in c.balances ? (i.kind === 'gold' ? { ...i, quantity: c.balances[i.id] } : { ...i, amount: c.balances[i.id] }) : null)).filter((i) => i !== null)
+  return totalEur(data.institutions, items, c.rates, c.goldPrices)
+}

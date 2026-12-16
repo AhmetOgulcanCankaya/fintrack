@@ -48,11 +48,13 @@ describe('IndexedDB veri katmanı', () => {
     expect((await repo.listInstitutions(db)).length).toBe(6)
   })
 
-  it('aynı ay ikinci kez kapatılamaz', async () => {
+  it('aynı ayı yeniden kapatmak eskisinin üzerine yazar', async () => {
     const s = snapshot().settings!
     const close = { month: '2026-12', balances: {}, rates: s.rates, goldPrices: s.goldPrices, remainingEur: 100, closedAt: '2026-12-31T20:00:00Z' }
-    await repo.addClose(db, close)
-    await expect(repo.addClose(db, { ...close, remainingEur: 999 })).rejects.toThrow()
-    expect((await repo.listCloses(db))[0].remainingEur).toBe(100)
+    await repo.putClose(db, close)
+    await repo.putClose(db, { ...close, remainingEur: 999 })
+    const all = await repo.listCloses(db)
+    expect(all).toHaveLength(1)
+    expect(all[0].remainingEur).toBe(999)
   })
 })

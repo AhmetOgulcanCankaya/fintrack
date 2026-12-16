@@ -14,11 +14,11 @@ export function parseSnapshot(raw: unknown): Snapshot {
 }
 
 /** Tüm veriyi .json dosyası olarak indirir. */
-export function downloadSnapshot(s: Snapshot) {
+export function downloadSnapshot(s: Snapshot, filename = `fintrack-backup-${s.exportedAt.slice(0, 10)}.json`) {
   const blob = new Blob([JSON.stringify(s, null, 1)], { type: 'application/json' })
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)
-  a.download = `fintrack-backup-${s.exportedAt.slice(0, 10)}.json`
+  a.download = filename
   a.click()
   URL.revokeObjectURL(a.href)
 }

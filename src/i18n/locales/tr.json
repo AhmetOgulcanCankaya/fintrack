@@ -220,5 +220,18 @@
     "accounts": "Kurum ve kalemler",
     "compact": "Çok kalem olduğu için yalnızca kurum toplamları gösteriliyor.",
     "footer": "Yalnızca \"dahil\" kalemler sayılır. Veriler bu cihazda tutulur."
+  },
+  "close": {
+    "title": "Aylık kapanış",
+    "help": "İstediğin zaman o ayın kapanışını al: bakiyeler, toplam ve ay sonu kalan o günkü kurlarla kaydedilir. Aynı ayı yeniden kapatırsan eskisinin üzerine yazılır.",
+    "month": "Ay",
+    "action": "Ayı kapat",
+    "redo": "Yeniden kapat (üzerine yaz)",
+    "overwriteConfirm": "{{month}} zaten kapatılmış. Üzerine yazılsın mı?",
+    "missed": "{{month}} ayını henüz kapatmadın.",
+    "done": "{{month}} kapatıldı. Yedeğini şimdi indirmek ister misin?",
+    "filename": "Dosya adı",
+    "download": "Yedeği indir",
+    "later": "Şimdi değil"
   }
 }

@@ -47,13 +47,10 @@ export const listFlows = async (db: DB) => (await db.getAll('flows')).sort(byOrd
 export const putFlow = (db: DB, v: MonthlyFlow) => db.put('flows', v)
 export const deleteFlow = (db: DB, id: string) => db.delete('flows', id)
 
-// Aylık kapanışlar: değişmez. Aynı ay ikinci kez kapatılamaz.
+// Aylık kapanışlar: ay başına tek kayıt. Aynı ayı yeniden kapatmak eskisinin üzerine yazar.
 export const listCloses = async (db: DB) =>
   (await db.getAll('closes')).sort((a, b) => a.month.localeCompare(b.month))
-export async function addClose(db: DB, v: MonthlyClose) {
-  // `add`, anahtar zaten varsa hata verir (`put` ise üzerine yazardı).
-  await db.add('closes', v)
-}
+export const putClose = (db: DB, v: MonthlyClose) => db.put('closes', v)
 
 // Ayarlar
 export const getSettings = async (db: DB) => (await db.get('settings', SETTINGS_KEY)) ?? null

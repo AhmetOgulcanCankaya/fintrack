@@ -220,5 +220,18 @@
     "accounts": "Institutions and items",
     "compact": "Many items, so only institution totals are shown.",
     "footer": "Only included items are counted. Data stays on this device."
+  },
+  "close": {
+    "title": "Monthly close",
+    "help": "Take a month's close whenever it suits you: balances, total and month-end remainder are saved with that day's rates. Closing the same month again overwrites it.",
+    "month": "Month",
+    "action": "Close month",
+    "redo": "Close again (overwrite)",
+    "overwriteConfirm": "{{month}} is already closed. Overwrite it?",
+    "missed": "You haven't closed {{month}} yet.",
+    "done": "{{month}} closed. Download a backup now?",
+    "filename": "File name",
+    "download": "Download backup",
+    "later": "Not now"
   }
 }

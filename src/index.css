@@ -153,3 +153,7 @@ h3 { font-size: 15px; font-weight: 800; margin: 0 0 4px; text-transform: upperca
 .form .end.row { grid-column: 1 / -1; margin-top: 0; }
 .pending { margin-top: 12px; align-items: end; }
 .pending input { width: 140px; }
+.offer { margin: 12px 0; padding: 12px; border: 1.5px solid var(--ok); border-radius: 6px; align-items: end; }
+.offer .full { flex: 1 0 100%; margin: 0; }
+.offer input[name=filename] { width: min(280px, 100%); }
+.inline input[type=month] { width: auto; }
