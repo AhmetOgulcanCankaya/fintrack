@@ -45,6 +45,8 @@ export default function App() {
       .then(async (ecb) => {
         const s = await getSettings(db)
         if (!s) return
+        // Elle düzeltilen kur, ECB daha yeni bir kur yayımlayana kadar korunur.
+        if (s.rates.source === 'manual' && s.rates.date >= ecb.date) return
         // Eklenen birimlerden ECB'de olanlar güncellenir, elle girilenler korunur.
         const rates = toRates(ecb, s.rates.custom)
         if (JSON.stringify(rates) !== JSON.stringify(s.rates)) {

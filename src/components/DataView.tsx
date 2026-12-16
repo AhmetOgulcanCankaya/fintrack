@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DB } from '../db/db'
 import { deleteInstitution, deleteItem, putInstitution, putItem, type Snapshot } from '../db/repo'
@@ -29,25 +30,28 @@ export function DataView({ db, data, settings: s, onChange }: Props) {
       <table>
         <tbody>
           {data.institutions.map((inst) => (
-            <InstitutionRows key={inst.id} inst={inst} items={data.items.filter((i) => i.institutionId === inst.id)}
-              value={value}
-              onToggle={async () => { await putInstitution(db, { ...inst, included: !inst.included }); await onChange() }}
-              onToggleItem={async (it) => { await putItem(db, { ...it, included: !it.included }); await onChange() }}
-              onDelete={async () => {
+            <Fragment key={inst.id}>{institutionRows({
+              inst, items: data.items.filter((i) => i.institutionId === inst.id), value,
+              onToggle: async () => { await putInstitution(db, { ...inst, included: !inst.included }); await onChange() },
+              onToggleItem: async (it) => { await putItem(db, { ...it, included: !it.included }); await onChange() },
+              onDelete: async () => {
                 if (!confirm(t('data.deleteInstitutionConfirm', { name: inst.name }))) return
                 await deleteInstitution(db, inst.id); await onChange()
-              }}
-              onDeleteItem={async (it) => {
+              },
+              onDeleteItem: async (it) => {
                 if (!confirm(t('data.deleteItemConfirm', { name: it.name }))) return
                 await deleteItem(db, it.id); await onChange()
-              }} />
+              },
+            })}</Fragment>
           ))}
         </tbody>
       </table>
     </section>
   )
 
-  function InstitutionRows(p: {
+  // Bileşen değil, düz fonksiyon olarak çağrılır: içeride tanımlı bir bileşen her çizimde yeni tür sayılır,
+  // React satırları baştan kurar ve klavye odağı kaybolur.
+  function institutionRows(p: {
     inst: Institution; items: Item[]; value: (i: Item) => number
     onToggle: () => void; onToggleItem: (i: Item) => void; onDelete: () => void; onDeleteItem: (i: Item) => void
   }) {
@@ -56,7 +60,7 @@ export function DataView({ db, data, settings: s, onChange }: Props) {
         <tr className={'gh' + (p.inst.included ? '' : ' off')}>
           <td colSpan={2}>
             {p.inst.name} <span className="muted small">{p.inst.country}</span>
-            <IncludeToggle on={p.inst.included} onClick={p.onToggle} />
+            {includeToggle(p.inst.included, p.onToggle)}
             <button className="x" aria-label={t('data.delete')} title={t('data.delete')} onClick={p.onDelete}>×</button>
           </td>
           <td className="num">{money(p.items.reduce((sum, i) => sum + p.value(i), 0))}</td>
@@ -73,7 +77,7 @@ export function DataView({ db, data, settings: s, onChange }: Props) {
             </td>
             <td>
               <span className={`tag r-${it.role}`}>{t(`role.${it.role}`)}</span>
-              <IncludeToggle on={it.included} onClick={() => p.onToggleItem(it)} />
+              {includeToggle(it.included, () => p.onToggleItem(it))}
               <button className="x" aria-label={t('data.delete')} title={t('data.delete')} onClick={() => p.onDeleteItem(it)}>×</button>
             </td>
             <td className="num">{it.kind === 'gold' && isDerivedGold(it.goldUnit) ? '~' : ''}{money(p.value(it))}</td>
@@ -83,7 +87,7 @@ export function DataView({ db, data, settings: s, onChange }: Props) {
     )
   }
 
-  function IncludeToggle({ on, onClick }: { on: boolean; onClick: () => void }) {
+  function includeToggle(on: boolean, onClick: () => void) {
     return <button className="tag tgl" aria-pressed={on} onClick={onClick}>{on ? t('data.included') : t('data.excluded')}</button>
   }
 }

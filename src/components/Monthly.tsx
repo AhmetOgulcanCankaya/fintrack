@@ -5,18 +5,18 @@ import { deleteFlow, putFlow, putSettings, type Snapshot } from '../db/repo'
 import type { Currency, FlowKind, Settings } from '../db/types'
 import { newId } from '../domain/defaults'
 import { allCurrencies, emergencyHeldEur, essentialEur, monthEndEur, toEur } from '../domain/value'
-import { useMoney, useNumberFormat } from './format'
+import { parseAmount, useLocale, useMoney, useNumberFormat } from './format'
 
 interface Props { db: DB; data: Snapshot; settings: Settings; onChange: () => Promise<void> }
 
 const FLOW_KINDS: FlowKind[] = ['income', 'fixed', 'premium', 'investment', 'spending']
-const num = (v: FormDataEntryValue | null) => parseFloat(String(v ?? '').replace(',', '.'))
 
 /** Aylık nakit akışı: her ay tekrar eden gelir ve giderler, ay sonu kalan. */
 export function FlowsPanel({ db, data, settings: s, onChange }: Props) {
   const { t } = useTranslation()
   const nf = useNumberFormat()
   const money = useMoney(s)
+  const locale = useLocale()
   const remaining = monthEndEur(data.flows, s.rates)
 
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -24,7 +24,7 @@ export function FlowsPanel({ db, data, settings: s, onChange }: Props) {
     const form = e.currentTarget
     const f = new FormData(form)
     const name = String(f.get('name')).trim()
-    const amount = num(f.get('amount'))
+    const amount = parseAmount(f.get('amount'), locale)
     if (!name || !(amount > 0)) return
     await putFlow(db, {
       id: newId('flow'), name, amount, currency: f.get('currency') as Currency, kind: f.get('kind') as FlowKind,
@@ -100,7 +100,7 @@ export function EmergencyPanel({ db, data, settings: s, onChange }: Props) {
       <label className="inline">
         {t('emergency.months')}
         <input type="number" min={1} max={36} defaultValue={s.emergencyMonths} key={s.emergencyMonths}
-          onChange={async (e) => {
+          onBlur={async (e) => {
             const n = parseInt(e.target.value, 10)
             if (n >= 1 && n <= 36 && n !== s.emergencyMonths) { await putSettings(db, { ...s, emergencyMonths: n }); await onChange() }
           }} />

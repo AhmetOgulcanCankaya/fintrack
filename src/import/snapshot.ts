@@ -8,6 +8,8 @@ export function parseSnapshot(raw: unknown): Snapshot {
   for (const k of ['institutions', 'items', 'flows', 'closes'] as const) {
     if (!Array.isArray(o[k])) throw new ImportError('notPrototype')
   }
+  // Ayarsız yedek "başlanmamış" görünür; "Başla"ya basınca aktarılan veri silinirdi.
+  if (!o.settings) throw new ImportError('notPrototype')
   return o as Snapshot
 }
 

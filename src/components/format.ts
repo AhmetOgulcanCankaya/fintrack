@@ -4,6 +4,16 @@ import { fromEur } from '../domain/value'
 
 export const useLocale = () => (useTranslation().i18n.resolvedLanguage === 'tr' ? 'tr-TR' : 'en-GB')
 
+/** Formdaki sayıyı seçili dile göre okur: tr'de "12.000,50", en'de "12,000.50". Boşsa NaN. */
+export function parseAmount(v: FormDataEntryValue | null, locale: string): number {
+  const s = String(v ?? '').replace(/\s/g, '')
+  return parseFloat(locale === 'tr-TR' ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, ''))
+}
+
+/** Forma önceden yazılan sayı: gruplamasız ve tam hassasiyette, parseAmount aynen geri okur. */
+export const toInput = (n: number, locale: string) =>
+  new Intl.NumberFormat(locale, { useGrouping: false, maximumFractionDigits: 20 }).format(n)
+
 /** Seçili dile göre sayı biçimlendirici: tr'de 1.234,56, en'de 1,234.56. */
 export function useNumberFormat() {
   const locale = useLocale()
