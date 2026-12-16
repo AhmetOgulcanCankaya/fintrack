@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ClosePanel, useMonthLabel } from './components/ClosePanel'
 import { Dashboard } from './components/Dashboard'
 import { DataView } from './components/DataView'
 import { AddInstitution, AddItem, CurrencyForm, RatesForm } from './components/Editors'
@@ -7,7 +8,8 @@ import { EmergencyPanel, FlowsPanel } from './components/Monthly'
 import { ImportPanel } from './components/ImportPanel'
 import { Report } from './components/Report'
 import { requestPersistentStorage } from './db/db'
-import { getSettings, putSettings, replaceAll } from './db/repo'
+import { getSettings, putClose, putSettings, replaceAll } from './db/repo'
+import { buildClose, missedMonth } from './domain/close'
 import { sampleSnapshot } from './domain/sample'
 import { daysSinceBackup } from './domain/value'
 import { defaultSettings, emptySnapshot } from './domain/defaults'
@@ -25,6 +27,8 @@ export default function App() {
   const [persist, setPersist] = useState<boolean | 'unsupported' | null>(null)
   const [ratesFailed, setRatesFailed] = useState(false)
   const [showImport, setShowImport] = useState(false)
+  const [offerMonth, setOfferMonth] = useState<string | null>(null)
+  const monthLabel = useMonthLabel()
   // Gece modu isteğe bağlı: varsayılan açık tema. Seçim bu tarayıcıda hatırlanır (finans verisi değil).
   const [dark, setDark] = useState(() => localStorage.getItem('theme') === 'dark')
   useEffect(() => {
@@ -66,11 +70,18 @@ export default function App() {
     await reload()
   }
 
-  async function backupNow() {
+  async function backupNow(filename?: string) {
     if (!db || !data?.settings) return
     const settings = { ...data.settings, lastBackupAt: new Date().toISOString() }
     await putSettings(db, settings)
-    downloadSnapshot({ ...data, settings, exportedAt: settings.lastBackupAt })
+    downloadSnapshot({ ...data, settings, exportedAt: settings.lastBackupAt }, filename)
+    await reload()
+  }
+
+  async function closeMonth(month: string) {
+    if (!db || !data?.settings) return
+    await putClose(db, buildClose(data, data.settings, month))
+    setOfferMonth(month)
     await reload()
   }
 
@@ -145,9 +156,20 @@ export default function App() {
                 <button className="btn p" onClick={() => void backupNow()}>{t('backupReminder.action')}</button>
               </section>
             )}
+            {(() => {
+              const missed = missedMonth(data.closes, data.settings)
+              return missed && !offerMonth && (
+                <section className="pan banner" role="status">
+                  <span>{t('close.missed', { month: monthLabel(missed) })}</span>
+                  <button className="btn p" onClick={() => void closeMonth(missed)}>{t('close.action')}</button>
+                </section>
+              )
+            })()}
             <Dashboard {...p} ratesFailed={ratesFailed} />
             <EmergencyPanel {...p} />
             <FlowsPanel {...p} />
+            <ClosePanel data={data} settings={data.settings} onClose={closeMonth} offerMonth={offerMonth}
+              onBackup={async (f) => { await backupNow(f); setOfferMonth(null) }} onDismissOffer={() => setOfferMonth(null)} />
             <DataView {...p} />
             <AddInstitution {...p} />
             <AddItem {...p} />

@@ -105,7 +105,7 @@ export type GoldPrices = Record<GoldUnit, number> & {
   date: string
 }
 
-/** Aylık kapanış: değişmez anlık görüntü. Trend grafikleri buradan çizilir. */
+/** Aylık kapanış: o günün anlık görüntüsü; aynı ay yeniden kapatılırsa üzerine yazılır. Trend grafikleri buradan çizilir. */
 export interface MonthlyClose {
   /** "2026-12" biçiminde; aynı zamanda anahtar. */
   month: string
@@ -115,6 +115,8 @@ export interface MonthlyClose {
   goldPrices: GoldPrices
   /** Ay sonu kalan, EUR. */
   remainingEur: number
+  /** O günkü kurlarla toplam varlık, EUR. Eski kapanışlarda yoktur; balances + rates'ten de hesaplanabilir. */
+  totalEur?: number
   closedAt: string
 }
 
