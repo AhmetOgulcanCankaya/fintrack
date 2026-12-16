@@ -9,7 +9,7 @@ import {
 import { newId } from '../domain/defaults'
 import { fetchEcbAll } from '../domain/rates'
 import { allCurrencies, goldUnitPrice, isDerivedGold, rateOf } from '../domain/value'
-import { parseAmount, toInput, useLocale, useNumberFormat, useRateFormat } from './format'
+import { flagInvalid, parseAmount, toInput, useLocale, useNumberFormat, useRateFormat } from './format'
 
 interface Props { db: DB; data: Snapshot; settings: Settings; onChange: () => Promise<void> }
 
@@ -63,7 +63,8 @@ export function AddItem({ db, data, settings: s, onChange }: Props) {
       order: data.items.filter((i) => i.institutionId === institutionId).length,
     }
     const qty = parseAmount(f.get('amount'), locale)
-    if (!base.name || Number.isNaN(qty)) return
+    if (!base.name) return
+    if (Number.isNaN(qty)) return flagInvalid(form, 'amount', t('edit.invalidNumber'))
     const item: Item = isGold
       ? { ...base, kind: 'gold', goldUnit: f.get('goldUnit') as GoldUnit, quantity: qty }
       : { ...base, kind, currency: f.get('currency') as Currency, amount: qty }
@@ -119,9 +120,11 @@ export function RatesForm({ db, settings: s, onChange }: Props) {
   const [gram, setGram] = useState(s.goldPrices.gram24)
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const f = new FormData(e.currentTarget)
+    const form = e.currentTarget
+    const f = new FormData(form)
     const r = { TRY: parseAmount(f.get('TRY'), locale), RON: parseAmount(f.get('RON'), locale), USD: parseAmount(f.get('USD'), locale) }
-    if (!(r.TRY > 0 && r.RON > 0 && r.USD > 0)) return
+    const bad = (['TRY', 'RON', 'USD'] as const).find((c) => !(r[c] > 0))
+    if (bad) return flagInvalid(form, bad, t('edit.invalidPositive'))
     const g = Object.fromEntries(GOLD_UNITS.map((u) => [u, parseAmount(f.get(u), locale) || 0])) as Record<GoldUnit, number>
     for (const u of GOLD_UNITS) if (isDerivedGold(u)) g[u] = goldUnitPrice(u, { ...g, date: '' })
     const custom = Object.fromEntries(Object.entries(s.rates.custom ?? {}).map(([c, v]) => {
@@ -212,7 +215,7 @@ export function CurrencyForm({ db, data, settings: s, onChange }: Props) {
           {custom.map(([c, v]) => (
             <span key={c} className="tag">
               {c} · {rf(v.rate)} · {v.ecb ? 'ECB' : t('rates.source.manual')}
-              {!used.has(c) && <button className="x" aria-label={t('data.delete')} title={t('data.delete')} onClick={() => void remove(c)}>×</button>}
+              {!used.has(c) && <button className="x" aria-label={t('data.deleteNamed', { name: c })} title={t('data.delete')} onClick={() => void remove(c)}>×</button>}
             </span>
           ))}
         </p>
@@ -222,7 +225,7 @@ export function CurrencyForm({ db, data, settings: s, onChange }: Props) {
         <label>{t('currency.rate')}<input name="rate" inputMode="decimal" placeholder={t('currency.ratePh')} /></label>
         <div className="end"><button className="btn p" disabled={busy}>{t('edit.add')}</button></div>
       </form>
-      {msg && <p className={msg.ok ? 'ok small' : 'err small'} role="status">{msg.text}</p>}
+      <p className={msg?.ok ? 'ok small' : 'err small'} role="status">{msg?.text}</p>
     </section>
   )
 }

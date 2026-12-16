@@ -32,7 +32,9 @@ export function ImportPanel({ onImport, hasData }: { onImport: (s: Snapshot) => 
     <section className="pan half">
       <h2>{t('import.title')}</h2>
       <p className="muted">{t('import.help')}</p>
-      <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={t('import.placeholder')} rows={5} />
+      <label className="field">{t('import.textLabel')}
+        <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={t('import.placeholder')} rows={5} />
+      </label>
       <div className="row">
         <button className="btn p" disabled={!text.trim()} onClick={() => void run(text)}>{t('import.submit')}</button>
         <label className="muted small">
@@ -45,7 +47,7 @@ export function ImportPanel({ onImport, hasData }: { onImport: (s: Snapshot) => 
         </label>
       </div>
       {hasData && <p className="muted small">{t('import.replaceWarning')}</p>}
-      {msg && <div className={msg.ok ? 'ok' : 'err'}>{msg.lines.map((l, i) => <p key={i}>{l}</p>)}</div>}
+      <div role="status" className={msg?.ok ? 'ok' : 'err'}>{msg?.lines.map((l, i) => <p key={i}>{l}</p>)}</div>
     </section>
   )
 }

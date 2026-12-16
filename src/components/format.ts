@@ -33,3 +33,11 @@ export function useMoney(s: Settings) {
   const f = new Intl.NumberFormat(locale, { style: 'currency', currency: s.displayCurrency, maximumFractionDigits: 0, minimumFractionDigits: 0 })
   return (eur: number) => f.format(fromEur(eur, s.displayCurrency, s.rates))
 }
+
+/** Geçersiz alanı tarayıcının kendi hata iletisiyle gösterir (ekran okuyucu da okur); kullanıcı yazınca kalkar. */
+export function flagInvalid(form: HTMLFormElement, name: string, msg: string) {
+  const input = form.elements.namedItem(name) as HTMLInputElement
+  input.setCustomValidity(msg)
+  input.reportValidity()
+  input.addEventListener('input', () => input.setCustomValidity(''), { once: true })
+}

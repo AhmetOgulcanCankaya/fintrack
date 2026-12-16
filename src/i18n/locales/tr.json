@@ -35,7 +35,11 @@
     "included": "Dahil",
     "delete": "Sil",
     "deleteInstitutionConfirm": "\"{{name}}\" ve altındaki tüm kalemler silinsin mi?",
-    "deleteItemConfirm": "\"{{name}}\" silinsin mi?"
+    "deleteItemConfirm": "\"{{name}}\" silinsin mi?",
+    "deleteNamed": "Sil: {{name}}",
+    "colName": "Ad",
+    "colRole": "Rol ve durum",
+    "colValue": "Değer"
   },
   "import": {
     "title": "İçe aktar",
@@ -53,7 +57,8 @@
     "warnings": {
       "missingField": "Prototipte \"{{field}}\" alanı yoktu, 0 kabul edildi.",
       "noIncome": "Aylık net gelir girilmemiş; ay sonu kalan hesaplanamayacak."
-    }
+    },
+    "textLabel": "Dışa aktarılan metni yapıştır"
   },
   "kind": {
     "cash": "Nakit",
@@ -126,7 +131,9 @@
       "help": "Kurlar her açılışta ECB'den güncellenir; burada elle düzeltebilirsin. Gram (24 ayar) ve bilezik alış fiyatını elle gir. Çeyrek, yarım ve tam gram fiyatından hesaplanır (1,75 / 3,5 / 7 g, 22 ayar); işçilik payı dahil olmadığı için ~ yaklaşıktır.",
       "per": "1 € = ? {{c}}",
       "gold": "{{unit}} alış (TL)"
-    }
+    },
+    "invalidNumber": "Bir sayı girin.",
+    "invalidPositive": "0’dan büyük bir sayı girin."
   },
   "goldUnitName": {
     "tam": "Tam (adet)",
@@ -189,7 +196,8 @@
     "deficit": "Hedefe {{v}} eksik.",
     "basis": "Hedef = {{n}} ay × {{monthly}} zorunlu gider.",
     "pending": "Bekleyen fon aktarımı: {{v}} (acil fondan ayrı tutulur).",
-    "noItems": "Acil fonda sayılması için kalemin rolünü \"Güvenlik fonu\" seç."
+    "noItems": "Acil fonda sayılması için kalemin rolünü \"Güvenlik fonu\" seç.",
+    "monthsInvalid": "1 ile 36 arasında tam sayı girin."
   },
   "backupReminder": {
     "never": "Henüz yedek almadın. Tarayıcı verisi silinirse her şey gider.",

@@ -1,4 +1,3 @@
-import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DB } from '../db/db'
 import { deleteInstitution, deleteItem, putInstitution, putItem, type Snapshot } from '../db/repo'
@@ -28,9 +27,12 @@ export function DataView({ db, data, settings: s, onChange }: Props) {
       </p>
       {data.institutions.length === 0 && <p className="muted">{t('data.emptyStarted')}</p>}
       <table>
-        <tbody>
-          {data.institutions.map((inst) => (
-            <Fragment key={inst.id}>{institutionRows({
+        <thead className="sr-only">
+          <tr><th scope="col">{t('data.colName')}</th><th scope="col">{t('data.colRole')}</th><th scope="col">{t('data.colValue')}</th></tr>
+        </thead>
+        {/* Her kurum kendi tbody'si: başlık satırı altındaki kalemleri gruplar. */}
+        {data.institutions.map((inst) => (
+            <tbody key={inst.id}>{institutionRows({
               inst, items: data.items.filter((i) => i.institutionId === inst.id), value,
               onToggle: async () => { await putInstitution(db, { ...inst, included: !inst.included }); await onChange() },
               onToggleItem: async (it) => { await putItem(db, { ...it, included: !it.included }); await onChange() },
@@ -42,9 +44,8 @@ export function DataView({ db, data, settings: s, onChange }: Props) {
                 if (!confirm(t('data.deleteItemConfirm', { name: it.name }))) return
                 await deleteItem(db, it.id); await onChange()
               },
-            })}</Fragment>
-          ))}
-        </tbody>
+            })}</tbody>
+        ))}
       </table>
     </section>
   )
@@ -58,10 +59,10 @@ export function DataView({ db, data, settings: s, onChange }: Props) {
     return (
       <>
         <tr className={'gh' + (p.inst.included ? '' : ' off')}>
-          <td colSpan={2}>
-            {p.inst.name} <span className="muted small">{p.inst.country}</span>
-            {includeToggle(p.inst.included, p.onToggle)}
-            <button className="x" aria-label={t('data.delete')} title={t('data.delete')} onClick={p.onDelete}>×</button>
+          <th scope="rowgroup">{p.inst.name} <span className="muted small">{p.inst.country}</span></th>
+          <td>
+            {includeToggle(p.inst.included, p.inst.name, p.onToggle)}
+            <button className="x" aria-label={t('data.deleteNamed', { name: p.inst.name })} title={t('data.delete')} onClick={p.onDelete}>×</button>
           </td>
           <td className="num">{money(p.items.reduce((sum, i) => sum + p.value(i), 0))}</td>
         </tr>
@@ -77,8 +78,8 @@ export function DataView({ db, data, settings: s, onChange }: Props) {
             </td>
             <td>
               <span className={`tag r-${it.role}`}>{t(`role.${it.role}`)}</span>
-              {includeToggle(it.included, () => p.onToggleItem(it))}
-              <button className="x" aria-label={t('data.delete')} title={t('data.delete')} onClick={() => p.onDeleteItem(it)}>×</button>
+              {includeToggle(it.included, it.name, () => p.onToggleItem(it))}
+              <button className="x" aria-label={t('data.deleteNamed', { name: it.name })} title={t('data.delete')} onClick={() => p.onDeleteItem(it)}>×</button>
             </td>
             <td className="num">{it.kind === 'gold' && isDerivedGold(it.goldUnit) ? '~' : ''}{money(p.value(it))}</td>
           </tr>
@@ -87,7 +88,9 @@ export function DataView({ db, data, settings: s, onChange }: Props) {
     )
   }
 
-  function includeToggle(on: boolean, onClick: () => void) {
-    return <button className="tag tgl" aria-pressed={on} onClick={onClick}>{on ? t('data.included') : t('data.excluded')}</button>
+  // Yazı durumu söyler; aria-pressed eklenmez, yoksa "Hariç, basılı değil" gibi çift olumsuz okunur.
+  function includeToggle(on: boolean, name: string, onClick: () => void) {
+    const label = on ? t('data.included') : t('data.excluded')
+    return <button className="tag tgl" data-on={on} aria-label={`${label}: ${name}`} onClick={onClick}>{label}</button>
   }
 }

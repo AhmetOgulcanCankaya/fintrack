@@ -1,11 +1,11 @@
-import type { FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DB } from '../db/db'
 import { deleteFlow, putFlow, putSettings, type Snapshot } from '../db/repo'
 import type { Currency, FlowKind, Settings } from '../db/types'
 import { newId } from '../domain/defaults'
 import { allCurrencies, emergencyHeldEur, essentialEur, monthEndEur, toEur } from '../domain/value'
-import { parseAmount, useLocale, useMoney, useNumberFormat } from './format'
+import { flagInvalid, parseAmount, useLocale, useMoney, useNumberFormat } from './format'
 
 interface Props { db: DB; data: Snapshot; settings: Settings; onChange: () => Promise<void> }
 
@@ -25,7 +25,8 @@ export function FlowsPanel({ db, data, settings: s, onChange }: Props) {
     const f = new FormData(form)
     const name = String(f.get('name')).trim()
     const amount = parseAmount(f.get('amount'), locale)
-    if (!name || !(amount > 0)) return
+    if (!name) return
+    if (!(amount > 0)) return flagInvalid(form, 'amount', t('edit.invalidPositive'))
     await putFlow(db, {
       id: newId('flow'), name, amount, currency: f.get('currency') as Currency, kind: f.get('kind') as FlowKind,
       essential: f.get('essential') === 'on', order: data.flows.length,
@@ -39,12 +40,15 @@ export function FlowsPanel({ db, data, settings: s, onChange }: Props) {
       <h2>{t('flow.title')}</h2>
       {data.flows.length === 0 && <p className="muted">{t('flow.empty')}</p>}
       <table>
-        <tbody>
-          {FLOW_KINDS.flatMap((k) => {
+        <thead className="sr-only">
+          <tr><th scope="col">{t('flow.name')}</th><th scope="col">{t('edit.item.amount')}</th></tr>
+        </thead>
+        {FLOW_KINDS.map((k) => {
             const rows = data.flows.filter((f) => f.kind === k)
-            return rows.length === 0 ? [] : [
-              <tr key={k} className="gh"><td colSpan={2}>{t(`flowKind.${k}`)}</td></tr>,
-              ...rows.map((f) => (
+            return rows.length > 0 && (
+              <tbody key={k}>
+              <tr className="gh"><th scope="rowgroup" colSpan={2}>{t(`flowKind.${k}`)}</th></tr>
+              {rows.map((f) => (
                 <tr key={f.id}>
                   <td>
                     {f.name}
@@ -52,16 +56,16 @@ export function FlowsPanel({ db, data, settings: s, onChange }: Props) {
                   </td>
                   <td className="num">
                     {k === 'income' ? '' : '−'}{money(toEur(f.amount, f.currency, s.rates))}
-                    <button className="x" aria-label={t('data.delete')} title={t('data.delete')} onClick={async () => {
+                    <button className="x" aria-label={t('data.deleteNamed', { name: f.name })} title={t('data.delete')} onClick={async () => {
                       if (!confirm(t('data.deleteItemConfirm', { name: f.name }))) return
                       await deleteFlow(db, f.id); await onChange()
                     }}>×</button>
                   </td>
                 </tr>
-              )),
-            ]
+              ))}
+              </tbody>
+            )
           })}
-        </tbody>
       </table>
       {data.flows.length > 0 && (
         <p className={'sum ' + (remaining < 0 ? 'warn' : '')}>
@@ -93,18 +97,25 @@ export function EmergencyPanel({ db, data, settings: s, onChange }: Props) {
   const held = emergencyHeldEur(data.institutions, data.items, s.rates, s.goldPrices)
   const diff = held - target
   const pct = target > 0 ? Math.min(held / target, 1) * 100 : 0
+  const [bad, setBad] = useState(false)
+  const errId = useId()
 
   return (
     <section className="pan half">
       <h2>{t('emergency.title')}</h2>
       <label className="inline">
         {t('emergency.months')}
-        <input type="number" min={1} max={36} defaultValue={s.emergencyMonths} key={s.emergencyMonths}
+        <input type="number" min={1} max={36} required defaultValue={s.emergencyMonths} key={s.emergencyMonths}
+          aria-invalid={bad} aria-describedby={errId}
           onBlur={async (e) => {
+            // Çıkışta odağı geri çekmemek için tarayıcı balonu yerine yazılı hata.
+            setBad(!e.target.checkValidity())
+            if (!e.target.checkValidity()) return
             const n = parseInt(e.target.value, 10)
-            if (n >= 1 && n <= 36 && n !== s.emergencyMonths) { await putSettings(db, { ...s, emergencyMonths: n }); await onChange() }
+            if (n !== s.emergencyMonths) { await putSettings(db, { ...s, emergencyMonths: n }); await onChange() }
           }} />
       </label>
+      <p id={errId} className="err small" role="alert">{bad && t('emergency.monthsInvalid')}</p>
       {monthly === 0 ? <p className="muted">{t('emergency.noEssential')}</p> : (
         <>
           <p className="big">{money(held)}<span className="small muted">{t('emergency.of', { target: money(target) })}</span></p>
