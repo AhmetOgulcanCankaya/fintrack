@@ -1,3 +1,4 @@
+import { migrateSnapshot } from '../db/migrate'
 import type { Snapshot } from '../db/repo'
 import { ImportError } from './prototype'
 
@@ -10,7 +11,7 @@ export function parseSnapshot(raw: unknown): Snapshot {
   }
   // Ayarsız yedek "başlanmamış" görünür; "Başla"ya basınca aktarılan veri silinirdi.
   if (!o.settings) throw new ImportError('notPrototype')
-  return o as Snapshot
+  return migrateSnapshot(o as Snapshot)
 }
 
 /** Tüm veriyi .json dosyası olarak indirir. */

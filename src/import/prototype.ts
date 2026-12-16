@@ -1,3 +1,4 @@
+import { BILEZIK_TO_GRAM24 } from '../db/migrate'
 import type { Snapshot } from '../db/repo'
 import type { GoldItem, GoldUnit, Institution, Item, MoneyItem, MonthlyFlow, PlanStep, Settings } from '../db/types'
 
@@ -125,7 +126,8 @@ export function convertPrototype(p: PrototypeExport, now = new Date()): ImportRe
     gold('gYarim', 'Yarım altın', 'yarim', v.gYarim),
     gold('gCeyrek', 'Çeyrek altın', 'ceyrek', v.gCeyrek),
     gold('gGram', 'Gram altın (24 ayar)', 'gram24', v.gGram),
-    gold('gBil', 'Bilezik (22 ayar)', 'bilezik22', v.gBil),
+    // Bilezik birimi kaldırıldı: 22 ayar gram → 24 ayar gram (× 0,916).
+    gold('gBil', 'Bilezik (22 ayar)', 'gram24', round3(v.gBil * BILEZIK_TO_GRAM24)),
     money('polMe', 'al', 'Dolar bazlı hayat sigortası', 'policy', 'USD', v.polMe, 'longTerm'),
     money('polWife', 'al', 'Dolar bazlı hayat sigortası', 'policy', 'USD', v.polWife, 'longTerm', { owner: 'spouse' }),
     money('bes', 'al', 'BES (iki hesap)', 'pension', 'TRY', v.besTry, 'longTerm'),
@@ -158,7 +160,7 @@ export function convertPrototype(p: PrototypeExport, now = new Date()): ImportRe
     displayCurrency: 'EUR',
     rates: { TRY: v.eurTry, RON: v.eurRon, USD: v.eurUsd, date: p.ratesDate ?? today, source: 'import' },
     goldPrices: {
-      tam: v.pTam, yarim: v.pYarim, ceyrek: v.pCeyrek, gram24: v.pGram, bilezik22: v.pBil,
+      tam: v.pTam, yarim: v.pYarim, ceyrek: v.pCeyrek, gram24: v.pGram,
       date: p.goldDate ?? now.toISOString(),
     },
     emergencyMonths: v.efMonths || 6,
@@ -177,3 +179,4 @@ export function convertPrototype(p: PrototypeExport, now = new Date()): ImportRe
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100
+const round3 = (n: number) => Math.round(n * 1000) / 1000

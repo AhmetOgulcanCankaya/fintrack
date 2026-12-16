@@ -9,7 +9,7 @@ const text = JSON.stringify(sample)
  *  Tek fark: çeyrek/yarım/tam fiyatı artık gram fiyatından türetiliyor. */
 function prototypeTotal(v: typeof sample.values, excluded: Record<string, boolean>) {
   const c = (u: keyof typeof COIN_FINE_GRAMS) => v.pGram * COIN_FINE_GRAMS[u]
-  const gold = v.gTam * c('tam') + v.gYarim * c('yarim') + v.gCeyrek * c('ceyrek') + v.gGram * v.pGram + v.gBil * v.pBil
+  const gold = v.gTam * c('tam') + v.gYarim * c('yarim') + v.gCeyrek * c('ceyrek') + v.gGram * v.pGram + v.gBil * 0.916 * v.pGram
   const ronPart = Math.max(v.ronFund - (v.btInv + v.btPL) * v.eurRon, 0)
   const groups: Record<string, number> = {
     ana: v.bankEur + v.ron / v.eurRon,
