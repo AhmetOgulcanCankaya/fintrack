@@ -52,7 +52,7 @@ export function sampleSnapshot(lang: string, rates: Rates = FALLBACK_RATES, now 
     flow('fun', L('Eğlence', 'Fun'), 'spending', 1000, 'RON'),
   ]
 
-  const goldPrices = { tam: 0, yarim: 0, ceyrek: 0, gram24: 6000, bilezik22: 5500, date: now.toISOString() }
+  const goldPrices = { tam: 0, yarim: 0, ceyrek: 0, gram24: 6000, date: now.toISOString() }
   const settings: Settings = {
     ...defaultSettings(rates),
     goldPrices,

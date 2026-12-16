@@ -23,8 +23,8 @@ export const ROLES = [
 ] as const
 export type Role = (typeof ROLES)[number]
 
-/** Fiziki altın birimleri. tam/yarım/çeyrek adetle, gram ve bilezik gramla girilir. */
-export const GOLD_UNITS = ['tam', 'yarim', 'ceyrek', 'gram24', 'bilezik22'] as const
+/** Fiziki altın birimleri. tam/yarım/çeyrek adetle, gram gramla girilir. (Eski "bilezik 22 ayar" birimi kaldırıldı, bkz. migrate.ts.) */
+export const GOLD_UNITS = ['tam', 'yarim', 'ceyrek', 'gram24'] as const
 export type GoldUnit = (typeof GOLD_UNITS)[number]
 
 export type Owner = 'me' | 'spouse'
@@ -62,7 +62,7 @@ export interface MoneyItem extends ItemBase {
   costBasis?: number
 }
 
-/** Altın kalemi: adet (tam/yarım/çeyrek) veya gram (gram24/bilezik22). */
+/** Altın kalemi: adet (tam/yarım/çeyrek) veya gram (gram24). */
 export interface GoldItem extends ItemBase {
   kind: 'gold'
   goldUnit: GoldUnit
@@ -99,7 +99,7 @@ export interface Rates {
   source: 'ecb' | 'manual' | 'import'
 }
 
-/** Altın alış fiyatları, TL. tam/yarım/çeyrek adet başına; gram24/bilezik22 gram başına. */
+/** Altın alış fiyatları, TL. tam/yarım/çeyrek adet başına; gram24 gram başına. */
 export type GoldPrices = Record<GoldUnit, number> & {
   /** ISO tarih-saat. */
   date: string
