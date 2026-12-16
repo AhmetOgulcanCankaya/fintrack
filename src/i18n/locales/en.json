@@ -110,7 +110,8 @@
       "title": "Add institution",
       "name": "Institution name",
       "namePh": "e.g. BT Bank, Allianz, Wallet",
-      "country": "Country code"
+      "country": "Country code",
+      "editTitle": "Edit institution: {{name}}"
     },
     "item": {
       "title": "Add item",
@@ -124,7 +125,8 @@
       "goldUnit": "Gold type",
       "role": "Role",
       "owner": "Owner",
-      "me": "me"
+      "me": "me",
+      "editTitle": "Edit item: {{name}}"
     },
     "rates": {
       "title": "Rates and gold prices",
@@ -133,7 +135,10 @@
       "gold": "{{unit}} buy (TRY)"
     },
     "invalidNumber": "Enter a number.",
-    "invalidPositive": "Enter a number greater than 0."
+    "invalidPositive": "Enter a number greater than 0.",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "named": "Edit: {{name}}"
   },
   "goldUnitName": {
     "tam": "Full coin (pcs)",
@@ -178,7 +183,10 @@
     "remaining": "Left at month end",
     "name": "Name",
     "namePh": "e.g. Rent",
-    "kind": "Type"
+    "kind": "Type",
+    "item": "Linked item (optional)",
+    "noItem": "None",
+    "editTitle": "Edit flow: {{name}}"
   },
   "flowKind": {
     "income": "Income",
