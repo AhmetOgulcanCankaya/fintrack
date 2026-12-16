@@ -16,15 +16,15 @@ export function sampleSnapshot(lang: string, rates: Rates = FALLBACK_RATES, now 
   ]
   let o = 0
   const money = (id: string, institutionId: string, name: string, kind: MoneyItem['kind'], currency: string,
-    amount: number, role: Item['role'], owner: Item['owner'] = 'me'): MoneyItem =>
-    ({ id: `item-${id}`, institutionId, name, kind, currency, amount, role, owner, included: role !== 'excluded', order: o++ })
+    amount: number, role: Item['role'], owner: Item['owner'] = 'me', costBasis?: number): MoneyItem =>
+    ({ id: `item-${id}`, institutionId, name, kind, currency, amount, role, owner, ...(costBasis && { costBasis }), included: role !== 'excluded', order: o++ })
   const gold = (id: string, name: string, goldUnit: GoldItem['goldUnit'], quantity: number): GoldItem =>
     ({ id: `item-${id}`, institutionId: 'inst-home', name, kind: 'gold', goldUnit, quantity, role: 'gold', owner: 'me', included: true, order: o++ })
 
   const items: Item[] = [
     money('eur', 'inst-bank', L('Euro hesabı', 'Euro account'), 'cash', 'EUR', 9000, 'emergency'),
     money('ron', 'inst-bank', L('Lei hesabı', 'Lei account'), 'cash', 'RON', 15000, 'emergency'),
-    money('etf', 'inst-bank', L('Hisse fonu', 'Equity fund'), 'fund', 'EUR', 6500, 'invested'),
+    money('etf', 'inst-bank', L('Hisse fonu', 'Equity fund'), 'fund', 'EUR', 6500, 'invested', 'me', 5800),
     money('ronf', 'inst-bank', L('RON tahvil fonu', 'RON bond fund'), 'fund', 'RON', 12000, 'invested'),
     money('pol1', 'inst-ins', L('Hayat sigortası (ben)', 'Life policy (me)'), 'policy', 'USD', 2600, 'longTerm'),
     money('pol2', 'inst-ins', L('Hayat sigortası (eşim)', 'Life policy (spouse)'), 'policy', 'USD', 900, 'longTerm', 'spouse'),

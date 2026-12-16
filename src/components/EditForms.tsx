@@ -65,7 +65,9 @@ export function EditItem({ db, data, settings: s, item, onDone, onCancel }: Base
       await putItem(db, { ...item, ...common, goldUnit: f.get('goldUnit') as GoldUnit, quantity: qty })
     } else {
       const role = f.get('role') as Role
-      await putItem(db, { ...item, ...common, role, included: role === 'excluded' ? false : item.role === 'excluded' ? true : item.included, currency: f.get('currency') as Currency, amount: qty })
+      const cost = parseAmount(f.get('costBasis'), locale)
+      const { costBasis: _old, ...rest } = item
+      await putItem(db, { ...rest, ...common, ...(cost > 0 ? { costBasis: cost } : {}), role, included: role === 'excluded' ? false : item.role === 'excluded' ? true : item.included, currency: f.get('currency') as Currency, amount: qty })
     }
     await onDone()
   }
@@ -87,6 +89,7 @@ export function EditItem({ db, data, settings: s, item, onDone, onCancel }: Base
       <label>{isGold ? t('edit.item.quantity') : t('edit.item.amount')}
         <input name="amount" inputMode="decimal" required defaultValue={toInput(item.kind === 'gold' ? item.quantity : item.amount, locale)} />
       </label>
+      {item.kind === 'fund' && <label>{t('edit.item.costBasis')}<input name="costBasis" inputMode="decimal" defaultValue={item.costBasis ? toInput(item.costBasis, locale) : ''} /></label>}
       {item.kind !== 'gold' && (
         <label>{t('edit.item.role')}
           <select name="role" defaultValue={item.role}>{ROLES.filter((r) => r !== 'gold').map((r) => <option key={r} value={r}>{t(`role.${r}`)}</option>)}</select>

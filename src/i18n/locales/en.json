@@ -39,7 +39,9 @@
     "deleteNamed": "Delete {{name}}",
     "colName": "Name",
     "colRole": "Role and status",
-    "colValue": "Value"
+    "colValue": "Value",
+    "profit": "Profit",
+    "loss": "Loss"
   },
   "import": {
     "title": "Import",
@@ -126,7 +128,8 @@
       "role": "Role",
       "owner": "Owner",
       "me": "me",
-      "editTitle": "Edit item: {{name}}"
+      "editTitle": "Edit item: {{name}}",
+      "costBasis": "Amount invested (optional)"
     },
     "rates": {
       "title": "Rates and gold prices",

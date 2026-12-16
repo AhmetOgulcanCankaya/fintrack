@@ -39,7 +39,9 @@
     "deleteNamed": "Sil: {{name}}",
     "colName": "Ad",
     "colRole": "Rol ve durum",
-    "colValue": "Değer"
+    "colValue": "Değer",
+    "profit": "Kâr",
+    "loss": "Zarar"
   },
   "import": {
     "title": "İçe aktar",
@@ -126,7 +128,8 @@
       "role": "Rol",
       "owner": "Sahibi",
       "me": "ben",
-      "editTitle": "Kalemi düzenle: {{name}}"
+      "editTitle": "Kalemi düzenle: {{name}}",
+      "costBasis": "Yatırılan tutar (isteğe bağlı)"
     },
     "rates": {
       "title": "Kurlar ve altın fiyatları",
