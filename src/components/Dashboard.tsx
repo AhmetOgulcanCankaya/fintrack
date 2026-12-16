@@ -3,7 +3,7 @@ import type { DB } from '../db/db'
 import { putSettings, type Snapshot } from '../db/repo'
 import type { Item, Settings } from '../db/types'
 import { allCurrencies, groupEur, includedItems } from '../domain/value'
-import { useLocale, useMoney, useNumberFormat, useRateFormat } from './format'
+import { flagInvalid, parseAmount, toInput, useLocale, useMoney, useNumberFormat, useRateFormat } from './format'
 
 interface Props { db: DB; data: Snapshot; settings: Settings; onChange: () => Promise<void>; ratesFailed: boolean }
 
@@ -37,6 +37,7 @@ export function Dashboard({ db, data, settings: s, onChange, ratesFailed }: Prop
         {' · '}{t(`rates.source.${s.rates.source}`)}
         {ratesFailed && <span className="warn"> · {t('rates.offline')}</span>}
       </p>
+      <TotalCheck settings={s} totalEur={total} db={db} onChange={onChange} />
       <div className="dist">
         <Distribution title={t('dash.byCurrency')} total={total} money={money}
           rows={byCurrency.map((g) => ({ ...g, label: g.key === 'gold' ? t('kind.gold') : g.key, cls: g.key === 'gold' ? 'r-gold' : '' }))} />
@@ -69,5 +70,41 @@ function Distribution({ title, rows, total, money }: { title: string; rows: Row[
         </tbody>
       </table>
     </div>
+  )
+}
+
+/** Kullanıcının kendi toplam tahminiyle karşılaştırma: %5'ten fazla sapma, eksik kalem olabileceğini söyler. */
+function TotalCheck({ settings: s, totalEur, db, onChange }: { settings: Settings; totalEur: number; db: DB; onChange: () => Promise<void> }) {
+  const { t } = useTranslation()
+  const locale = useLocale()
+  const nf = useNumberFormat()
+  const calc = totalEur * s.rates.TRY
+  const dev = s.reportedTotalTry ? (calc - s.reportedTotalTry) / s.reportedTotalTry : null
+  const save = async (v: number | undefined) => {
+    const { reportedTotalTry: _old, ...rest } = s
+    await putSettings(db, { ...rest, ...(v ? { reportedTotalTry: v } : {}) }); await onChange()
+  }
+  return (
+    <details className="check-total">
+      <summary>{t('check.title')}</summary>
+      <form className="inline" onSubmit={async (e) => {
+        e.preventDefault()
+        const form = e.currentTarget
+        const v = parseAmount(new FormData(form).get('reported'), locale)
+        if (!(v > 0)) return flagInvalid(form, 'reported', t('edit.invalidPositive'))
+        await save(v)
+      }}>
+        <label>{t('check.label')}<input name="reported" inputMode="decimal" defaultValue={s.reportedTotalTry ? toInput(s.reportedTotalTry, locale) : ''} /></label>
+        <button className="btn">{t('edit.save')}</button>
+        {s.reportedTotalTry && <button type="button" className="btn" onClick={() => void save(undefined)}>{t('check.clear')}</button>}
+      </form>
+      {dev !== null && (
+        <p className={Math.abs(dev) <= 0.05 ? 'ok' : 'warn'} role="status">
+          {Math.abs(dev) <= 0.05
+            ? t('check.ok', { pct: nf(Math.abs(dev) * 100, 1) })
+            : t(dev < 0 ? 'check.under' : 'check.over', { pct: nf(Math.abs(dev) * 100, 1), calc: nf(calc) })}
+        </p>
+      )}
+    </details>
   )
 }

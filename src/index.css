@@ -157,3 +157,5 @@ h3 { font-size: 15px; font-weight: 800; margin: 0 0 4px; text-transform: upperca
 .offer .full { flex: 1 0 100%; margin: 0; }
 .offer input[name=filename] { width: min(280px, 100%); }
 .inline input[type=month] { width: auto; }
+.check-total { margin-top: 12px; }
+.check-total summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }

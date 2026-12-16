@@ -232,5 +232,13 @@
     "filename": "Dosya adı",
     "download": "Yedeği indir",
     "later": "Şimdi değil"
+  },
+  "check": {
+    "title": "Kendi tahminimle karşılaştır",
+    "label": "Toplam tahminim (TL)",
+    "clear": "Tahmini sil",
+    "ok": "Hesaplanan toplam tahminle uyumlu (fark %{{pct}}).",
+    "under": "Hesaplanan toplam ({{calc}} TL) tahminden %{{pct}} az: eksik bir kalem olabilir.",
+    "over": "Hesaplanan toplam ({{calc}} TL) tahminden %{{pct}} fazla: bir kalem çift girilmiş ya da tahmin eski olabilir."
   }
 }
