@@ -15,6 +15,7 @@ import { daysSinceBackup } from './domain/value'
 import { defaultSettings, emptySnapshot } from './domain/defaults'
 import { fetchEcbAll, fetchEcbRates, toRates } from './domain/rates'
 import { LANGUAGES } from './i18n'
+import { downloadCsv } from './domain/csv'
 import { downloadSnapshot } from './import/snapshot'
 import { useFinTrackData } from './useFinTrackData'
 
@@ -183,6 +184,7 @@ export default function App() {
                   {t('backup.export')}
                 </button>
                 <button className="btn" onClick={() => window.print()}>{t('report.button')}</button>
+                <button className="btn" onClick={() => downloadCsv(data)}>{t('backup.csv')}</button>
                 <button className="btn" onClick={async () => {
                   if (!confirm(t('data.clearConfirm'))) return
                   await replaceAll(db, emptySnapshot())
