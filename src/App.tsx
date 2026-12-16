@@ -95,7 +95,7 @@ export default function App() {
         </div>
       </header>
 
-      {error && <p className="err">{error}</p>}
+      {error && <p className="err" role="alert">{error}</p>}
 
       {db && data && !started && (
         <section className="pan">
