@@ -203,9 +203,11 @@
     "surplus": "Hedefin {{v}} üstünde: fazlası yatırıma ayrılabilir.",
     "deficit": "Hedefe {{v}} eksik.",
     "basis": "Hedef = {{n}} ay × {{monthly}} zorunlu gider.",
-    "pending": "Bekleyen fon aktarımı: {{v}} (acil fondan ayrı tutulur).",
+    "pending": "Acil fondan ayrı tutulur: {{v}}.",
     "noItems": "Acil fonda sayılması için kalemin rolünü \"Güvenlik fonu\" seç.",
-    "monthsInvalid": "1 ile 36 arasında tam sayı girin."
+    "monthsInvalid": "1 ile 36 arasında tam sayı girin.",
+    "pendingLabel": "Bekleyen aktarım ({{c}})",
+    "arrived": "Para geldi, sıfırla"
   },
   "backupReminder": {
     "never": "Henüz yedek almadın. Tarayıcı verisi silinirse her şey gider.",

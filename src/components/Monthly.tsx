@@ -4,9 +4,9 @@ import type { DB } from '../db/db'
 import { deleteFlow, putFlow, putSettings, type Snapshot } from '../db/repo'
 import type { Settings } from '../db/types'
 import { newId } from '../domain/defaults'
-import { emergencyHeldEur, essentialEur, monthEndEur, toEur } from '../domain/value'
+import { emergencyHeldEur, fromEur, essentialEur, monthEndEur, toEur } from '../domain/value'
 import { EditFlow, FLOW_KINDS, FlowFields, readFlow } from './EditForms'
-import { useLocale, useMoney, useNumberFormat } from './format'
+import { flagInvalid, parseAmount, toInput, useLocale, useMoney, useNumberFormat } from './format'
 
 interface Props { db: DB; data: Snapshot; settings: Settings; onChange: () => Promise<void> }
 
@@ -117,8 +117,32 @@ export function EmergencyPanel({ db, data, settings: s, onChange }: Props) {
           <p className="muted small">{t('emergency.basis', { monthly: money(monthly), n: s.emergencyMonths })}</p>
         </>
       )}
-      {s.pendingTransferEur > 0 && <p className="muted small">{t('emergency.pending', { v: money(s.pendingTransferEur) })}</p>}
+      <PendingTransfer {...{ db, settings: s, onChange }} />
       {held === 0 && <p className="muted small">{t('emergency.noItems')}</p>}
     </section>
+  )
+}
+
+/** Fona aktarılmayı bekleyen tek tutar: elle girilir, para gelince sıfırlanır. Tutar gösterim para biriminde yazılır, EUR saklanır. */
+function PendingTransfer({ db, settings: s, onChange }: Pick<Props, 'db' | 'settings' | 'onChange'>) {
+  const { t } = useTranslation()
+  const locale = useLocale()
+  const money = useMoney(s)
+  const save = async (eur: number) => { await putSettings(db, { ...s, pendingTransferEur: eur }); await onChange() }
+  return (
+    <form className="inline pending" key={s.pendingTransferEur + s.displayCurrency} onSubmit={async (e) => {
+      e.preventDefault()
+      const form = e.currentTarget
+      const v = parseAmount(new FormData(form).get('pending'), locale)
+      if (!(v >= 0)) return flagInvalid(form, 'pending', t('edit.invalidNumber'))
+      await save(toEur(v, s.displayCurrency, s.rates))
+    }}>
+      <label>{t('emergency.pendingLabel', { c: s.displayCurrency })}
+        <input name="pending" inputMode="decimal" defaultValue={toInput(Math.round(fromEur(s.pendingTransferEur, s.displayCurrency, s.rates) * 100) / 100, locale)} />
+      </label>
+      <button className="btn">{t('edit.save')}</button>
+      {s.pendingTransferEur > 0 && <button type="button" className="btn" onClick={() => void save(0)}>{t('emergency.arrived')}</button>}
+      {s.pendingTransferEur > 0 && <span className="muted small">{t('emergency.pending', { v: money(s.pendingTransferEur) })}</span>}
+    </form>
   )
 }
