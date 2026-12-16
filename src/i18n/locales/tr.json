@@ -249,5 +249,13 @@
     "ok": "Hesaplanan toplam tahminle uyumlu (fark %{{pct}}).",
     "under": "Hesaplanan toplam ({{calc}} TL) tahminden %{{pct}} az: eksik bir kalem olabilir.",
     "over": "Hesaplanan toplam ({{calc}} TL) tahminden %{{pct}} fazla: bir kalem çift girilmiş ya da tahmin eski olabilir."
+  },
+  "plan": {
+    "title": "Plan",
+    "empty": "Kendi adımlarını ekle: ör. \"Acil fonu 6 aya tamamla\". Bitenleri işaretle.",
+    "progress": "{{done}} / {{total}} adım tamam",
+    "step": "Adım",
+    "stepPh": "ör. Fazla euroyu kademeli yatır",
+    "note": "Not (isteğe bağlı)"
   }
 }

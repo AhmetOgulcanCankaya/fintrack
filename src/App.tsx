@@ -6,6 +6,7 @@ import { DataView } from './components/DataView'
 import { AddInstitution, AddItem, CurrencyForm, RatesForm } from './components/Editors'
 import { EmergencyPanel, FlowsPanel } from './components/Monthly'
 import { ImportPanel } from './components/ImportPanel'
+import { PlanPanel } from './components/PlanPanel'
 import { Report } from './components/Report'
 import { requestPersistentStorage } from './db/db'
 import { getSettings, putClose, putSettings, replaceAll } from './db/repo'
@@ -171,6 +172,7 @@ export default function App() {
             <FlowsPanel {...p} />
             <ClosePanel data={data} settings={data.settings} onClose={closeMonth} offerMonth={offerMonth}
               onBackup={async (f) => { await backupNow(f); setOfferMonth(null) }} onDismissOffer={() => setOfferMonth(null)} />
+            <PlanPanel db={db} settings={data.settings} onChange={reload} />
             <DataView {...p} />
             <AddInstitution {...p} />
             <AddItem {...p} />
