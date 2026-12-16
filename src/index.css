@@ -151,3 +151,5 @@ h3 { font-size: 15px; font-weight: 800; margin: 0 0 4px; text-transform: upperca
 .form.editing { padding: 16px; margin-bottom: 16px; border: 2px solid var(--ink); border-radius: 6px; }
 .form .full { grid-column: 1 / -1; margin: 0; }
 .form .end.row { grid-column: 1 / -1; margin-top: 0; }
+.pending { margin-top: 12px; align-items: end; }
+.pending input { width: 140px; }
