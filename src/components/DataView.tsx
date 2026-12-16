@@ -5,7 +5,7 @@ import { deleteInstitution, deleteItem, putInstitution, putItem, type Snapshot }
 import type { Institution, Item, Settings } from '../db/types'
 import { isDerivedGold, itemValueEur } from '../domain/value'
 import { EditInstitution, EditItem } from './EditForms'
-import { useMoney, useNumberFormat } from './format'
+import { useLocale, useMoney, useNumberFormat } from './format'
 
 interface Props { db: DB; data: Snapshot; settings: Settings; onChange: () => Promise<void> }
 
@@ -13,11 +13,15 @@ interface Props { db: DB; data: Snapshot; settings: Settings; onChange: () => Pr
 export function DataView({ db, data, settings: s, onChange }: Props) {
   const { t } = useTranslation()
   const nf = useNumberFormat()
+  const locale = useLocale()
   const money = useMoney(s)
   const [edit, setEdit] = useState<{ type: 'inst' | 'item'; id: string } | null>(null)
   const editInst = edit?.type === 'inst' ? data.institutions.find((i) => i.id === edit.id) : undefined
   const editItem = edit?.type === 'item' ? data.items.find((i) => i.id === edit.id) : undefined
   const done = async () => { setEdit(null); await onChange() }
+  const pf = new Intl.NumberFormat(useLocale(), { style: 'percent', maximumFractionDigits: 1, signDisplay: 'exceptZero' })
+  const gain = (diff: number, cost: number, cur: string) =>
+    `${t(diff < 0 ? 'data.loss' : 'data.profit')}: ${new Intl.NumberFormat(locale, { signDisplay: 'exceptZero', maximumFractionDigits: 0 }).format(diff)} ${cur} (${pf.format(diff / cost)})`
   const value = (it: Item) => itemValueEur(it, s.rates, s.goldPrices)
 
   return (
@@ -85,6 +89,7 @@ export function DataView({ db, data, settings: s, onChange }: Props) {
               <small>
                 {t(`kind.${it.kind}`)} ·{' '}
                 {it.kind === 'gold' ? t(`goldUnit.${it.goldUnit}`, { count: it.quantity }) : `${nf(it.amount, 2)} ${it.currency}`}
+                {it.kind === 'fund' && it.costBasis ? ` · ${gain(it.amount - it.costBasis, it.costBasis, it.currency)}` : ''}
               </small>
             </td>
             <td>

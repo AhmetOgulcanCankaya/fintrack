@@ -63,11 +63,12 @@ export function AddItem({ db, data, settings: s, onChange }: Props) {
       order: data.items.filter((i) => i.institutionId === institutionId).length,
     }
     const qty = parseAmount(f.get('amount'), locale)
+    const cost = parseAmount(f.get('costBasis'), locale)
     if (!base.name) return
     if (Number.isNaN(qty)) return flagInvalid(form, 'amount', t('edit.invalidNumber'))
     const item: Item = isGold
       ? { ...base, kind: 'gold', goldUnit: f.get('goldUnit') as GoldUnit, quantity: qty }
-      : { ...base, kind, currency: f.get('currency') as Currency, amount: qty }
+      : { ...base, kind, currency: f.get('currency') as Currency, amount: qty, ...(cost > 0 && kind === 'fund' ? { costBasis: cost } : {}) }
     await putItem(db, item)
     form.reset()
     setKind('cash')
@@ -99,6 +100,7 @@ export function AddItem({ db, data, settings: s, onChange }: Props) {
         <label>{isGold ? t('edit.item.quantity') : t('edit.item.amount')}
           <input name="amount" inputMode="decimal" required />
         </label>
+        {kind === 'fund' && <label>{t('edit.item.costBasis')}<input name="costBasis" inputMode="decimal" /></label>}
         {!isGold && (
           <label>{t('edit.item.role')}
             <select name="role">{ROLES.filter((r) => r !== 'gold').map((r) => <option key={r} value={r}>{t(`role.${r}`)}</option>)}</select>
