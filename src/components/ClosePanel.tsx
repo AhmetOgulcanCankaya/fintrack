@@ -4,6 +4,7 @@ import type { Snapshot } from '../db/repo'
 import type { Settings } from '../db/types'
 import { closeTotalEur, monthKey } from '../domain/close'
 import { useLocale, useMoney } from './format'
+import { TrendChart } from './TrendChart'
 
 interface Props {
   data: Snapshot; settings: Settings
@@ -56,6 +57,7 @@ export function ClosePanel({ data, settings: s, onClose, offerMonth, onBackup, o
         </form>
       )}
 
+      <TrendChart data={data} settings={s} />
       {closes.length > 0 && (
         <table>
           <thead className="sr-only"><tr><th scope="col">{t('close.month')}</th><th scope="col">{t('data.total')}</th></tr></thead>
