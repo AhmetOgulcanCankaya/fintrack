@@ -147,3 +147,7 @@ h3 { font-size: 15px; font-weight: 800; margin: 0 0 4px; text-transform: upperca
   .rp-sum td { font-weight: 800; border-top: 1pt solid #161412; }
   .report footer { margin-top: 10pt; font-size: 8pt; color: #5e5852; }
 }
+/* Düzenleme formu: tabloyla aynı panelde, üstte */
+.form.editing { padding: 16px; margin-bottom: 16px; border: 2px solid var(--ink); border-radius: 6px; }
+.form .full { grid-column: 1 / -1; margin: 0; }
+.form .end.row { grid-column: 1 / -1; margin-top: 0; }

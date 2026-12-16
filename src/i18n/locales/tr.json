@@ -110,7 +110,8 @@
       "title": "Kurum ekle",
       "name": "Kurum adı",
       "namePh": "ör. BT Bank, Allianz, Cüzdan",
-      "country": "Ülke kodu"
+      "country": "Ülke kodu",
+      "editTitle": "Kurumu düzenle: {{name}}"
     },
     "item": {
       "title": "Kalem ekle",
@@ -124,7 +125,8 @@
       "goldUnit": "Altın cinsi",
       "role": "Rol",
       "owner": "Sahibi",
-      "me": "ben"
+      "me": "ben",
+      "editTitle": "Kalemi düzenle: {{name}}"
     },
     "rates": {
       "title": "Kurlar ve altın fiyatları",
@@ -133,7 +135,10 @@
       "gold": "{{unit}} alış (TL)"
     },
     "invalidNumber": "Bir sayı girin.",
-    "invalidPositive": "0’dan büyük bir sayı girin."
+    "invalidPositive": "0’dan büyük bir sayı girin.",
+    "cancel": "Vazgeç",
+    "edit": "Düzenle",
+    "named": "Düzenle: {{name}}"
   },
   "goldUnitName": {
     "tam": "Tam (adet)",
@@ -178,7 +183,10 @@
     "remaining": "Ay sonu kalan",
     "name": "Ad",
     "namePh": "ör. Kira",
-    "kind": "Tür"
+    "kind": "Tür",
+    "item": "Bağlı kalem (isteğe bağlı)",
+    "noItem": "Yok",
+    "editTitle": "Akışı düzenle: {{name}}"
   },
   "flowKind": {
     "income": "Gelir",

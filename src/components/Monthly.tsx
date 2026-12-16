@@ -2,14 +2,13 @@ import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DB } from '../db/db'
 import { deleteFlow, putFlow, putSettings, type Snapshot } from '../db/repo'
-import type { Currency, FlowKind, Settings } from '../db/types'
+import type { Settings } from '../db/types'
 import { newId } from '../domain/defaults'
-import { allCurrencies, emergencyHeldEur, essentialEur, monthEndEur, toEur } from '../domain/value'
-import { flagInvalid, parseAmount, useLocale, useMoney, useNumberFormat } from './format'
+import { emergencyHeldEur, essentialEur, monthEndEur, toEur } from '../domain/value'
+import { EditFlow, FLOW_KINDS, FlowFields, readFlow } from './EditForms'
+import { useLocale, useMoney, useNumberFormat } from './format'
 
 interface Props { db: DB; data: Snapshot; settings: Settings; onChange: () => Promise<void> }
-
-const FLOW_KINDS: FlowKind[] = ['income', 'fixed', 'premium', 'investment', 'spending']
 
 /** Aylık nakit akışı: her ay tekrar eden gelir ve giderler, ay sonu kalan. */
 export function FlowsPanel({ db, data, settings: s, onChange }: Props) {
@@ -19,18 +18,15 @@ export function FlowsPanel({ db, data, settings: s, onChange }: Props) {
   const locale = useLocale()
   const remaining = monthEndEur(data.flows, s.rates)
 
+  const [editId, setEditId] = useState<string | null>(null)
+  const editing = data.flows.find((f) => f.id === editId)
+
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = e.currentTarget
-    const f = new FormData(form)
-    const name = String(f.get('name')).trim()
-    const amount = parseAmount(f.get('amount'), locale)
-    if (!name) return
-    if (!(amount > 0)) return flagInvalid(form, 'amount', t('edit.invalidPositive'))
-    await putFlow(db, {
-      id: newId('flow'), name, amount, currency: f.get('currency') as Currency, kind: f.get('kind') as FlowKind,
-      essential: f.get('essential') === 'on', order: data.flows.length,
-    })
+    const v = readFlow(form, locale, t('edit.invalidPositive'))
+    if (!v) return
+    await putFlow(db, { id: newId('flow'), ...v, order: data.flows.length })
     form.reset()
     await onChange()
   }
@@ -39,6 +35,8 @@ export function FlowsPanel({ db, data, settings: s, onChange }: Props) {
     <section className="pan half">
       <h2>{t('flow.title')}</h2>
       {data.flows.length === 0 && <p className="muted">{t('flow.empty')}</p>}
+      {editing && <EditFlow {...{ db, data, settings: s }} flow={editing} onCancel={() => setEditId(null)}
+        onDone={async () => { setEditId(null); await onChange() }} key={editing.id} />}
       <table>
         <thead className="sr-only">
           <tr><th scope="col">{t('flow.name')}</th><th scope="col">{t('edit.item.amount')}</th></tr>
@@ -52,10 +50,11 @@ export function FlowsPanel({ db, data, settings: s, onChange }: Props) {
                 <tr key={f.id}>
                   <td>
                     {f.name}
-                    <small>{nf(f.amount, 2)} {f.currency}{f.essential && ` · ${t('flow.essential')}`}</small>
+                    <small>{nf(f.amount, 2)} {f.currency}{f.essential && ` · ${t('flow.essential')}`}{f.itemId && data.items.some((i) => i.id === f.itemId) && ` · → ${data.items.find((i) => i.id === f.itemId)?.name}`}</small>
                   </td>
                   <td className="num">
                     {k === 'income' ? '' : '−'}{money(toEur(f.amount, f.currency, s.rates))}
+                    <button className="x ed" aria-label={t('edit.named', { name: f.name })} title={t('edit.edit')} onClick={() => setEditId(f.id)}>✎</button>
                     <button className="x" aria-label={t('data.deleteNamed', { name: f.name })} title={t('data.delete')} onClick={async () => {
                       if (!confirm(t('data.deleteItemConfirm', { name: f.name }))) return
                       await deleteFlow(db, f.id); await onChange()
@@ -73,15 +72,7 @@ export function FlowsPanel({ db, data, settings: s, onChange }: Props) {
         </p>
       )}
       <form className="form" onSubmit={submit}>
-        <label>{t('flow.name')}<input name="name" required placeholder={t('flow.namePh')} /></label>
-        <label>{t('flow.kind')}
-          <select name="kind" defaultValue="fixed">{FLOW_KINDS.map((k) => <option key={k} value={k}>{t(`flowKind.${k}`)}</option>)}</select>
-        </label>
-        <label>{t('edit.item.amount')}<input name="amount" inputMode="decimal" required /></label>
-        <label>{t('edit.item.currency')}
-          <select name="currency">{allCurrencies(s.rates).map((c) => <option key={c}>{c}</option>)}</select>
-        </label>
-        <label className="check"><input type="checkbox" name="essential" />{t('flow.essentialHelp')}</label>
+        <FlowFields data={data} settings={s} />
         <div className="end"><button className="btn p">{t('edit.add')}</button></div>
       </form>
     </section>

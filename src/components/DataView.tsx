@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DB } from '../db/db'
 import { deleteInstitution, deleteItem, putInstitution, putItem, type Snapshot } from '../db/repo'
 import type { Institution, Item, Settings } from '../db/types'
 import { isDerivedGold, itemValueEur } from '../domain/value'
+import { EditInstitution, EditItem } from './EditForms'
 import { useMoney, useNumberFormat } from './format'
 
 interface Props { db: DB; data: Snapshot; settings: Settings; onChange: () => Promise<void> }
@@ -12,6 +14,10 @@ export function DataView({ db, data, settings: s, onChange }: Props) {
   const { t } = useTranslation()
   const nf = useNumberFormat()
   const money = useMoney(s)
+  const [edit, setEdit] = useState<{ type: 'inst' | 'item'; id: string } | null>(null)
+  const editInst = edit?.type === 'inst' ? data.institutions.find((i) => i.id === edit.id) : undefined
+  const editItem = edit?.type === 'item' ? data.items.find((i) => i.id === edit.id) : undefined
+  const done = async () => { setEdit(null); await onChange() }
   const value = (it: Item) => itemValueEur(it, s.rates, s.goldPrices)
 
   return (
@@ -25,6 +31,8 @@ export function DataView({ db, data, settings: s, onChange }: Props) {
           t('data.closes', { count: data.closes.length }),
         ].join(' · ')}
       </p>
+      {editInst && <EditInstitution {...{ db, data, settings: s }} inst={editInst} onDone={done} onCancel={() => setEdit(null)} key={editInst.id} />}
+      {editItem && <EditItem {...{ db, data, settings: s }} item={editItem} onDone={done} onCancel={() => setEdit(null)} key={editItem.id} />}
       {data.institutions.length === 0 && <p className="muted">{t('data.emptyStarted')}</p>}
       <table>
         <thead className="sr-only">
@@ -36,6 +44,8 @@ export function DataView({ db, data, settings: s, onChange }: Props) {
               inst, items: data.items.filter((i) => i.institutionId === inst.id), value,
               onToggle: async () => { await putInstitution(db, { ...inst, included: !inst.included }); await onChange() },
               onToggleItem: async (it) => { await putItem(db, { ...it, included: !it.included }); await onChange() },
+              onEdit: () => setEdit({ type: 'inst', id: inst.id }),
+              onEditItem: (it) => setEdit({ type: 'item', id: it.id }),
               onDelete: async () => {
                 if (!confirm(t('data.deleteInstitutionConfirm', { name: inst.name }))) return
                 await deleteInstitution(db, inst.id); await onChange()
@@ -54,7 +64,7 @@ export function DataView({ db, data, settings: s, onChange }: Props) {
   // React satırları baştan kurar ve klavye odağı kaybolur.
   function institutionRows(p: {
     inst: Institution; items: Item[]; value: (i: Item) => number
-    onToggle: () => void; onToggleItem: (i: Item) => void; onDelete: () => void; onDeleteItem: (i: Item) => void
+    onEdit: () => void; onEditItem: (i: Item) => void; onToggle: () => void; onToggleItem: (i: Item) => void; onDelete: () => void; onDeleteItem: (i: Item) => void
   }) {
     return (
       <>
@@ -62,6 +72,7 @@ export function DataView({ db, data, settings: s, onChange }: Props) {
           <th scope="rowgroup">{p.inst.name} <span className="muted small">{p.inst.country}</span></th>
           <td>
             {includeToggle(p.inst.included, p.inst.name, p.onToggle)}
+            <button className="x ed" aria-label={t('edit.named', { name: p.inst.name })} title={t('edit.edit')} onClick={p.onEdit}>✎</button>
             <button className="x" aria-label={t('data.deleteNamed', { name: p.inst.name })} title={t('data.delete')} onClick={p.onDelete}>×</button>
           </td>
           <td className="num">{money(p.items.reduce((sum, i) => sum + p.value(i), 0))}</td>
@@ -79,6 +90,7 @@ export function DataView({ db, data, settings: s, onChange }: Props) {
             <td>
               <span className={`tag r-${it.role}`}>{t(`role.${it.role}`)}</span>
               {includeToggle(it.included, it.name, () => p.onToggleItem(it))}
+              <button className="x ed" aria-label={t('edit.named', { name: it.name })} title={t('edit.edit')} onClick={() => p.onEditItem(it)}>✎</button>
               <button className="x" aria-label={t('data.deleteNamed', { name: it.name })} title={t('data.delete')} onClick={() => p.onDeleteItem(it)}>×</button>
             </td>
             <td className="num">{it.kind === 'gold' && isDerivedGold(it.goldUnit) ? '~' : ''}{money(p.value(it))}</td>
