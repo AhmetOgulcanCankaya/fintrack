@@ -101,7 +101,8 @@
   "backup": {
     "title": "Backup",
     "help": "Download all your data as a single .json file. You can load it in another browser or device with the import box below. (Password encryption comes in week 3.)",
-    "export": "Download backup (.json)"
+    "export": "Download backup (.json)",
+    "csv": "Download CSV"
   },
   "edit": {
     "add": "Add",

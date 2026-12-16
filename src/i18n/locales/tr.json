@@ -101,7 +101,8 @@
   "backup": {
     "title": "Yedek",
     "help": "Tüm verini tek bir .json dosyası olarak indir. Bu dosyayı aşağıdaki içe aktarma kutusuyla başka bir tarayıcıya veya cihaza yükleyebilirsin. (Parolayla şifreleme 3. haftada.)",
-    "export": "Yedeği indir (.json)"
+    "export": "Yedeği indir (.json)",
+    "csv": "CSV indir"
   },
   "edit": {
     "add": "Ekle",
