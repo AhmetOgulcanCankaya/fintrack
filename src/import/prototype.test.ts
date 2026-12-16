@@ -90,6 +90,8 @@ describe('importAny', async () => {
   })
   it('bozuk yedeği reddeder', () => {
     expect(() => importAny('{"format":"fintrack","version":1}')).toThrow(ImportError)
+    const noSettings = { format: 'fintrack', version: 1, institutions: [], items: [], flows: [], closes: [], settings: null }
+    expect(() => importAny(JSON.stringify(noSettings))).toThrow(ImportError)
   })
 })
 
