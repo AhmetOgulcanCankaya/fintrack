@@ -1,4 +1,4 @@
-import type { FormEvent } from 'react'
+import { useEffect, useRef, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DB } from '../db/db'
 import { putFlow, putInstitution, putItem, type Snapshot } from '../db/repo'
@@ -13,8 +13,14 @@ export const FLOW_KINDS: FlowKind[] = ['income', 'fixed', 'premium', 'investment
 /** Mevcut bir kaydı değiştiren formlar. Kayıt kimliği ve sırası korunur; kalemin kurumu değiştirilebilir. */
 function Shell({ title, onSubmit, onCancel, children }: { title: string; onSubmit: (e: FormEvent<HTMLFormElement>) => void; onCancel: () => void; children: React.ReactNode }) {
   const { t } = useTranslation()
+  const ref = useRef<HTMLFormElement>(null)
+  // Form uzun listenin üstünde açılır; kullanıcı aşağıdaki satıra bastıysa görüş alanına getir ve odağı ilk alana ver.
+  useEffect(() => {
+    ref.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    ref.current?.querySelector<HTMLElement>('input, select')?.focus({ preventScroll: true })
+  }, [])
   return (
-    <form className="form editing" onSubmit={onSubmit} aria-label={title}>
+    <form ref={ref} className="form editing" onSubmit={onSubmit} aria-label={title}>
       <h3 className="full">{title}</h3>
       {children}
       <div className="end row">
