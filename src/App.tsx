@@ -18,6 +18,9 @@ import { fetchEcbAll, fetchEcbRates, toRates } from './domain/rates'
 import { LANGUAGES } from './i18n'
 import { downloadCsv } from './domain/csv'
 import { downloadSnapshot } from './import/snapshot'
+import { useAutoSave } from './useAutoSave'
+import { AutoSave } from './components/AutoSave'
+import { exportSnapshot } from './db/repo'
 import { useFinTrackData } from './useFinTrackData'
 
 // Akış: yeni kullanıcı yalnızca "Başla" kartını görür. Boş başlayınca ilk adım (kurum + kalem ekleme)
@@ -31,6 +34,7 @@ export default function App() {
   const [showImport, setShowImport] = useState(false)
   const [offerMonth, setOfferMonth] = useState<string | null>(null)
   const monthLabel = useMonthLabel()
+  const auto = useAutoSave(data)
   // Gece modu isteğe bağlı: varsayılan açık tema. Seçim bu tarayıcıda hatırlanır (finans verisi değil).
   const [dark, setDark] = useState(() => localStorage.getItem('theme') === 'dark')
   useEffect(() => {
@@ -85,6 +89,7 @@ export default function App() {
     await putClose(db, buildClose(data, data.settings, month))
     setOfferMonth(month)
     await reload()
+    void auto.saveNow(await exportSnapshot(db)) // önemli işlem: kapanıştan hemen sonra otomatik kayıt
   }
 
   const lang = i18n.resolvedLanguage ?? 'en'
@@ -150,7 +155,7 @@ export default function App() {
         const p = { db, data, settings: data.settings, onChange: reload }
         return (
           <>
-            {daysSinceBackup(data.settings) >= 30 && (
+            {daysSinceBackup(data.settings) >= 30 && !(auto.lastAt && auto.status === 'ready' && Date.now() - Date.parse(auto.lastAt) < 86_400_000) && (
               <section className="pan banner" role="status">
                 <span>{data.settings.lastBackupAt
                   ? t('backupReminder.old', { days: Math.floor(daysSinceBackup(data.settings)) })
@@ -185,7 +190,7 @@ export default function App() {
                 <button className="btn p" onClick={() => void backupNow()}>
                   {t('backup.export')}
                 </button>
-                <button className="btn" onClick={() => window.print()}>{t('report.button')}</button>
+                <button className="btn" onClick={() => { void auto.saveNow(); window.print() }}>{t('report.button')}</button>
                 <button className="btn" onClick={() => downloadCsv(data)}>{t('backup.csv')}</button>
                 <button className="btn" onClick={async () => {
                   if (!confirm(t('data.clearConfirm'))) return
@@ -193,6 +198,7 @@ export default function App() {
                   await reload()
                 }}>{t('data.clear')}</button>
               </div>
+              <AutoSave auto={auto} />
             </section>
           </>
         )
