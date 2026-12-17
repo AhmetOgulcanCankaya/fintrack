@@ -265,7 +265,8 @@
   },
   "trend": {
     "title": "Toplam varlık",
-    "summary": "{{from}} → {{to}}: {{change}} (kurlar o günkü kurlarla, kur etkisi ayrılmadı).",
-    "aria": "{{n}} aylık kapanıştan toplam varlık çizgisi; değerler altındaki listede."
+    "summary": "{{from}} → {{to}}: {{change}}.",
+    "aria": "{{n}} aylık kapanıştan toplam varlık çizgisi; değerler altındaki listede.",
+    "split": "Gerçek büyüme {{real}}, kur ve altın fiyatı etkisi {{fx}}."
   }
 }

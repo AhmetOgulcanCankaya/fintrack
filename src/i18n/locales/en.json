@@ -265,7 +265,8 @@
   },
   "trend": {
     "title": "Total assets",
-    "summary": "{{from}} → {{to}}: {{change}} (at each month's own rates; currency effect not separated).",
-    "aria": "Line of total assets over {{n}} monthly closes; values are listed below."
+    "summary": "{{from}} → {{to}}: {{change}}.",
+    "aria": "Line of total assets over {{n}} monthly closes; values are listed below.",
+    "split": "Real growth {{real}}, currency and gold-price effect {{fx}}."
   }
 }
