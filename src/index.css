@@ -176,3 +176,4 @@ h3 { font-size: 15px; font-weight: 800; margin: 0 0 4px; text-transform: upperca
 .inline input[type=number] { width: 96px; }
 .planedit { flex: 1; padding: 8px 0; }
 .plan li > span { white-space: nowrap; }
+.autosave { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }

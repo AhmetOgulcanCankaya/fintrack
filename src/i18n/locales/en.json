@@ -269,5 +269,16 @@
     "summary": "{{from}} → {{to}}: {{change}}.",
     "aria": "Line of total assets over {{n}} monthly closes; values are listed below.",
     "split": "Real growth {{real}}, currency and gold-price effect {{fx}}."
+  },
+  "autosave": {
+    "title": "Auto-save",
+    "help": "Pick a file once (e.g. in a Drive or Dropbox folder); the app updates it every {{min}} minutes and after a month close or report. Same format as the backup.",
+    "unsupported": "This browser doesn't support automatic file saving (desktop Chrome and Edge only). Download backups by hand.",
+    "choose": "Choose file",
+    "grant": "Grant access",
+    "disable": "Turn off",
+    "on": "On. Last saved: {{time}}",
+    "needsPermission": "The browser is asking for file access again. Press \"Grant access\".",
+    "error": "Couldn't write to the file. Choose it again."
   }
 }

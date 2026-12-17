@@ -269,5 +269,16 @@
     "summary": "{{from}} → {{to}}: {{change}}.",
     "aria": "{{n}} aylık kapanıştan toplam varlık çizgisi; değerler altındaki listede.",
     "split": "Gerçek büyüme {{real}}, kur ve altın fiyatı etkisi {{fx}}."
+  },
+  "autosave": {
+    "title": "Otomatik kayıt",
+    "help": "Bir kez dosya seç (ör. Drive veya Dropbox klasöründe); uygulama o dosyayı {{min}} dakikada bir ve ay kapanışı ile rapordan sonra kendisi günceller. Dosya yedekle aynı biçimdedir.",
+    "unsupported": "Bu tarayıcı otomatik dosya kaydını desteklemiyor (yalnızca Chrome ve Edge masaüstü). Yedeği elle indir.",
+    "choose": "Dosya seç",
+    "grant": "İzin ver",
+    "disable": "Kapat",
+    "on": "Açık. Son kayıt: {{time}}",
+    "needsPermission": "Tarayıcı dosya iznini yeniden istiyor. \"İzin ver\"e bas.",
+    "error": "Dosyaya yazılamadı. Dosyayı yeniden seç."
   }
 }
