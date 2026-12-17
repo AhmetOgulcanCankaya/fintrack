@@ -116,7 +116,8 @@
       "name": "Institution name",
       "namePh": "e.g. BT Bank, Allianz, Wallet",
       "country": "Country code",
-      "editTitle": "Edit institution: {{name}}"
+      "editTitle": "Edit institution: {{name}}",
+      "countryInvalid": "Enter a two-letter country code (e.g. TR, RO) or leave it empty."
     },
     "item": {
       "title": "Add item",

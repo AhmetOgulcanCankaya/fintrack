@@ -4,6 +4,7 @@ import type { DB } from '../db/db'
 import { putFlow, putInstitution, putItem, type Snapshot } from '../db/repo'
 import { METALS, ROLES, type Currency, type Metal, type Institution, type Item, type MonthlyFlow, type Owner, type Role, type Settings } from '../db/types'
 import { allCurrencies } from '../domain/value'
+import { normalizeCountry } from '../domain/country'
 import { flagInvalid, parseAmount, toInput, useLocale } from './format'
 import { FLOW_KINDS, readFlow } from './flowForm'
 
@@ -35,15 +36,19 @@ export function EditInstitution({ db, inst, onDone, onCancel }: Base & { inst: I
   const { t } = useTranslation()
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const f = new FormData(e.currentTarget)
+    const form = e.currentTarget
+    const f = new FormData(form)
     const name = String(f.get('name')).trim()
     if (!name) return
-    await putInstitution(db, { ...inst, name, country: String(f.get('country')).trim().toUpperCase().slice(0, 2) })
+    const raw = String(f.get('country')).trim()
+    const country = normalizeCountry(raw)
+    if (raw && !country) return flagInvalid(form, 'country', t('edit.institution.countryInvalid'))
+    await putInstitution(db, { ...inst, name, country })
     await onDone()
   }
   return (
     <Shell title={t('edit.institution.editTitle', { name: inst.name })} onSubmit={submit} onCancel={onCancel}>
-      <label>{t('edit.institution.name')}<input name="name" required defaultValue={inst.name} /></label>
+      <label>{t('edit.institution.name')}<input name="name" required maxLength={80} defaultValue={inst.name} /></label>
       <label>{t('edit.institution.country')}<input name="country" maxLength={2} defaultValue={inst.country} /></label>
     </Shell>
   )
@@ -82,7 +87,7 @@ export function EditItem({ db, data, settings: s, item, onDone, onCancel }: Base
       <label>{t('edit.item.institution')}
         <select name="institution" defaultValue={item.institutionId}>{data.institutions.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</select>
       </label>
-      <label>{t('edit.item.name')}<input name="name" required defaultValue={item.name} /></label>
+      <label>{t('edit.item.name')}<input name="name" required maxLength={80} defaultValue={item.name} /></label>
       {item.kind === 'metal' ? (
         <label>{t('edit.item.metal')}
           <select name="metal" defaultValue={item.metal}>{METALS.map((m) => <option key={m} value={m}>{t(`metal.${m}`)}</option>)}</select>
@@ -114,7 +119,7 @@ export function FlowFields({ data, settings: s, flow }: { data: Snapshot; settin
   const locale = useLocale()
   return (
     <>
-      <label>{t('flow.name')}<input name="name" required placeholder={t('flow.namePh')} defaultValue={flow?.name} /></label>
+      <label>{t('flow.name')}<input name="name" required maxLength={80} placeholder={t('flow.namePh')} defaultValue={flow?.name} /></label>
       <label>{t('flow.kind')}
         <select name="kind" defaultValue={flow?.kind ?? 'fixed'}>{FLOW_KINDS.map((k) => <option key={k} value={k}>{t(`flowKind.${k}`)}</option>)}</select>
       </label>

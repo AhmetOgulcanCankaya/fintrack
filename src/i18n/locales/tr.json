@@ -116,7 +116,8 @@
       "name": "Kurum adı",
       "namePh": "ör. BT Bank, Allianz, Cüzdan",
       "country": "Ülke kodu",
-      "editTitle": "Kurumu düzenle: {{name}}"
+      "editTitle": "Kurumu düzenle: {{name}}",
+      "countryInvalid": "İki harfli ülke kodu girin (ör. TR, RO) ya da boş bırakın."
     },
     "item": {
       "title": "Kalem ekle",

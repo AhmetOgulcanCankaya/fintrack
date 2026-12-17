@@ -36,7 +36,7 @@ export function PlanPanel({ db, settings: s, onChange }: Props) {
                     setEditId(null)
                     await save(s.planSteps.map((x) => x.id === p.id ? { ...rest, title, ...(description && { description }) } : x))
                   }}>
-                    <label>{t('plan.step')}<input name="title" required defaultValue={p.title} autoFocus /></label>
+                    <label>{t('plan.step')}<input name="title" required maxLength={120} defaultValue={p.title} autoFocus /></label>
                     <label>{t('plan.note')}<input name="description" defaultValue={p.description ?? ''} /></label>
                     <div className="end row"><button className="btn p">{t('edit.save')}</button><button type="button" className="btn" onClick={() => setEditId(null)}>{t('edit.cancel')}</button></div>
                   </form>
@@ -90,7 +90,7 @@ export function PlanPanel({ db, settings: s, onChange }: Props) {
         form.reset()
         await save([...s.planSteps, { id: newId('step'), title, done: false, ...(description && { description }) }])
       }}>
-        <label>{t('plan.step')}<input name="title" required placeholder={t('plan.stepPh')} /></label>
+        <label>{t('plan.step')}<input name="title" required maxLength={120} placeholder={t('plan.stepPh')} /></label>
         <label>{t('plan.note')}<input name="description" /></label>
         <div className="end"><button className="btn p">{t('edit.add')}</button></div>
       </form>
