@@ -1,0 +1,26 @@
+{
+ "format": "fintrack",
+ "version": 1,
+ "exportedAt": "2026-12-17T00:00:00.000Z",
+ "settings": {
+  "displayCurrency": "EUR",
+  "rates": { "TRY": 55, "RON": 5.35, "USD": 1.07, "date": "2026-12-17", "source": "manual" },
+  "metalPrices": { "gold": 2650, "silver": 31, "date": "2026-12-17T00:00:00.000Z" },
+  "emergencyMonths": 6,
+  "pendingTransferEur": 0,
+  "planSteps": [],
+  "createdAt": "2026-12-17T00:00:00.000Z"
+ },
+ "institutions": [
+  { "id": "inst-1", "name": "Örnek Banka", "country": "RO", "included": true, "order": 0 }
+ ],
+ "items": [
+  { "id": "item-1", "institutionId": "inst-1", "name": "Vadesiz EUR", "kind": "cash", "currency": "EUR", "amount": 5000, "role": "emergency", "included": true, "owner": "me", "order": 0 },
+  { "id": "item-2", "institutionId": "inst-1", "name": "Gram altın", "kind": "metal", "metal": "gold", "quantity": 20, "role": "gold", "included": true, "owner": "me", "order": 1 }
+ ],
+ "flows": [
+  { "id": "flow-1", "name": "Net maaş", "amount": 3000, "currency": "EUR", "kind": "income", "essential": false, "order": 0 },
+  { "id": "flow-2", "name": "Kira", "amount": 900, "currency": "EUR", "kind": "fixed", "essential": true, "order": 1 }
+ ],
+ "closes": []
+}

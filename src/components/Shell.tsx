@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type KeyboardEvent as RKeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LANGUAGES } from '../i18n'
+import { Footer } from './Footer'
 
 export const VIEWS = ['summary', 'assets', 'flows', 'emergency', 'plan', 'close', 'report', 'data'] as const
 export type View = (typeof VIEWS)[number]
@@ -104,6 +105,7 @@ export function Shell({ view, setView, total, backupDays, dark, setDark, add, se
           <button className="btn p sm d-only" onClick={() => openAdd(last)}>+ {t('nav.add')}</button>
         </header>
         <main className="wrap" id="content">{children}</main>
+        <Footer />
       </div>
 
       <button className="fab" aria-label={t('nav.add')} onClick={() => openAdd(last)}>+</button>

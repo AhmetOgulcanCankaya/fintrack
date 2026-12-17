@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'none'; object-src 'none'; base-uri 'self'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinTrack veri biçimi / Data format</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./pages.css" />
+</head>
+<body>
+<main>
+  <nav><a href="./">← FinTrack</a><a href="./fintrack-sablon.json" download>Şablonu indir</a><a href="#en" hreflang="en" lang="en">English</a></nav>
+
+  <h1>Yedek dosyası nasıl okunur</h1>
+  <p>Yedek dosyası tek bir JSON nesnesidir. Hiçbir toplam saklanmaz; hepsi aşağıdaki kayıtlardan hesaplanır. <a href="./fintrack-sablon.json" download>Şablon</a>, içe aktarıcının kabul ettiği küçük bir örnektir: düzenleyip “İçe aktar” ile yükleyebilirsin.</p>
+
+  <h2>Üst düzey alanlar</h2>
+  <table>
+    <thead><tr><th>Alan</th><th>Tür</th><th>Anlamı</th></tr></thead>
+    <tbody>
+      <tr><td><code>format</code></td><td><code>"fintrack"</code></td><td>Dosyanın FinTrack yedeği olduğunu söyler; başka bir değerse içe aktarma reddedilir.</td></tr>
+      <tr><td><code>version</code></td><td><code>1</code></td><td>Biçim sürümü. Biçim değişirse artar, içe aktarıcı eski sürümleri dönüştürür.</td></tr>
+      <tr><td><code>exportedAt</code></td><td>ISO tarih-saat</td><td>Dosyanın oluşturulduğu an.</td></tr>
+      <tr><td><code>settings</code></td><td>nesne</td><td>Ayarlar (aşağıda). Zorunlu.</td></tr>
+      <tr><td><code>institutions</code></td><td>dizi</td><td>Kurumlar: banka, sigorta şirketi, cüzdan.</td></tr>
+      <tr><td><code>items</code></td><td>dizi</td><td>Kalemler: hesaplar, fonlar, poliçeler, BES, madenler.</td></tr>
+      <tr><td><code>flows</code></td><td>dizi</td><td>Her ay tekrar eden gelir ve giderler.</td></tr>
+      <tr><td><code>closes</code></td><td>dizi</td><td>Aylık kapanışlar (anlık görüntüler). Boş olabilir.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Kurum (<code>institutions</code>)</h2>
+  <table>
+    <thead><tr><th>Alan</th><th>Anlamı</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>Benzersiz kimlik; kalemler buna bağlanır.</td></tr>
+      <tr><td><code>name</code></td><td>Ad, ör. “BT Bank”.</td></tr>
+      <tr><td><code>country</code></td><td>İki harfli ülke kodu, ör. <code>RO</code>, <code>TR</code>.</td></tr>
+      <tr><td><code>included</code></td><td><code>false</code> ise altındaki tüm kalemler toplamdan çıkar.</td></tr>
+      <tr><td><code>order</code></td><td>Ekrandaki sıra.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Kalem (<code>items</code>)</h2>
+  <table>
+    <thead><tr><th>Alan</th><th>Anlamı</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code>, <code>institutionId</code>, <code>name</code>, <code>order</code></td><td>Kimlik, bağlı olduğu kurum, ad, sıra.</td></tr>
+      <tr><td><code>kind</code></td><td><code>cash</code> nakit, <code>fund</code> fon, <code>policy</code> poliçe, <code>pension</code> BES, <code>metal</code> değerli maden.</td></tr>
+      <tr><td><code>currency</code>, <code>amount</code></td><td>Maden dışındaki kalemlerde: para birimi (3 harf) ve güncel tutar.</td></tr>
+      <tr><td><code>costBasis</code></td><td>İsteğe bağlı: yatırılan tutar; fonlarda kâr/zarar için.</td></tr>
+      <tr><td><code>metal</code>, <code>quantity</code></td><td>Madenlerde: <code>gold</code> veya <code>silver</code>, gram olarak miktar (altında 24 ayar saf gram).</td></tr>
+      <tr><td><code>role</code></td><td><code>emergency</code> güvenlik fonu, <code>invested</code> yatırımda, <code>investable</code> yatırıma ayrılabilir, <code>longTerm</code> uzun vadeli birikim, <code>gold</code> değerli maden, <code>reserveCash</code> yedek nakit, <code>excluded</code> toplama dahil değil.</td></tr>
+      <tr><td><code>owner</code></td><td><code>me</code> ben, <code>spouse</code> eşim.</td></tr>
+      <tr><td><code>included</code></td><td><code>false</code> ise toplamdan çıkar.</td></tr>
+      <tr><td><code>note</code></td><td>İsteğe bağlı not.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Aylık akış (<code>flows</code>)</h2>
+  <table>
+    <thead><tr><th>Alan</th><th>Anlamı</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code>, <code>name</code>, <code>order</code></td><td>Kimlik, ad, sıra.</td></tr>
+      <tr><td><code>amount</code>, <code>currency</code></td><td>Aylık tutar ve para birimi.</td></tr>
+      <tr><td><code>kind</code></td><td><code>income</code> gelir, <code>fixed</code> sabit gider, <code>premium</code> prim, <code>investment</code> yatırım talimatı, <code>spending</code> harcama bütçesi.</td></tr>
+      <tr><td><code>essential</code></td><td>Zorunlu gider mi; acil fon hedefine girer.</td></tr>
+      <tr><td><code>itemId</code></td><td>İsteğe bağlı: talimatın veya primin gittiği kalem.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Aylık kapanış (<code>closes</code>)</h2>
+  <p><code>month</code> (ör. <code>"2026-12"</code>), <code>balances</code> (kalem kimliği → o ayki tutar ya da gram), o günün <code>rates</code> ve <code>metalPrices</code> değerleri, <code>remainingEur</code> (ay sonu kalan), <code>totalEur</code> (toplam varlık, eski kayıtlarda olmayabilir), <code>closedAt</code>. Aynı ay yeniden kapatılırsa üzerine yazılır.</p>
+
+  <h2>Ayarlar (<code>settings</code>)</h2>
+  <table>
+    <thead><tr><th>Alan</th><th>Anlamı</th></tr></thead>
+    <tbody>
+      <tr><td><code>displayCurrency</code></td><td>Görüntüleme para birimi.</td></tr>
+      <tr><td><code>rates</code></td><td>1 EUR karşılığı kurlar: <code>TRY</code>, <code>RON</code>, <code>USD</code>, eklenen birimler için <code>custom</code>; <code>date</code> ve <code>source</code> (<code>ecb</code>, <code>manual</code>, <code>import</code>). Değer = tutar ÷ kur.</td></tr>
+      <tr><td><code>metalPrices</code></td><td><code>gold</code> ve <code>silver</code>, USD/troy ons (31,1035 g); <code>date</code>.</td></tr>
+      <tr><td><code>emergencyMonths</code></td><td>Acil fon hedefi: kaç aylık zorunlu gider.</td></tr>
+      <tr><td><code>pendingTransferEur</code></td><td>Fona aktarılmayı bekleyen tutar, EUR.</td></tr>
+      <tr><td><code>reportedTotalTry</code></td><td>İsteğe bağlı: kendi toplam tahminin, TL.</td></tr>
+      <tr><td><code>planSteps</code></td><td>Plan listesi: <code>title</code>, <code>done</code>, isteğe bağlı <code>description</code> ve <code>subSteps</code>.</td></tr>
+      <tr><td><code>lastBackupAt</code>, <code>createdAt</code></td><td>Son yedek ve başlangıç anı; yedek hatırlatması bunlara bakar.</td></tr>
+    </tbody>
+  </table>
+
+  <section id="en" lang="en">
+    <h1>How to read a backup file</h1>
+    <p>A backup file is a single JSON object. No totals are stored; all of them are calculated from the records below. The <a href="./fintrack-sablon.json" download>template</a> is a small example the importer accepts: edit it and load it with “Import”.</p>
+
+    <h2>Top-level fields</h2>
+    <table>
+      <thead><tr><th>Field</th><th>Type</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>format</code></td><td><code>"fintrack"</code></td><td>Marks the file as a FinTrack backup; any other value is rejected.</td></tr>
+        <tr><td><code>version</code></td><td><code>1</code></td><td>Format version. It goes up if the format changes; the importer converts older versions.</td></tr>
+        <tr><td><code>exportedAt</code></td><td>ISO date-time</td><td>When the file was made.</td></tr>
+        <tr><td><code>settings</code></td><td>object</td><td>Settings (below). Required.</td></tr>
+        <tr><td><code>institutions</code></td><td>array</td><td>Institutions: banks, insurers, a wallet.</td></tr>
+        <tr><td><code>items</code></td><td>array</td><td>Items: accounts, funds, policies, pensions, metals.</td></tr>
+        <tr><td><code>flows</code></td><td>array</td><td>Income and expenses that repeat every month.</td></tr>
+        <tr><td><code>closes</code></td><td>array</td><td>Monthly closes (snapshots). May be empty.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Institution (<code>institutions</code>)</h2>
+    <p><code>id</code> (items point to it), <code>name</code>, <code>country</code> (two-letter code such as <code>RO</code>), <code>included</code> (<code>false</code> removes all its items from the total), <code>order</code>.</p>
+
+    <h2>Item (<code>items</code>)</h2>
+    <ul>
+      <li><code>id</code>, <code>institutionId</code>, <code>name</code>, <code>order</code>, optional <code>note</code>.</li>
+      <li><code>kind</code>: <code>cash</code>, <code>fund</code>, <code>policy</code>, <code>pension</code> or <code>metal</code>.</li>
+      <li>Non-metal items: <code>currency</code> (3 letters) and current <code>amount</code>; optional <code>costBasis</code> (amount invested, for fund profit/loss).</li>
+      <li>Metals: <code>metal</code> (<code>gold</code> or <code>silver</code>) and <code>quantity</code> in grams (pure 24k grams for gold).</li>
+      <li><code>role</code>: <code>emergency</code>, <code>invested</code>, <code>investable</code>, <code>longTerm</code>, <code>gold</code>, <code>reserveCash</code> or <code>excluded</code>.</li>
+      <li><code>owner</code>: <code>me</code> or <code>spouse</code>. <code>included</code>: <code>false</code> leaves it out of the total.</li>
+    </ul>
+
+    <h2>Monthly flow (<code>flows</code>)</h2>
+    <p><code>id</code>, <code>name</code>, <code>amount</code>, <code>currency</code>, <code>order</code>; <code>kind</code> is <code>income</code>, <code>fixed</code>, <code>premium</code>, <code>investment</code> or <code>spending</code>; <code>essential</code> marks costs that count toward the emergency fund target; optional <code>itemId</code> is the item an investment or premium goes to.</p>
+
+    <h2>Monthly close (<code>closes</code>)</h2>
+    <p><code>month</code> (e.g. <code>"2026-12"</code>), <code>balances</code> (item id → that month’s amount or grams), that day’s <code>rates</code> and <code>metalPrices</code>, <code>remainingEur</code>, <code>totalEur</code> (missing in older records), <code>closedAt</code>. Closing the same month again overwrites it.</p>
+
+    <h2>Settings (<code>settings</code>)</h2>
+    <p><code>displayCurrency</code>; <code>rates</code> per 1 EUR (<code>TRY</code>, <code>RON</code>, <code>USD</code>, <code>custom</code> for added currencies, <code>date</code>, <code>source</code>; value = amount ÷ rate); <code>metalPrices</code> in USD per troy ounce (31.1035 g); <code>emergencyMonths</code>; <code>pendingTransferEur</code>; optional <code>reportedTotalTry</code>; <code>planSteps</code>; <code>lastBackupAt</code> and <code>createdAt</code>.</p>
+  </section>
+</main>
+</body>
+</html>

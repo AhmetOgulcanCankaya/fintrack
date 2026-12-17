@@ -314,5 +314,21 @@
     "gold": "Gold",
     "silver": "Silver"
   },
-  "metalQty": "{{qty}} g"
+  "metalQty": "{{qty}} g",
+  "footer": {
+    "data": "Your data",
+    "where": "Where your data lives",
+    "privacy": "Privacy policy",
+    "verify": "Check it yourself",
+    "format": "Data format",
+    "formatPage": "How to read a backup file",
+    "template": "Download the template",
+    "project": "Project",
+    "source": "Source code",
+    "version": "Version v{{v}}",
+    "issues": "Report a bug",
+    "note": "Note",
+    "noAdvice": "Not investment advice.",
+    "rates": "Rates: ECB, via Frankfurter"
+  }
 }

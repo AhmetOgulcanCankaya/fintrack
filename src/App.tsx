@@ -5,6 +5,7 @@ import { Dashboard } from './components/Dashboard'
 import { DataView } from './components/DataView'
 import { AddInstitution, AddItem, CurrencyForm, MetalPricesForm, RatesForm } from './components/Editors'
 import { AddFlow, EmergencyPanel, FlowsPanel } from './components/Monthly'
+import { Footer } from './components/Footer'
 import { NotifyContext, Shell, useView, type AddTab, type Toast } from './components/Shell'
 import { ImportPanel } from './components/ImportPanel'
 import { PlanPanel } from './components/PlanPanel'
@@ -280,6 +281,7 @@ export default function App() {
       )}
 
     </main>
+    <Footer />
     </>
   )
 }
