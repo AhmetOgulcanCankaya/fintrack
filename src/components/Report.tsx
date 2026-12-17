@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Snapshot } from '../db/repo'
 import type { FlowKind, Item, Settings } from '../db/types'
-import { emergencyHeldEur, essentialEur, groupEur, includedItems, isDerivedGold, itemValueEur, monthEndEur, toEur } from '../domain/value'
+import { emergencyHeldEur, essentialEur, groupEur, includedItems, itemValueEur, monthEndEur, toEur } from '../domain/value'
 import { useLocale, useMoney, useNumberFormat } from './format'
 
 interface Props { data: Snapshot; settings: Settings; /** Ekranda görünen önizleme; yoksa yalnızca yazdırırken görünür. */ preview?: boolean }
@@ -23,15 +23,15 @@ export function Report({ data, settings: s, preview }: Props) {
   const money = useMoney(s)
   const pf = new Intl.NumberFormat(locale, { style: 'percent' })
   const items = includedItems(data.institutions, data.items)
-  const byCurrency = groupEur(items, (i) => (i.kind === 'gold' ? 'gold' : i.currency), s.rates, s.goldPrices)
-  const byRole = groupEur(items, (i: Item) => i.role, s.rates, s.goldPrices)
+  const byCurrency = groupEur(items, (i) => (i.kind === 'metal' ? i.metal : i.currency), s.rates, s.metalPrices)
+  const byRole = groupEur(items, (i: Item) => i.role, s.rates, s.metalPrices)
   const total = byCurrency.reduce((sum, g) => sum + g.eur, 0)
   const insts = data.institutions.filter((i) => i.included && items.some((it) => it.institutionId === i.id))
   const compact = insts.length + items.length > MAX_TABLE_ROWS
 
   const monthly = essentialEur(data.flows, s.rates)
   const target = monthly * s.emergencyMonths
-  const held = emergencyHeldEur(data.institutions, data.items, s.rates, s.goldPrices)
+  const held = emergencyHeldEur(data.institutions, data.items, s.rates, s.metalPrices)
   const remaining = monthEndEur(data.flows, s.rates)
 
   const bars = (rows: { key: string; label: string; eur: number }[]) => (
@@ -58,7 +58,7 @@ export function Report({ data, settings: s, preview }: Props) {
 
       <div className="rp-grid">
         <section><h3>{t('dash.byCurrency')}</h3>
-          {bars(byCurrency.map((g) => ({ ...g, label: g.key === 'gold' ? t('kind.gold') : g.key })))}
+          {bars(byCurrency.map((g) => ({ ...g, label: g.key === 'gold' || g.key === 'silver' ? t(`metal.${g.key}`) : g.key })))}
         </section>
         <section><h3>{t('dash.byRole')}</h3>
           {bars(byRole.map((g) => ({ ...g, label: t(`role.${g.key as Item['role']}`) })))}
@@ -75,12 +75,12 @@ export function Report({ data, settings: s, preview }: Props) {
               <table key={inst.id} className="rp-inst"><tbody>
                 <tr className="gh">
                   <th>{inst.name}{compact && <small> · {t('data.items', { count: rows.length })}</small>}</th>
-                  <td className="num">{money(rows.reduce((sum, i) => sum + itemValueEur(i, s.rates, s.goldPrices), 0))}</td>
+                  <td className="num">{money(rows.reduce((sum, i) => sum + itemValueEur(i, s.rates, s.metalPrices), 0))}</td>
                 </tr>
                 {!compact && rows.map((it) => (
                   <tr key={it.id}>
-                    <td>{it.name}<small>{t(`role.${it.role}`)} · {it.kind === 'gold' ? t(`goldUnit.${it.goldUnit}`, { count: it.quantity }) : `${nf(it.amount, 2)} ${it.currency}`}</small></td>
-                    <td className="num">{it.kind === 'gold' && isDerivedGold(it.goldUnit) ? '~' : ''}{money(itemValueEur(it, s.rates, s.goldPrices))}</td>
+                    <td>{it.name}<small>{t(`role.${it.role}`)} · {it.kind === 'metal' ? `${t(`metal.${it.metal}`)}, ${t('metalQty', { qty: nf(it.quantity, 2) })}` : `${nf(it.amount, 2)} ${it.currency}`}</small></td>
+                    <td className="num">{money(itemValueEur(it, s.rates, s.metalPrices))}</td>
                   </tr>
                 ))}
               </tbody></table>

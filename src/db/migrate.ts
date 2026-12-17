@@ -1,34 +1,60 @@
 import type { Snapshot } from './repo'
 
-/** 22 ayar bileziğin saf altın oranı. Ziynet hesabıyla (COIN_FINE_GRAMS) aynı sayı. */
+// Eski sürümlerden kalan altın kayıtlarını yeni maden modeline çevirir. İki geçiş, sırayla:
+// 1) bilezik (22 ayar) → gram altın (× 0,916); 2) altın birimleri (tam/yarım/çeyrek/gram) → gram altın,
+//    TL fiyatlar → USD/ons fiyat. Yeni verilerde hiçbir şey değiştirmez.
+
+/** 22 ayar bileziğin saf altın oranı. */
 export const BILEZIK_TO_GRAM24 = 0.916
+/** Eski ziynet birimlerinin saf (24 ayar) altın gramı: standart ağırlık × 0,916. */
+const COIN_GRAMS: Record<string, number> = {
+  ceyrek: 1.754 * 0.916, yarim: 3.508 * 0.916, tam: 7.016 * 0.916, gram24: 1, bilezik22: BILEZIK_TO_GRAM24,
+}
+const TROY_OZ_GRAMS = 31.1035
 
 const round3 = (n: number) => Math.round(n * 1000) / 1000
+/** Gram miktarı: değer kaymasın diye 6 basamak (ekranda 2 basamak gösterilir). */
+const round6 = (n: number) => Math.round(n * 1e6) / 1e6
 
-/** Eski biçimdeki bir kayıtta "bilezik22" var mı? Kaldırılan birim tipte yok, o yüzden gevşek bakılır. */
-export const hasLegacyGold = (s: Snapshot) => (s.items as { goldUnit?: string }[]).some((i) => i.goldUnit === 'bilezik22')
+type Loose = Record<string, unknown>
 
-/**
- * Kaldırılan "bilezik (22 ayar)" birimini gram (24 ayar) altına çevirir: gram × 0,916.
- * Kalemler, eski kapanışlardaki bakiyeleri ve altın fiyat alanı birlikte düzeltilir. Değer, gram fiyatından hesaplanır.
- * Yedek içe aktarırken ve açılışta depodaki eski veride çağrılır; zaten temiz veride bir şey değiştirmez.
- */
+/** Eski altın kalemi veya eski fiyat alanı var mı? */
+export const hasLegacyGold = (s: Snapshot) =>
+  (s.items as unknown as Loose[]).some((i) => i.kind === 'gold') ||
+  !!(s.settings as unknown as Loose | null)?.goldPrices ||
+  s.closes.some((c) => 'goldPrices' in c)
+
+/** Eski TL/gram (24 ayar) fiyatını USD/ons'a çevirir: kurlar "1 EUR = x birim". */
+function usdPerOunce(gramTry: number, rates: { TRY: number; USD: number }) {
+  return gramTry > 0 && rates.TRY > 0 ? round3((gramTry / rates.TRY) * rates.USD * TROY_OZ_GRAMS) : 0
+}
+
+function convertPrices(old: Loose | undefined, rates: { TRY: number; USD: number }) {
+  return { gold: usdPerOunce(Number(old?.gram24 ?? 0), rates), silver: 0, date: String(old?.date ?? '') }
+}
+
 export function migrateSnapshot(s: Snapshot): Snapshot {
-  const legacy = new Set<string>()
-  const items = s.items.map((it) => {
-    if ((it as { goldUnit?: string }).goldUnit !== 'bilezik22' || it.kind !== 'gold') return it
-    legacy.add(it.id)
-    return { ...it, goldUnit: 'gram24' as const, quantity: round3(it.quantity * BILEZIK_TO_GRAM24) }
+  if (!hasLegacyGold(s)) return s
+  const factor = new Map<string, number>() // kalem kimliği → gram çarpanı (kapanış bakiyeleri için)
+  const items = (s.items as unknown as Loose[]).map((it) => {
+    if (it.kind !== 'gold') return it
+    const f = COIN_GRAMS[String(it.goldUnit)] ?? 1
+    factor.set(String(it.id), f)
+    const { goldUnit: _u, ...rest } = it
+    return { ...rest, kind: 'metal', metal: 'gold', quantity: round6(Number(it.quantity) * f) }
   })
-  const dropPrice = <T extends object>(g: T): T => { const { bilezik22: _drop, ...rest } = g as T & { bilezik22?: number }; return rest as T }
-  return {
-    ...s,
-    items,
-    closes: s.closes.map((c) => ({
-      ...c,
-      goldPrices: dropPrice(c.goldPrices),
-      balances: Object.fromEntries(Object.entries(c.balances).map(([id, v]) => [id, legacy.has(id) ? round3(v * BILEZIK_TO_GRAM24) : v])),
-    })),
-    settings: s.settings && { ...s.settings, goldPrices: dropPrice(s.settings.goldPrices) },
+  const closes = (s.closes as unknown as Loose[]).map((c) => {
+    const { goldPrices, ...rest } = c
+    return {
+      ...rest,
+      metalPrices: 'metalPrices' in c ? c.metalPrices : convertPrices(goldPrices as Loose, c.rates as { TRY: number; USD: number }),
+      balances: Object.fromEntries(Object.entries(c.balances as Record<string, number>).map(([id, v]) => [id, round6(v * (factor.get(id) ?? 1))])),
+    }
+  })
+  let settings = s.settings as unknown as Loose | null
+  if (settings) {
+    const { goldPrices, ...rest } = settings
+    settings = { ...rest, metalPrices: 'metalPrices' in settings ? settings.metalPrices : convertPrices(goldPrices as Loose, settings.rates as { TRY: number; USD: number }) }
   }
+  return { ...s, items, closes, settings } as unknown as Snapshot
 }

@@ -16,8 +16,8 @@ export function Dashboard({ db, data, settings: s, onChange, ratesFailed }: Prop
   const rf = useRateFormat()
   const [who, setWho] = useState<'all' | 'me' | 'spouse'>('all')
   const items = includedItems(data.institutions, data.items).filter((i) => who === 'all' || i.owner === who)
-  const byCurrency = groupEur(items, (i) => (i.kind === 'gold' ? 'gold' : i.currency), s.rates, s.goldPrices)
-  const byRole = groupEur(items, (i: Item) => i.role, s.rates, s.goldPrices)
+  const byCurrency = groupEur(items, (i) => (i.kind === 'metal' ? i.metal : i.currency), s.rates, s.metalPrices)
+  const byRole = groupEur(items, (i: Item) => i.role, s.rates, s.metalPrices)
   const total = byCurrency.reduce((sum, g) => sum + g.eur, 0)
   const custom = Object.entries(s.rates.custom ?? {})
 
@@ -49,7 +49,7 @@ export function Dashboard({ db, data, settings: s, onChange, ratesFailed }: Prop
       <TotalCheck settings={s} totalEur={total} db={db} onChange={onChange} />
       <div className="dist">
         <Distribution title={t('dash.byCurrency')} total={total} money={money}
-          rows={byCurrency.map((g) => ({ ...g, label: g.key === 'gold' ? t('kind.gold') : g.key, cls: g.key === 'gold' ? 'r-gold' : '' }))} />
+          rows={byCurrency.map((g) => ({ ...g, label: g.key === 'gold' || g.key === 'silver' ? t(`metal.${g.key}`) : g.key, cls: g.key === 'gold' || g.key === 'silver' ? 'r-gold' : '' }))} />
         <Distribution title={t('dash.byRole')} total={total} money={money}
           rows={byRole.map((g) => ({ ...g, label: t(`role.${g.key as Item['role']}`), cls: `r-${g.key}` }))} />
       </div>

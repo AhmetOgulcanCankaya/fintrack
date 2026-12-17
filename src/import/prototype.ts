@@ -1,6 +1,6 @@
-import { BILEZIK_TO_GRAM24 } from '../db/migrate'
+import { migrateSnapshot } from '../db/migrate'
 import type { Snapshot } from '../db/repo'
-import type { GoldItem, GoldUnit, Institution, Item, MoneyItem, MonthlyFlow, PlanStep, Settings } from '../db/types'
+import type { Institution, Item, MoneyItem, MonthlyFlow, PlanStep, Settings } from '../db/types'
 
 // Tek sayfalık prototipin ("Kişisel finans panosu") verisini yeni modele çevirir.
 // Prototip her şeyi düz bir sayı nesnesinde tutuyordu (bankEur, ron, gTam ...).
@@ -100,10 +100,11 @@ export function convertPrototype(p: PrototypeExport, now = new Date()): ImportRe
     id: `item-${id}`, institutionId: `inst-${group}`, name, kind, currency, amount, role,
     included: true, owner: 'me', order: order++, ...extra,
   })
-  const gold = (id: string, name: string, goldUnit: GoldUnit, quantity: number): GoldItem => ({
+  // Prototipin altın birimleri eski biçimde üretilir; sonda migrateSnapshot gram altına çevirir.
+  const gold = (id: string, name: string, goldUnit: string, quantity: number) => ({
     id: `item-${id}`, institutionId: 'inst-au', name, kind: 'gold', goldUnit, quantity, role: 'gold',
     included: true, owner: 'me', order: order++,
-  })
+  }) as unknown as Item
 
   // Prototipte BT'deki toplam yatırım (ronFund, lei) iki fonu birlikte içeriyordu;
   // RON fonlarının payı, toplamdan BT Technology'nin lei karşılığı çıkarılarak bulunuyordu.
@@ -126,8 +127,7 @@ export function convertPrototype(p: PrototypeExport, now = new Date()): ImportRe
     gold('gYarim', 'Yarım altın', 'yarim', v.gYarim),
     gold('gCeyrek', 'Çeyrek altın', 'ceyrek', v.gCeyrek),
     gold('gGram', 'Gram altın (24 ayar)', 'gram24', v.gGram),
-    // Bilezik birimi kaldırıldı: 22 ayar gram → 24 ayar gram (× 0,916).
-    gold('gBil', 'Bilezik (22 ayar)', 'gram24', round3(v.gBil * BILEZIK_TO_GRAM24)),
+    gold('gBil', 'Bilezik (22 ayar)', 'bilezik22', v.gBil),
     money('polMe', 'al', 'Dolar bazlı hayat sigortası', 'policy', 'USD', v.polMe, 'longTerm'),
     money('polWife', 'al', 'Dolar bazlı hayat sigortası', 'policy', 'USD', v.polWife, 'longTerm', { owner: 'spouse' }),
     money('bes', 'al', 'BES (iki hesap)', 'pension', 'TRY', v.besTry, 'longTerm'),
@@ -156,27 +156,23 @@ export function convertPrototype(p: PrototypeExport, now = new Date()): ImportRe
   const planSteps: PlanStep[] = (p.stepTexts ?? []).map(([id, title, description]) => ({
     id, title, description, done: !!p.steps?.[id],
   }))
-  const settings: Settings = {
+  const settings = {
     displayCurrency: 'EUR',
     rates: { TRY: v.eurTry, RON: v.eurRon, USD: v.eurUsd, date: p.ratesDate ?? today, source: 'import' },
-    goldPrices: {
-      tam: v.pTam, yarim: v.pYarim, ceyrek: v.pCeyrek, gram24: v.pGram,
-      date: p.goldDate ?? now.toISOString(),
-    },
+    goldPrices: { gram24: v.pGram, date: p.goldDate ?? now.toISOString() },
     emergencyMonths: v.efMonths || 6,
     pendingTransferEur: v.btQueue,
     ...(v.reported > 0 ? { reportedTotalTry: v.reported } : {}),
     planSteps,
-  }
+  } as unknown as Settings
 
   return {
-    snapshot: {
+    snapshot: migrateSnapshot({
       format: 'fintrack', version: 1, exportedAt: now.toISOString(),
       institutions, items, flows, closes: [], settings,
-    },
+    }),
     warnings,
   }
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100
-const round3 = (n: number) => Math.round(n * 1000) / 1000

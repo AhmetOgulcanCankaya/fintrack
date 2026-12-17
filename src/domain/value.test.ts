@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Institution, Item, Rates } from '../db/types'
-import { EMPTY_GOLD } from './defaults'
+import { EMPTY_METALS } from './defaults'
 import { toRates } from './rates'
 import { sampleSnapshot } from './sample'
 import { allCurrencies, daysSinceBackup, emergencyHeldEur, essentialEur, fromEur, groupEur, includedItems, investableEur, monthEndEur, toEur } from './value'
@@ -33,7 +33,7 @@ describe('dağılım', () => {
     const items = [cash('1', 'a', 'EUR', 100), cash('2', 'a', 'TRY', 10000), cash('3', 'a', 'EUR', 50, false), cash('4', 'b', 'EUR', 999)]
     const inc = includedItems(insts, items)
     expect(inc.map((i) => i.id)).toEqual(['1', '2'])
-    expect(groupEur(inc, (i) => (i.kind === 'gold' ? 'gold' : i.currency), rates, EMPTY_GOLD))
+    expect(groupEur(inc, (i) => (i.kind === 'metal' ? i.metal : i.currency), rates, EMPTY_METALS))
       .toEqual([{ key: 'TRY', eur: 200 }, { key: 'EUR', eur: 100 }])
   })
 })
@@ -45,7 +45,7 @@ describe('aylık akış, acil fon, örnek veri', () => {
     expect(s.institutions.length).toBeGreaterThanOrEqual(2)
     expect(s.closes).toHaveLength(2)
     expect(s.settings!.planSteps.length).toBeGreaterThanOrEqual(2)
-    for (const k of ['cash', 'fund', 'policy', 'pension', 'gold'])
+    for (const k of ['cash', 'fund', 'policy', 'pension', 'metal'])
       expect(s.items.filter((i) => i.kind === k).length).toBeGreaterThanOrEqual(2)
     for (const k of ['income', 'fixed', 'premium', 'investment', 'spending'])
       expect(s.flows.filter((f) => f.kind === k).length).toBeGreaterThanOrEqual(2)
@@ -57,7 +57,7 @@ describe('aylık akış, acil fon, örnek veri', () => {
     expect(monthEndEur(flows, rates)).toBe(4200 - 600 - 900)
     expect(essentialEur(s.flows, rates)).toBe(600 + 750 / 5 + 900)
     // Euro hesabı 9000 + lei 15000 / 5
-    expect(emergencyHeldEur(s.institutions, s.items, rates, EMPTY_GOLD)).toBe(9000 + 3000)
+    expect(emergencyHeldEur(s.institutions, s.items, rates, EMPTY_METALS)).toBe(9000 + 3000)
   })
 
   it('yedek hatırlatması son yedekten, yoksa başlangıçtan sayar', () => {

@@ -1,5 +1,5 @@
 import type { Snapshot } from '../db/repo'
-import type { GoldItem, Institution, Item, MoneyItem, MonthlyClose, MonthlyFlow, Rates, Settings } from '../db/types'
+import type { MetalItem, Institution, Item, MoneyItem, MonthlyClose, MonthlyFlow, Rates, Settings } from '../db/types'
 import { defaultSettings, FALLBACK_RATES } from './defaults'
 
 // "Örnek verilerle dene": her bölümde en az 2 satır olan uydurma bir hane.
@@ -18,8 +18,8 @@ export function sampleSnapshot(lang: string, rates: Rates = FALLBACK_RATES, now 
   const money = (id: string, institutionId: string, name: string, kind: MoneyItem['kind'], currency: string,
     amount: number, role: Item['role'], owner: Item['owner'] = 'me', costBasis?: number): MoneyItem =>
     ({ id: `item-${id}`, institutionId, name, kind, currency, amount, role, owner, ...(costBasis && { costBasis }), included: role !== 'excluded', order: o++ })
-  const gold = (id: string, name: string, goldUnit: GoldItem['goldUnit'], quantity: number): GoldItem =>
-    ({ id: `item-${id}`, institutionId: 'inst-home', name, kind: 'gold', goldUnit, quantity, role: 'gold', owner: 'me', included: true, order: o++ })
+  const metal = (id: string, name: string, m: MetalItem['metal'], quantity: number): MetalItem =>
+    ({ id: `item-${id}`, institutionId: 'inst-home', name, kind: 'metal', metal: m, quantity, role: 'gold', owner: 'me', included: true, order: o++ })
 
   const items: Item[] = [
     money('eur', 'inst-bank', L('Euro hesabı', 'Euro account'), 'cash', 'EUR', 9000, 'emergency'),
@@ -32,8 +32,8 @@ export function sampleSnapshot(lang: string, rates: Rates = FALLBACK_RATES, now 
     money('bes2', 'inst-tr', L('BES (eşim)', 'Pension (spouse)'), 'pension', 'TRY', 40000, 'longTerm', 'spouse'),
     money('try', 'inst-tr', L('TL vadesiz', 'TRY account'), 'cash', 'TRY', 30000, 'reserveCash'),
     money('trip', 'inst-tr', L('Tatil bütçesi', 'Holiday budget'), 'cash', 'TRY', 25000, 'excluded'),
-    gold('ceyrek', L('Çeyrek altın', 'Quarter gold coins'), 'ceyrek', 6),
-    gold('gram', L('Gram altın', 'Gold bars'), 'gram24', 20),
+    metal('gold', L('Altın', 'Gold'), 'gold', 20),
+    metal('silver', L('Gümüş', 'Silver'), 'silver', 500),
   ]
 
   let fo = 0
@@ -52,10 +52,10 @@ export function sampleSnapshot(lang: string, rates: Rates = FALLBACK_RATES, now 
     flow('fun', L('Eğlence', 'Fun'), 'spending', 1000, 'RON'),
   ]
 
-  const goldPrices = { tam: 0, yarim: 0, ceyrek: 0, gram24: 6000, date: now.toISOString() }
+  const metalPrices = { gold: 2650, silver: 31, date: now.toISOString() }
   const settings: Settings = {
     ...defaultSettings(rates),
-    goldPrices,
+    metalPrices,
     pendingTransferEur: 1500,
     planSteps: [
       { id: 'step-ef', title: L('Acil fonu 6 aya tamamla', 'Fill the emergency fund to 6 months'), done: true },
@@ -67,8 +67,8 @@ export function sampleSnapshot(lang: string, rates: Rates = FALLBACK_RATES, now 
   const closes: MonthlyClose[] = [2, 1].map((back) => {
     const d = new Date(now.getFullYear(), now.getMonth() - back, 1)
     const month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
-    const balances = Object.fromEntries(items.map((i) => [i.id, i.kind === 'gold' ? i.quantity : Math.round(i.amount * (1 - back * 0.03))]))
-    return { month, balances, rates, goldPrices, remainingEur: 900 + back * 50, closedAt: d.toISOString() }
+    const balances = Object.fromEntries(items.map((i) => [i.id, i.kind === 'metal' ? i.quantity : Math.round(i.amount * (1 - back * 0.03))]))
+    return { month, balances, rates, metalPrices, remainingEur: 900 + back * 50, closedAt: d.toISOString() }
   })
 
   return { format: 'fintrack', version: 1, exportedAt: now.toISOString(), institutions, items, flows, closes, settings }

@@ -2,7 +2,7 @@ import { useEffect, useRef, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DB } from '../db/db'
 import { putFlow, putInstitution, putItem, type Snapshot } from '../db/repo'
-import { GOLD_UNITS, ROLES, type Currency, type FlowKind, type GoldUnit, type Institution, type Item, type MonthlyFlow, type Owner, type Role, type Settings } from '../db/types'
+import { METALS, ROLES, type Currency, type FlowKind, type Metal, type Institution, type Item, type MonthlyFlow, type Owner, type Role, type Settings } from '../db/types'
 import { allCurrencies } from '../domain/value'
 import { flagInvalid, parseAmount, toInput, useLocale } from './format'
 
@@ -52,7 +52,7 @@ export function EditInstitution({ db, inst, onDone, onCancel }: Base & { inst: I
 export function EditItem({ db, data, settings: s, item, onDone, onCancel }: Base & { item: Item }) {
   const { t } = useTranslation()
   const locale = useLocale()
-  const isGold = item.kind === 'gold'
+  const isGold = item.kind === 'metal'
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = e.currentTarget
@@ -67,8 +67,8 @@ export function EditItem({ db, data, settings: s, item, onDone, onCancel }: Base
       // Kurum değişirse kalem yeni kurumun sonuna gider.
       order: institutionId === item.institutionId ? item.order : data.items.filter((i) => i.institutionId === institutionId).length,
     }
-    if (item.kind === 'gold') {
-      await putItem(db, { ...item, ...common, goldUnit: f.get('goldUnit') as GoldUnit, quantity: qty })
+    if (item.kind === 'metal') {
+      await putItem(db, { ...item, ...common, metal: f.get('metal') as Metal, quantity: qty })
     } else {
       const role = f.get('role') as Role
       const cost = parseAmount(f.get('costBasis'), locale)
@@ -83,20 +83,20 @@ export function EditItem({ db, data, settings: s, item, onDone, onCancel }: Base
         <select name="institution" defaultValue={item.institutionId}>{data.institutions.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</select>
       </label>
       <label>{t('edit.item.name')}<input name="name" required defaultValue={item.name} /></label>
-      {item.kind === 'gold' ? (
-        <label>{t('edit.item.goldUnit')}
-          <select name="goldUnit" defaultValue={item.goldUnit}>{GOLD_UNITS.map((u) => <option key={u} value={u}>{t(`goldUnitName.${u}`)}</option>)}</select>
+      {item.kind === 'metal' ? (
+        <label>{t('edit.item.metal')}
+          <select name="metal" defaultValue={item.metal}>{METALS.map((m) => <option key={m} value={m}>{t(`metal.${m}`)}</option>)}</select>
         </label>
       ) : (
         <label>{t('edit.item.currency')}
           <select name="currency" defaultValue={item.currency}>{allCurrencies(s.rates).map((c) => <option key={c}>{c}</option>)}</select>
         </label>
       )}
-      <label>{isGold ? t('edit.item.quantity') : t('edit.item.amount')}
-        <input name="amount" inputMode="decimal" required defaultValue={toInput(item.kind === 'gold' ? item.quantity : item.amount, locale)} />
+      <label>{isGold ? t('edit.item.grams') : t('edit.item.amount')}
+        <input name="amount" inputMode="decimal" required defaultValue={toInput(item.kind === 'metal' ? item.quantity : item.amount, locale)} />
       </label>
       {item.kind === 'fund' && <label>{t('edit.item.costBasis')}<input name="costBasis" inputMode="decimal" defaultValue={item.costBasis ? toInput(item.costBasis, locale) : ''} /></label>}
-      {item.kind !== 'gold' && (
+      {item.kind !== 'metal' && (
         <label>{t('edit.item.role')}
           <select name="role" defaultValue={item.role}>{ROLES.filter((r) => r !== 'gold').map((r) => <option key={r} value={r}>{t(`role.${r}`)}</option>)}</select>
         </label>

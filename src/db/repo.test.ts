@@ -38,7 +38,7 @@ describe('IndexedDB veri katmanı', () => {
   it('kalemleri kuruma göre listeler (index)', async () => {
     await repo.replaceAll(db, snapshot())
     const gold = await repo.listItemsByInstitution(db, 'inst-au')
-    expect(gold.map((i) => i.kind)).toEqual(['gold', 'gold', 'gold', 'gold', 'gold'])
+    expect(gold.map((i) => i.kind)).toEqual(['metal', 'metal', 'metal', 'metal', 'metal'])
   })
 
   it('kurum silinince kalemleri de silinir', async () => {
@@ -50,7 +50,7 @@ describe('IndexedDB veri katmanı', () => {
 
   it('aynı ayı yeniden kapatmak eskisinin üzerine yazar', async () => {
     const s = snapshot().settings!
-    const close = { month: '2026-12', balances: {}, rates: s.rates, goldPrices: s.goldPrices, remainingEur: 100, closedAt: '2026-12-31T20:00:00Z' }
+    const close = { month: '2026-12', balances: {}, rates: s.rates, metalPrices: s.metalPrices, remainingEur: 100, closedAt: '2026-12-31T20:00:00Z' }
     await repo.putClose(db, close)
     await repo.putClose(db, { ...close, remainingEur: 999 })
     const all = await repo.listCloses(db)

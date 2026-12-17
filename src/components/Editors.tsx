@@ -3,20 +3,20 @@ import { useTranslation } from 'react-i18next'
 import type { DB } from '../db/db'
 import { putInstitution, putItem, putSettings, type Snapshot } from '../db/repo'
 import {
-  GOLD_UNITS, ROLES,
-  type Currency, type GoldUnit, type Item, type ItemKind, type Owner, type Role, type Settings,
+  METALS, ROLES,
+  type Currency, type Item, type ItemKind, type Metal, type Owner, type Role, type Settings,
 } from '../db/types'
 import { newId } from '../domain/defaults'
 import { fetchEcbAll } from '../domain/rates'
-import { allCurrencies, goldUnitPrice, isDerivedGold, rateOf } from '../domain/value'
-import { flagInvalid, parseAmount, toInput, useLocale, useNumberFormat, useRateFormat } from './format'
+import { allCurrencies, rateOf } from '../domain/value'
+import { flagInvalid, parseAmount, toInput, useLocale, useRateFormat } from './format'
 
 interface Props { db: DB; data: Snapshot; settings: Settings; onChange: () => Promise<void> }
 
 // Basit ekleme formları; App hangilerinin ne zaman görüneceğine karar verir. Tam düzenleme ekranları (mevcut kaydı değiştirme, aylık akışlar)
 // yol haritasında 4. haftada.
 
-const KINDS: ItemKind[] = ['cash', 'fund', 'policy', 'pension', 'gold']
+const KINDS: ItemKind[] = ['cash', 'fund', 'policy', 'pension', 'metal']
 
 export function AddInstitution({ db, data, onChange }: Props) {
   const { t } = useTranslation()
@@ -49,7 +49,7 @@ export function AddItem({ db, data, settings: s, onChange }: Props) {
   const { t } = useTranslation()
   const locale = useLocale()
   const [kind, setKind] = useState<ItemKind>('cash')
-  const isGold = kind === 'gold'
+  const isGold = kind === 'metal'
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -67,7 +67,7 @@ export function AddItem({ db, data, settings: s, onChange }: Props) {
     if (!base.name) return
     if (Number.isNaN(qty)) return flagInvalid(form, 'amount', t('edit.invalidNumber'))
     const item: Item = isGold
-      ? { ...base, kind: 'gold', goldUnit: f.get('goldUnit') as GoldUnit, quantity: qty }
+      ? { ...base, kind: 'metal', metal: f.get('metal') as Metal, quantity: qty }
       : { ...base, kind, currency: f.get('currency') as Currency, amount: qty, ...(cost > 0 && kind === 'fund' ? { costBasis: cost } : {}) }
     await putItem(db, item)
     form.reset()
@@ -89,15 +89,15 @@ export function AddItem({ db, data, settings: s, onChange }: Props) {
           </select>
         </label>
         {isGold ? (
-          <label>{t('edit.item.goldUnit')}
-            <select name="goldUnit">{GOLD_UNITS.map((u) => <option key={u} value={u}>{t(`goldUnitName.${u}`)}</option>)}</select>
+          <label>{t('edit.item.metal')}
+            <select name="metal">{METALS.map((m) => <option key={m} value={m}>{t(`metal.${m}`)}</option>)}</select>
           </label>
         ) : (
           <label>{t('edit.item.currency')}
             <select name="currency">{allCurrencies(s.rates).map((c) => <option key={c}>{c}</option>)}</select>
           </label>
         )}
-        <label>{isGold ? t('edit.item.quantity') : t('edit.item.amount')}
+        <label>{isGold ? t('edit.item.grams') : t('edit.item.amount')}
           <input name="amount" inputMode="decimal" required />
         </label>
         {kind === 'fund' && <label>{t('edit.item.costBasis')}<input name="costBasis" inputMode="decimal" /></label>}
@@ -117,9 +117,7 @@ export function AddItem({ db, data, settings: s, onChange }: Props) {
 
 export function RatesForm({ db, settings: s, onChange }: Props) {
   const { t } = useTranslation()
-  const nf = useNumberFormat()
   const locale = useLocale()
-  const [gram, setGram] = useState(s.goldPrices.gram24)
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = e.currentTarget
@@ -127,21 +125,14 @@ export function RatesForm({ db, settings: s, onChange }: Props) {
     const r = { TRY: parseAmount(f.get('TRY'), locale), RON: parseAmount(f.get('RON'), locale), USD: parseAmount(f.get('USD'), locale) }
     const bad = (['TRY', 'RON', 'USD'] as const).find((c) => !(r[c] > 0))
     if (bad) return flagInvalid(form, bad, t('edit.invalidPositive'))
-    const g = Object.fromEntries(GOLD_UNITS.map((u) => [u, parseAmount(f.get(u), locale) || 0])) as Record<GoldUnit, number>
-    for (const u of GOLD_UNITS) if (isDerivedGold(u)) g[u] = goldUnitPrice(u, { ...g, date: '' })
     const custom = Object.fromEntries(Object.entries(s.rates.custom ?? {}).map(([c, v]) => {
       const rate = parseAmount(f.get(c), locale)
       return [c, rate > 0 ? { ...v, rate } : v]
     }))
     const ratesChanged = r.TRY !== s.rates.TRY || r.RON !== s.rates.RON || r.USD !== s.rates.USD ||
       Object.entries(custom).some(([c, v]) => v.rate !== s.rates.custom?.[c]?.rate)
-    const goldChanged = GOLD_UNITS.some((u) => g[u] !== s.goldPrices[u])
-    const now = new Date().toISOString()
-    await putSettings(db, {
-      ...s,
-      rates: ratesChanged ? { ...r, ...(s.rates.custom && { custom }), date: now.slice(0, 10), source: 'manual' } : s.rates,
-      goldPrices: goldChanged ? { ...g, date: now } : s.goldPrices,
-    })
+    if (!ratesChanged) return
+    await putSettings(db, { ...s, rates: { ...r, ...(s.rates.custom && { custom }), date: new Date().toISOString().slice(0, 10), source: 'manual' } })
     await onChange()
   }
   return (
@@ -149,18 +140,37 @@ export function RatesForm({ db, settings: s, onChange }: Props) {
       <h2>{t('edit.rates.title')}</h2>
       <p className="muted small">{t('edit.rates.help')}</p>
       {/* key: kayıt veya dil değişince form yeni değerlerle yeniden kurulur (sayı biçimi dile bağlı) */}
-      <form className="form" onSubmit={submit} key={locale + JSON.stringify(s.rates) + s.goldPrices.date}>
+      <form className="form" onSubmit={submit} key={locale + JSON.stringify(s.rates)}>
         {allCurrencies(s.rates).filter((c) => c !== 'EUR').map((c) => (
           <label key={c}>{t('edit.rates.per', { c })}<input name={c} inputMode="decimal" defaultValue={toInput(rateOf(c, s.rates), locale)} /></label>
         ))}
-        {GOLD_UNITS.map((u) => isDerivedGold(u) ? (
-          <label key={u}>{t('edit.rates.gold', { unit: t(`goldUnitName.${u}`) })}
-            <output className="derived">~{nf(goldUnitPrice(u, { ...s.goldPrices, gram24: gram }))} TL</output>
-          </label>
-        ) : (
-          <label key={u}>{t('edit.rates.gold', { unit: t(`goldUnitName.${u}`) })}
-            <input name={u} inputMode="decimal" defaultValue={s.goldPrices[u] ? toInput(s.goldPrices[u], locale) : ''}
-              onChange={u === 'gram24' ? (e) => setGram(parseAmount(e.target.value, locale) || 0) : undefined} />
+        <div className="end"><button className="btn p">{t('edit.save')}</button></div>
+      </form>
+    </section>
+  )
+}
+
+/** Altın ve gümüş fiyatı: USD/troy ons, elle girilir (ileride bir fiyat sağlayıcısı eklenecek). Kurlardan ayrı bir kart. */
+export function MetalPricesForm({ db, settings: s, onChange }: Props) {
+  const { t } = useTranslation()
+  const locale = useLocale()
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const form = e.currentTarget
+    const f = new FormData(form)
+    const p = Object.fromEntries(METALS.map((m) => [m, parseAmount(f.get(m), locale) || 0])) as Record<Metal, number>
+    if (METALS.every((m) => p[m] === s.metalPrices[m])) return
+    await putSettings(db, { ...s, metalPrices: { ...p, date: new Date().toISOString() } })
+    await onChange()
+  }
+  return (
+    <section className="pan half">
+      <h2>{t('edit.metals.title')}</h2>
+      <p className="muted small">{t('edit.metals.help')}</p>
+      <form className="form" onSubmit={submit} key={locale + s.metalPrices.date}>
+        {METALS.map((m) => (
+          <label key={m}>{t('edit.metals.price', { metal: t(`metal.${m}`) })}
+            <input name={m} inputMode="decimal" defaultValue={s.metalPrices[m] ? toInput(s.metalPrices[m], locale) : ''} />
           </label>
         ))}
         <div className="end"><button className="btn p">{t('edit.save')}</button></div>
@@ -180,7 +190,7 @@ export function CurrencyForm({ db, data, settings: s, onChange }: Props) {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [busy, setBusy] = useState(false)
   const custom = Object.entries(s.rates.custom ?? {})
-  const used = new Set<string>([s.displayCurrency, ...data.items.flatMap((i) => (i.kind === 'gold' ? [] : [i.currency])), ...data.flows.map((f) => f.currency)])
+  const used = new Set<string>([s.displayCurrency, ...data.items.flatMap((i) => (i.kind === 'metal' ? [] : [i.currency])), ...data.flows.map((f) => f.currency)])
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
