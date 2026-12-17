@@ -5,7 +5,7 @@ import { Dashboard } from './components/Dashboard'
 import { DataView } from './components/DataView'
 import { AddInstitution, AddItem, CurrencyForm, RatesForm } from './components/Editors'
 import { AddFlow, EmergencyPanel, FlowsPanel } from './components/Monthly'
-import { Shell, useView, type AddTab } from './components/Shell'
+import { NotifyContext, Shell, useView, type AddTab, type Toast } from './components/Shell'
 import { ImportPanel } from './components/ImportPanel'
 import { PlanPanel } from './components/PlanPanel'
 import { Report } from './components/Report'
@@ -40,6 +40,13 @@ export default function App() {
   const money = useMoney(data?.settings ?? defaultSettings())
   const [view, setView] = useView()
   const [add, setAdd] = useState<AddTab | null>(null)
+  const [toast, setToast] = useState<Toast | null>(null)
+  const notify = (msg: string, undo?: Toast['undo']) => setToast({ msg, undo })
+  useEffect(() => {
+    if (!toast) return
+    const id = setTimeout(() => setToast(null), toast.undo ? 8000 : 3000)
+    return () => clearTimeout(id)
+  }, [toast])
   // Gece modu isteğe bağlı: varsayılan açık tema. Seçim bu tarayıcıda hatırlanır (finans verisi değil).
   const [dark, setDark] = useState(() => localStorage.getItem('theme') === 'dark')
   useEffect(() => {
@@ -101,7 +108,7 @@ export default function App() {
 
   const p = db && data?.settings && hasItems ? { db, data, settings: data.settings, onChange: reload } : null
   const total = p ? groupEur(includedItems(p.data.institutions, p.data.items), (i) => i.kind, p.settings.rates, p.settings.goldPrices).reduce((n, g) => n + g.eur, 0) : 0
-  const closeAdd = async () => { await reload(); setAdd(null) }
+  const closeAdd = async () => { await reload(); notify(t('nav.added', { what: t(`nav.addTab.${add ?? 'item'}`) })); setAdd(null) }
   const addForm = p && (() => {
     const q = { ...p, onChange: closeAdd }
     return add === 'item' ? <AddItem {...q} /> : add === 'inst' ? <AddInstitution {...q} /> : add === 'flow' ? <AddFlow {...q} /> : <CurrencyForm {...q} />
@@ -114,7 +121,8 @@ export default function App() {
     return (
       <>
         <Shell view={view} setView={setView} total={money(total)} backupDays={days >= 30 ? Math.floor(days) : null}
-          dark={dark} setDark={setDark} add={add} setAdd={setAdd} addForm={addForm}>
+          dark={dark} setDark={setDark} add={add} setAdd={setAdd} addForm={addForm} toast={toast} dismissToast={() => setToast(null)}>
+          <NotifyContext.Provider value={notify}>
           {error && <p className="err" role="alert">{error}</p>}
           {view === 'summary' && (
             <>
@@ -131,25 +139,25 @@ export default function App() {
                 </section>
               )}
               <Dashboard {...p} ratesFailed={ratesFailed} />
-              <EmergencyPanel {...p} />
             </>
           )}
           {view === 'assets' && <DataView {...p} />}
           {view === 'flows' && <FlowsPanel {...p} onAdd={() => setAdd('flow')} />}
+          {view === 'emergency' && <EmergencyPanel {...p} />}
           {view === 'plan' && <PlanPanel db={db} settings={p.settings} onChange={reload} />}
           {view === 'close' && (
-            <>
-              <ClosePanel data={data} settings={p.settings} onClose={closeMonth} offerMonth={offerMonth}
-                onBackup={async (f) => { await backupNow(f); setOfferMonth(null) }} onDismissOffer={() => setOfferMonth(null)} />
-              <section className="pan">
+            <ClosePanel data={data} settings={p.settings} onClose={closeMonth} offerMonth={offerMonth}
+              onBackup={async (f) => { await backupNow(f); setOfferMonth(null) }} onDismissOffer={() => setOfferMonth(null)} />
+          )}
+          {view === 'report' && (
+            <section className="pan">
                 <div className="dash-top">
                   <h2>{t('report.preview')}</h2>
-                  <button className="btn p" onClick={() => window.print()}>{t('report.button')}</button>
+                  <button className="btn p" onClick={() => { void auto.saveNow(); window.print() }}>{t('report.button')}</button>
                 </div>
                 <p className="muted small">{t('report.previewHelp')}</p>
                 <div className="rp-frame"><Report data={data} settings={p.settings} preview /></div>
               </section>
-            </>
           )}
           {view === 'data' && (
             <>
@@ -186,6 +194,7 @@ export default function App() {
               </section>
             </>
           )}
+          </NotifyContext.Provider>
         </Shell>
         <Report data={data} settings={p.settings} />
       </>

@@ -16,7 +16,7 @@
     "local": "Verilerin yalnızca bu tarayıcıda, IndexedDB'de duruyor. Hiçbir sunucuya gönderilmez."
   },
   "data": {
-    "title": "Hesaplar",
+    "title": "Varlıklar",
     "institutions_one": "{{count}} kurum",
     "institutions_other": "{{count}} kurum",
     "items_one": "{{count}} kalem",
@@ -156,7 +156,7 @@
     "more": "Başka seçenekler"
   },
   "dash": {
-    "title": "Pano",
+    "title": "Özet",
     "display": "Gösterim para birimi",
     "byCurrency": "Para birimine göre",
     "byRole": "Role göre",
@@ -184,7 +184,7 @@
     "dark": "Gece modu"
   },
   "flow": {
-    "title": "Aylık nakit akışı",
+    "title": "Gelir ve gider",
     "empty": "Her ay tekrar eden gelir ve giderlerini ekle: maaş, kira, faturalar, primler, yatırım talimatları.",
     "essential": "zorunlu",
     "essentialHelp": "Zorunlu gider (acil fon hedefine girer)",
@@ -237,7 +237,7 @@
     "accounts": "Kurum ve kalemler",
     "compact": "Çok kalem olduğu için yalnızca kurum toplamları gösteriliyor.",
     "footer": "Yalnızca \"dahil\" kalemler sayılır. Veriler bu cihazda tutulur.",
-    "preview": "Rapor önizleme",
+    "preview": "Rapor",
     "previewHelp": "Rapor tek A4 sayfadır. PDF için yazdır penceresinde \"PDF olarak kaydet\" seç."
   },
   "close": {
@@ -296,7 +296,7 @@
     "assets": "Varlıklar",
     "flows": "Gelir ve gider",
     "plan": "Plan",
-    "close": "Kapanış ve rapor",
+    "close": "Aylık kapanış",
     "data": "Veri ve yedek",
     "addTab": {
       "item": "Kalem",
@@ -304,6 +304,11 @@
       "flow": "Gelir / gider",
       "cur": "Para birimi"
     },
-    "backupAge": "Son yedek {{days}} gün önce"
+    "backupAge": "Son yedek {{days}} gün önce",
+    "emergency": "Acil durum fonu",
+    "report": "Rapor",
+    "added": "{{what}} eklendi",
+    "deleted": "\"{{name}}\" silindi",
+    "undo": "Geri al"
   }
 }

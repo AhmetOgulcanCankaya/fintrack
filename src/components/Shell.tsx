@@ -1,11 +1,16 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type KeyboardEvent as RKeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LANGUAGES } from '../i18n'
 
-export const VIEWS = ['summary', 'assets', 'flows', 'plan', 'close', 'data'] as const
+export const VIEWS = ['summary', 'assets', 'flows', 'emergency', 'plan', 'close', 'report', 'data'] as const
 export type View = (typeof VIEWS)[number]
 export const ADD_TABS = ['item', 'inst', 'flow', 'cur'] as const
 export type AddTab = (typeof ADD_TABS)[number]
+
+export interface Toast { msg: string; undo?: () => void | Promise<void> }
+/** Panellerin kısa bildirim (ve isteğe bağlı "Geri al") göstermesi için. */
+export const NotifyContext = createContext<(msg: string, undo?: Toast['undo']) => void>(() => {})
+export const useNotify = () => useContext(NotifyContext)
 
 const fromHash = (): View => VIEWS.find((v) => v === location.hash.slice(1)) ?? 'summary'
 
@@ -27,16 +32,35 @@ interface Props {
   add: AddTab | null; setAdd: (t: AddTab | null) => void
   /** Çekmecenin içeriği: seçili sekmenin formu. */
   addForm: ReactNode
+  toast: Toast | null; dismissToast: () => void
   children: ReactNode
 }
 
 /** Sol kenar çubuğu (mobilde menü), sabit üst başlık, sağ altta + düğmesi ve Ekle çekmecesi. */
-export function Shell({ view, setView, total, backupDays, dark, setDark, add, setAdd, addForm, children }: Props) {
+export function Shell({ view, setView, total, backupDays, dark, setDark, add, setAdd, addForm, toast, dismissToast, children }: Props) {
   const { t, i18n } = useTranslation()
   const [menu, setMenu] = useState(false)
   const sheet = useRef<HTMLElement>(null)
   const lang = i18n.resolvedLanguage ?? 'en'
   const open = menu || add !== null
+  // Header ve + düğmesi son kullanılan sekmeyi açar; sekme seçimi hatırlanır.
+  const [last, setLast] = useState<AddTab>('item')
+  const openAdd = (tab: AddTab) => { setLast(tab); setAdd(tab) }
+  // Çekmece kapanınca odak, onu açan düğmeye döner.
+  const opener = useRef<HTMLElement | null>(null)
+  useEffect(() => {
+    if (add) { if (!opener.current) opener.current = document.activeElement as HTMLElement }
+    else { opener.current?.focus?.(); opener.current = null }
+  }, [add])
+  // shortcut: odak tuzağı yalnızca Tab/Shift+Tab döngüsü; ekran okuyucu sanal imleci için aria-modal'a güveniyor.
+  const trap = (e: RKeyboardEvent) => {
+    if (e.key !== 'Tab' || !sheet.current) return
+    const f = [...sheet.current.querySelectorAll<HTMLElement>('button, input, select, textarea, a[href]')].filter((x) => !x.hasAttribute('disabled'))
+    if (!f.length) return
+    const [a, z] = [f[0], f[f.length - 1]]
+    if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus() }
+    else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus() }
+  }
 
   useEffect(() => {
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { setMenu(false); setAdd(null) } }
@@ -47,7 +71,7 @@ export function Shell({ view, setView, total, backupDays, dark, setDark, add, se
   useEffect(() => { if (add) sheet.current?.querySelector<HTMLElement>('input, select')?.focus() }, [add])
 
   const go = (v: View) => { setMenu(false); setView(v) }
-  const pick = (tab: AddTab) => { setMenu(false); setAdd(tab) }
+  const pick = (tab: AddTab) => { setMenu(false); openAdd(tab) }
 
   return (
     <div className="app">
@@ -72,8 +96,8 @@ export function Shell({ view, setView, total, backupDays, dark, setDark, add, se
       <div className="main">
         <header className="hdr">
           <button className="ham" aria-label={t('nav.menu')} aria-expanded={menu} onClick={() => setMenu(true)}>☰</button>
-          <span className="ttl">{t(`nav.${view}`)}</span>
-          <div className="tot"><small>{t('data.total')}</small><b>{total}</b></div>
+          <h1 className="ttl">{t(`nav.${view}`)}</h1>
+          <div className="tot" hidden={view === 'summary'}><small>{t('data.total')}</small><b>{total}</b></div>
           {backupDays !== null && (
             <button className="chip warn d-only" onClick={() => go('data')}>{t('nav.backupAge', { days: backupDays })}</button>
           )}
@@ -82,19 +106,26 @@ export function Shell({ view, setView, total, backupDays, dark, setDark, add, se
               <button key={l} aria-pressed={lang === l} onClick={() => void i18n.changeLanguage(l)}>{t(`lang.${l}`)}</button>
             ))}
           </div>
-          <button className="btn p sm d-only" onClick={() => setAdd('flow')}>+ {t('nav.add')}</button>
+          <button className="btn p sm d-only" onClick={() => openAdd(last)}>+ {t('nav.add')}</button>
         </header>
         <main className="wrap" id="content">{children}</main>
       </div>
 
-      <button className="fab" aria-label={t('nav.add')} onClick={() => setAdd('item')}>+</button>
+      <button className="fab" aria-label={t('nav.add')} onClick={() => openAdd(last)}>+</button>
       {open && <div className="scrim" onClick={() => { setMenu(false); setAdd(null) }} />}
+      {toast && (
+        <div className="toast" role="status">
+          <span>{toast.msg}</span>
+          {toast.undo && <button onClick={() => { void toast.undo?.(); dismissToast() }}>{t('nav.undo')}</button>}
+          <button aria-label={t('nav.dismiss')} onClick={dismissToast}>×</button>
+        </div>
+      )}
       {add && (
-        <section className="sheet" role="dialog" aria-modal="true" aria-label={t('nav.add')} ref={sheet}>
+        <section className="sheet" role="dialog" aria-modal="true" aria-label={t('nav.add')} ref={sheet} onKeyDown={trap}>
           <header>
             <div className="tabs" role="tablist">
               {ADD_TABS.map((a) => (
-                <button key={a} role="tab" aria-selected={add === a} onClick={() => setAdd(a)}>{t(`nav.addTab.${a}`)}</button>
+                <button key={a} role="tab" aria-selected={add === a} onClick={() => openAdd(a)}>{t(`nav.addTab.${a}`)}</button>
               ))}
             </div>
             <button className="x" aria-label={t('nav.dismiss')} onClick={() => setAdd(null)}>×</button>
