@@ -9,6 +9,7 @@ import {
 import { newId } from '../domain/defaults'
 import { fetchEcbAll } from '../domain/rates'
 import { allCurrencies, rateOf } from '../domain/value'
+import { normalizeCountry } from '../domain/country'
 import { flagInvalid, parseAmount, toInput, useLocale, useRateFormat } from './format'
 
 interface Props { db: DB; data: Snapshot; settings: Settings; onChange: () => Promise<void> }
@@ -26,8 +27,11 @@ export function AddInstitution({ db, data, onChange }: Props) {
     const f = new FormData(form)
     const name = String(f.get('name')).trim()
     if (!name) return
+    const raw = String(f.get('country')).trim()
+    const country = normalizeCountry(raw)
+    if (raw && !country) return flagInvalid(form, 'country', t('edit.institution.countryInvalid'))
     await putInstitution(db, {
-      id: newId('inst'), name, country: String(f.get('country')).trim().toUpperCase().slice(0, 2),
+      id: newId('inst'), name, country,
       included: true, order: data.institutions.length,
     })
     form.reset()
@@ -37,7 +41,7 @@ export function AddInstitution({ db, data, onChange }: Props) {
     <section className="pan half">
       <h2>{t('edit.institution.title')}</h2>
       <form className="form" onSubmit={submit}>
-        <label>{t('edit.institution.name')}<input name="name" required placeholder={t('edit.institution.namePh')} /></label>
+        <label>{t('edit.institution.name')}<input name="name" required maxLength={80} placeholder={t('edit.institution.namePh')} /></label>
         <label>{t('edit.institution.country')}<input name="country" maxLength={2} placeholder="TR" /></label>
         <div className="end"><button className="btn p">{t('edit.add')}</button></div>
       </form>
@@ -82,7 +86,7 @@ export function AddItem({ db, data, settings: s, onChange }: Props) {
         <label>{t('edit.item.institution')}
           <select name="institution">{data.institutions.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</select>
         </label>
-        <label>{t('edit.item.name')}<input name="name" required placeholder={t('edit.item.namePh')} /></label>
+        <label>{t('edit.item.name')}<input name="name" required maxLength={80} placeholder={t('edit.item.namePh')} /></label>
         <label>{t('edit.item.kind')}
           <select name="kind" value={kind} onChange={(e) => setKind(e.target.value as ItemKind)}>
             {KINDS.map((k) => <option key={k} value={k}>{t(`kind.${k}`)}</option>)}

@@ -1,6 +1,7 @@
 import { migrateSnapshot } from '../db/migrate'
 import type { Snapshot } from '../db/repo'
 import { encryptText } from '../backup/crypto'
+import { normalizeCountry } from '../domain/country'
 import { ImportError } from './prototype'
 
 /** FinTrack'in kendi yedek dosyasını (.json) çözer ve basitçe doğrular. */
@@ -12,7 +13,9 @@ export function parseSnapshot(raw: unknown): Snapshot {
   }
   // Ayarsız yedek "başlanmamış" görünür; "Başla"ya basınca aktarılan veri silinirdi.
   if (!o.settings) throw new ImportError('notPrototype')
-  return migrateSnapshot(o as Snapshot)
+  // Elle düzenlenmiş yedekte bozuk ülke kodu kaydı reddettirmez, boş bırakılır.
+  const s = migrateSnapshot(o as Snapshot)
+  return { ...s, institutions: s.institutions.map((i) => ({ ...i, country: normalizeCountry(i.country) })) }
 }
 
 /** Tüm veriyi .json dosyası olarak indirir; parola verilirse dosya şifrelenir. */

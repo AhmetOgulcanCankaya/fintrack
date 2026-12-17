@@ -286,3 +286,6 @@ td .x { min-width: 40px; min-height: 40px; margin-left: 2px; }
 @media print { .site-foot { display: none; } }
 main.contents { display: contents; }
 a:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+/* Boşluksuz uzun ad (ör. içe aktarılan 300 harf) sayfayı yatayda taşırmasın; tutar ve düğmeler bölünmez. */
+body { overflow-wrap: anywhere; }
+button, .num, .tag { overflow-wrap: normal; }
