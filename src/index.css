@@ -123,8 +123,8 @@ h3 { font-size: 15px; font-weight: 800; margin: 0 0 4px; text-transform: upperca
 @page { size: A4; margin: 12mm; }
 @media print {
   :root { color-scheme: light; font-size: 10pt; --bg: #fff; --ink: #161412; --mut: #5e5852; --line: #cfcac3; --acc: #c8371e; }
-  body { background: #fff; color: #161412; }
-  .app { display: none; }
+  body { background: #fff; color: #161412; overflow: visible; }
+  .app { display: none !important; }
   .report { display: block; font-size: 10pt; line-height: 1.35; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
 /* Düzenleme formu: tabloyla aynı panelde, üstte */
@@ -166,6 +166,7 @@ h3 { font-size: 15px; font-weight: 800; margin: 0 0 4px; text-transform: upperca
 .rp-note { color: #5e5852; font-size: 9pt; }
 .rp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24pt; }
 .rp-cols { columns: 2; column-gap: 24pt; }
+.report section { break-inside: avoid; }
 .report table { width: 100%; border-collapse: collapse; margin: 0 0 4pt; break-inside: avoid; }
 .report th, .report td { padding: 2pt 3pt; border-bottom: 0.5pt solid #cfcac3; vertical-align: top; text-align: left; }
 .report .num { text-align: right; white-space: nowrap; }
