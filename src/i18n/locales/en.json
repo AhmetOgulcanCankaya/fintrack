@@ -245,7 +245,8 @@
     "done": "{{month}} closed. Download a backup now?",
     "filename": "File name",
     "download": "Download backup",
-    "later": "Not now"
+    "later": "Not now",
+    "year": "Year"
   },
   "check": {
     "title": "Compare with my own estimate",

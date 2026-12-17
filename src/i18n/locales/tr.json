@@ -245,7 +245,8 @@
     "done": "{{month}} kapatıldı. Yedeğini şimdi indirmek ister misin?",
     "filename": "Dosya adı",
     "download": "Yedeği indir",
-    "later": "Şimdi değil"
+    "later": "Şimdi değil",
+    "year": "Yıl"
   },
   "check": {
     "title": "Kendi tahminimle karşılaştır",

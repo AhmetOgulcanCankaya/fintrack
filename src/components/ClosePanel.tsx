@@ -40,7 +40,7 @@ export function ClosePanel({ data, settings: s, onClose, offerMonth, onBackup, o
         if (exists && !confirm(t('close.overwriteConfirm', { month: label(month) }))) return
         await onClose(month)
       }}>
-        <label>{t('close.month')}<input type="month" name="month" required value={month} onChange={(e) => setMonth(e.target.value)} /></label>
+        <MonthPicker value={month} onChange={setMonth} />
         <button className="btn p">{exists ? t('close.redo') : t('close.action')}</button>
       </form>
 
@@ -72,5 +72,22 @@ export function ClosePanel({ data, settings: s, onClose, offerMonth, onBackup, o
         </table>
       )}
     </section>
+  )
+}
+
+/** Ay seçici: tarayıcının kendi (tarayıcı diliyle çıkan) ay kutusu yerine uygulamanın seçili dilinde ay adı + yıl. */
+function MonthPicker({ value, onChange }: { value: string; onChange: (m: string) => void }) {
+  const { t } = useTranslation()
+  const locale = useLocale()
+  const [y, m] = value.split('-').map(Number)
+  const names = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleDateString(locale, { month: 'long' }))
+  const set = (year: number, month: number) => year >= 1900 && year <= 2200 && onChange(`${year}-${String(month).padStart(2, '0')}`)
+  return (
+    <>
+      <label>{t('close.month')}
+        <select value={m} onChange={(e) => set(y, +e.target.value)}>{names.map((n, i) => <option key={n} value={i + 1}>{n}</option>)}</select>
+      </label>
+      <label>{t('close.year')}<input type="number" min={1900} max={2200} value={y} onChange={(e) => set(+e.target.value, m)} /></label>
+    </>
   )
 }
