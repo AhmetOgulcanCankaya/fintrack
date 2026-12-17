@@ -1,9 +1,13 @@
-# main'e her push'ta siteyi derler ve GitHub Pages'e yayınlar.
+# main'e her push'ta ve günde 3 kez siteyi derler ve GitHub Pages'e yayınlar.
+# Zamanlanmış çalışma maden fiyatlarını (prices.json) tazeler.
 name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
+  schedule:
+    # UTC 06:17, 12:17, 18:17 (Romanya 08:17, 14:17, 20:17). Tam saatten kaçınılır: GitHub o anlarda geciktirir.
+    - cron: '17 6,12,18 * * *'
   workflow_dispatch:
 
 permissions:
@@ -27,8 +31,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - id: pages
+        uses: actions/configure-pages@v5
+      # Çekilemezse yayındaki son dosya korunur; o da yoksa dosyasız devam edilir (derleme düşmez).
+      - run: node scripts/fetch-prices.ts public/prices.json "${{ steps.pages.outputs.base_url }}/prices.json"
       - run: npm run build
-      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
