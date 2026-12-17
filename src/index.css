@@ -247,3 +247,19 @@ h3 { font-size: 15px; font-weight: 800; margin: 0 0 4px; text-transform: upperca
 .planedit { flex: 1; padding: 8px 0; }
 .plan li > span { white-space: nowrap; }
 .autosave { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+/* v0.19: başlık sayfa adını gösterir, bildirim, daha büyük satır düğmeleri, çekmece sekmeleri tek satır */
+.hdr .ttl { display: block; margin: 0; font-size: 22px; font-weight: 800; white-space: nowrap; }
+.tot[hidden] { display: none; }
+.hdr .ttl { margin-right: auto; }
+.tot { margin-right: 0; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 8px; max-width: min(92vw, 520px); padding: 4px 6px 4px 18px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 600; }
+.toast button { min-height: 40px; min-width: 40px; border: 0; border-radius: 999px; background: none; color: var(--bg); font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
+.toast button:focus-visible { outline-color: var(--bg); }
+td .x { min-width: 40px; min-height: 40px; margin-left: 2px; }
+.sheet { width: min(480px, 100%); }
+.tabs { flex-wrap: nowrap; overflow-x: auto; }
+.tabs button { flex: none; padding: 0 12px; white-space: nowrap; }
+.check-total summary::before, .more summary::before { content: '▸'; margin-right: 8px; transition: transform 0.15s; }
+.check-total[open] summary::before, .more[open] summary::before { transform: rotate(90deg); }
+@media (max-width: 899px) { .hdr .ttl { font-size: 17px; } .toast { bottom: 88px; } }
+@media (min-width: 900px) { .hdr .ttl { visibility: hidden; } }

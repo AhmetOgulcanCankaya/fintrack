@@ -5,6 +5,7 @@ import { deleteFlow, putFlow, putSettings, type Snapshot } from '../db/repo'
 import type { FlowKind, MonthlyFlow, Settings } from '../db/types'
 import { newId } from '../domain/defaults'
 import { emergencyHeldEur, includedItems, investableEur, fromEur, essentialEur, monthEndEur, toEur } from '../domain/value'
+import { useNotify } from './Shell'
 import { EditFlow, FLOW_KINDS, FlowFields, readFlow } from './EditForms'
 import { flagInvalid, parseAmount, toInput, useLocale, useMoney, useNumberFormat } from './format'
 
@@ -39,6 +40,7 @@ export function FlowsPanel({ db, data, settings: s, onChange, onAdd }: Props & {
   const { t } = useTranslation()
   const nf = useNumberFormat()
   const money = useMoney(s)
+  const notify = useNotify()
   const remaining = monthEndEur(data.flows, s.rates)
   const [kind, setKind] = useState<FlowKind | 'all'>('all')
   const [editId, setEditId] = useState<string | null>(null)
@@ -89,8 +91,8 @@ export function FlowsPanel({ db, data, settings: s, onChange, onAdd }: Props & {
                 {f.kind === 'income' ? '+' : '−'}{money(eurOf(f))}
                 <button className="x ed" aria-label={t('edit.named', { name: f.name })} title={t('edit.edit')} onClick={() => setEditId(f.id)}>✎</button>
                 <button className="x" aria-label={t('data.deleteNamed', { name: f.name })} title={t('data.delete')} onClick={async () => {
-                  if (!confirm(t('data.deleteItemConfirm', { name: f.name }))) return
                   await deleteFlow(db, f.id); await onChange()
+                  notify(t('nav.deleted', { name: f.name }), async () => { await putFlow(db, f); await onChange() })
                 }}>×</button>
               </td>
             </tr>

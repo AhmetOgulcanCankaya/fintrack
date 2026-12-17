@@ -4,6 +4,7 @@ import type { DB } from '../db/db'
 import { deleteInstitution, deleteItem, putInstitution, putItem, type Snapshot } from '../db/repo'
 import type { Institution, Item, Settings } from '../db/types'
 import { itemValueEur } from '../domain/value'
+import { useNotify } from './Shell'
 import { EditInstitution, EditItem } from './EditForms'
 import { useLocale, useMoney, useNumberFormat } from './format'
 
@@ -12,6 +13,7 @@ interface Props { db: DB; data: Snapshot; settings: Settings; onChange: () => Pr
 /** Kayıtlı kurum ve kalemlerin listesi: Dahil/Hariç ve silme burada. */
 export function DataView({ db, data, settings: s, onChange }: Props) {
   const { t } = useTranslation()
+  const notify = useNotify()
   const nf = useNumberFormat()
   const locale = useLocale()
   const money = useMoney(s)
@@ -55,8 +57,8 @@ export function DataView({ db, data, settings: s, onChange }: Props) {
                 await deleteInstitution(db, inst.id); await onChange()
               },
               onDeleteItem: async (it) => {
-                if (!confirm(t('data.deleteItemConfirm', { name: it.name }))) return
                 await deleteItem(db, it.id); await onChange()
+                notify(t('nav.deleted', { name: it.name }), async () => { await putItem(db, it); await onChange() })
               },
             })}</tbody>
         ))}
