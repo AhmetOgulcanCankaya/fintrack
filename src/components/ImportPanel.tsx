@@ -1,15 +1,19 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Snapshot } from '../db/repo'
+import { autosaveSupported, openFile, type FileHandle } from '../autosave'
 import { ImportError, importAny } from '../import'
 
-/** Prototip çıktısını veya FinTrack yedek dosyasını içe aktarır. */
-export function ImportPanel({ onImport, hasData }: { onImport: (s: Snapshot) => Promise<void>; hasData: boolean }) {
+interface Props { onImport: (s: Snapshot) => Promise<void>; hasData: boolean; onBackupFile?: (h: FileHandle) => void }
+
+/** Prototip çıktısını veya FinTrack yedek dosyasını içe aktarır. Chrome/Edge'de dosya yeri bilinerek açılır; yedekse `onBackupFile` ile otomatik kayıt önerilir. */
+export function ImportPanel({ onImport, hasData, onBackupFile }: Props) {
   const { t } = useTranslation()
   const [text, setText] = useState('')
   const [msg, setMsg] = useState<{ ok: boolean; lines: string[] } | null>(null)
+  const canOpen = !!onBackupFile && autosaveSupported()
 
-  async function run(json: string) {
+  async function run(json: string, handle?: FileHandle) {
     try {
       const { snapshot, warnings } = importAny(json)
       if (hasData && !confirm(t('import.replaceWarning'))) return
@@ -22,6 +26,8 @@ export function ImportPanel({ onImport, hasData }: { onImport: (s: Snapshot) => 
         ],
       })
       setText('')
+      // Yalnızca FinTrack yedeği aynı biçimde yazılabilir; prototip çıktısının üzerine yazmayı önermeyiz.
+      if (handle && (JSON.parse(json) as { format?: unknown }).format === 'fintrack') onBackupFile?.(handle)
     } catch (e) {
       const key = e instanceof ImportError ? (e.message as 'invalidJson' | 'notPrototype' | 'missingRates') : null
       setMsg({ ok: false, lines: [key ? t(`import.errors.${key}`) : String(e)] })
@@ -37,14 +43,21 @@ export function ImportPanel({ onImport, hasData }: { onImport: (s: Snapshot) => 
       </label>
       <div className="row">
         <button className="btn p" disabled={!text.trim()} onClick={() => void run(text)}>{t('import.submit')}</button>
-        <label className="muted small">
-          {t('import.file')}{' '}
-          <input type="file" accept="application/json,.json" onChange={async (e) => {
-            const f = e.target.files?.[0]
-            if (f) await run(await f.text())
-            e.target.value = ''
-          }} />
-        </label>
+        {canOpen ? (
+          <button className="btn" onClick={async () => {
+            const f = await openFile()
+            if (f) await run(f.text, f.handle)
+          }}>{t('import.openFile')}</button>
+        ) : (
+          <label className="muted small">
+            {t('import.file')}{' '}
+            <input type="file" accept="application/json,.json" onChange={async (e) => {
+              const f = e.target.files?.[0]
+              if (f) await run(await f.text())
+              e.target.value = ''
+            }} />
+          </label>
+        )}
       </div>
       {hasData && <p className="muted small">{t('import.replaceWarning')}</p>}
       <div role="status" className={msg?.ok ? 'ok' : 'err'}>{msg?.lines.map((l, i) => <p key={i}>{l}</p>)}</div>

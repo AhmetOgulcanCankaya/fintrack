@@ -43,6 +43,10 @@
     "loss": "Zarar"
   },
   "import": {
+    "openFile": "Dosyadan yükle",
+    "adopt": "Bu dosyaya otomatik kaydet",
+    "adoptHelp": "Otomatik kayıt bu dosyaya ({{name}}) yazsın mı? Dosya her kayıtta güncel verinle değiştirilir; tarayıcı yazma izni isteyecek.",
+    "adopted": "Otomatik kayıt artık {{name}} dosyasına yazıyor.",
     "title": "İçe aktar",
     "help": "Prototipten taşımak için prototip sayfasının en altındaki \"Yeni uygulamaya aktar\" düğmesine bas ve çıkan metni buraya yapıştır. FinTrack yedek dosyasını da buradan yükleyebilirsin.",
     "placeholder": "{ \"source\": \"finpano\", ... }",

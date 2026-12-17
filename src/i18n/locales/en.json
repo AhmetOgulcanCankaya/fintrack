@@ -43,6 +43,10 @@
     "loss": "Loss"
   },
   "import": {
+    "openFile": "Load from file",
+    "adopt": "Auto-save to this file",
+    "adoptHelp": "Auto-save to this file ({{name}})? Each save replaces it with your current data; the browser will ask for write access.",
+    "adopted": "Auto-save now writes to {{name}}.",
     "title": "Import",
     "help": "To move from the prototype, press \"Export to new app\" at the bottom of the prototype page and paste the text here. You can also load a FinTrack backup file here.",
     "placeholder": "{ \"source\": \"finpano\", ... }",

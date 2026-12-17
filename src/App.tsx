@@ -20,6 +20,7 @@ import { fetchEcbAll, fetchEcbRates, toRates } from './domain/rates'
 import { LANGUAGES } from './i18n'
 import { downloadCsv } from './domain/csv'
 import { downloadSnapshot } from './import/snapshot'
+import type { FileHandle } from './autosave'
 import { useAutoSave } from './useAutoSave'
 import { AutoSave } from './components/AutoSave'
 import { exportSnapshot } from './db/repo'
@@ -35,6 +36,8 @@ export default function App() {
   const [ratesFailed, setRatesFailed] = useState(false)
   const [showImport, setShowImport] = useState(false)
   const [offerMonth, setOfferMonth] = useState<string | null>(null)
+  // Yedekten yüklenen dosya (Chrome/Edge): otomatik kaydın bu dosyaya yazması önerilir.
+  const [fileOffer, setFileOffer] = useState<FileHandle | null>(null)
   const monthLabel = useMonthLabel()
   const auto = useAutoSave(data)
   const money = useMoney(data?.settings ?? defaultSettings())
@@ -124,6 +127,19 @@ export default function App() {
           dark={dark} setDark={setDark} add={add} setAdd={setAdd} addForm={addForm} toast={toast} dismissToast={() => setToast(null)}>
           <NotifyContext.Provider value={notify}>
           {error && <p className="err" role="alert">{error}</p>}
+          {fileOffer && (
+            <section className="pan banner" role="status">
+              <span>{t('import.adoptHelp', { name: fileOffer.name })}</span>
+              <div className="row">
+                <button className="btn p" onClick={async () => {
+                  await auto.adopt(fileOffer)
+                  notify(t('import.adopted', { name: fileOffer.name }))
+                  setFileOffer(null)
+                }}>{t('import.adopt')}</button>
+                <button className="btn" onClick={() => setFileOffer(null)}>{t('close.later')}</button>
+              </div>
+            </section>
+          )}
           {view === 'summary' && (
             <>
               {days >= 30 && !(auto.lastAt && auto.status === 'ready' && Date.now() - Date.parse(auto.lastAt) < 86_400_000) && (
@@ -173,7 +189,7 @@ export default function App() {
               </section>
               <RatesForm {...p} />
               <MetalPricesForm {...p} />
-              <ImportPanel hasData onImport={async (sn) => { await replaceAll(db, sn); await reload() }} />
+              <ImportPanel hasData onImport={async (sn) => { await replaceAll(db, sn); await reload() }} onBackupFile={setFileOffer} />
               <section className="pan">
                 <h2>{t('storage.title')}</h2>
                 <p>{t('storage.local')}</p>
@@ -260,7 +276,7 @@ export default function App() {
       })()}
 
       {db && data && (started ? hasItems : showImport) && (
-        <ImportPanel hasData={started} onImport={async (s) => { await replaceAll(db, s); await reload() }} />
+        <ImportPanel hasData={started} onImport={async (s) => { await replaceAll(db, s); await reload() }} onBackupFile={setFileOffer} />
       )}
 
     </main>

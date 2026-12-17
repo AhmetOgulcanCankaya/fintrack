@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { autosaveSupported, fingerprint, forgetFile, hasPermission, loadHandle, pickFile, writeSnapshot } from './autosave'
+import { autosaveSupported, fingerprint, forgetFile, hasPermission, loadHandle, pickFile, rememberFile, writeSnapshot, type FileHandle } from './autosave'
 import type { Snapshot } from './db/repo'
 
 /** Zamanlayıcı aralığı: her değişiklikte değil, dosya erişimi yükü olmasın diye 10 dakikada bir. */
@@ -70,6 +70,8 @@ export function useAutoSave(data: Snapshot | null) {
     saveNow: (snap: Snapshot | null = latest.current) => (status === 'off' ? Promise.resolve() : write(snap, true)),
     choose: async () => { if (await pickFile()) await write(latest.current, true) },
     grant: () => write(latest.current, true),
+    /** Yüklenen yedek dosyasını otomatik kayıt dosyası yapar ve hemen yazar (tıklama içinde: izin ister). */
+    adopt: async (h: FileHandle) => { await rememberFile(h); await write(latest.current, true) },
     disable: async () => { await forgetFile(); localStorage.removeItem(PRINT_KEY); setSavedPrint(null); setStatus('off') },
   }
 }
