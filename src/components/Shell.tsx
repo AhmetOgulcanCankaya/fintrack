@@ -85,7 +85,7 @@ export function Shell({ view, setView, total, backupDays, dark, setDark, add, se
         <div className="grp">{t('nav.add')}</div>
         {ADD_TABS.map((a) => <button key={a} className="nav add" onClick={() => pick(a)}>+ {t(`nav.addTab.${a}`)}</button>)}
         <div className="spacer" />
-        <div className="seg m-only" role="group" aria-label={t('lang.label')}>
+        <div className="seg lang" role="group" aria-label={t('lang.label')}>
           {LANGUAGES.map((l) => (
             <button key={l} aria-pressed={lang === l} onClick={() => void i18n.changeLanguage(l)}>{t(`lang.${l}`)}</button>
           ))}
@@ -101,11 +101,6 @@ export function Shell({ view, setView, total, backupDays, dark, setDark, add, se
           {backupDays !== null && (
             <button className="chip warn d-only" onClick={() => go('data')}>{t('nav.backupAge', { days: backupDays })}</button>
           )}
-          <div className="seg d-only" role="group" aria-label={t('lang.label')}>
-            {LANGUAGES.map((l) => (
-              <button key={l} aria-pressed={lang === l} onClick={() => void i18n.changeLanguage(l)}>{t(`lang.${l}`)}</button>
-            ))}
-          </div>
           <button className="btn p sm d-only" onClick={() => openAdd(last)}>+ {t('nav.add')}</button>
         </header>
         <main className="wrap" id="content">{children}</main>
