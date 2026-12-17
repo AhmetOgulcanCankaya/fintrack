@@ -67,3 +67,12 @@ src/
 
 Gerçek finans verisi depoya girmesin diye `prototype-export*.json` ve `*-backup*.json`
 dosyaları `.gitignore` içinde. Testler yalnızca uydurma örnek veri kullanır.
+
+## Lisans
+
+Copyright (C) 2026 Ahmet Oğulcan Çankaya
+
+FinTrack, [GNU Affero General Public License v3.0](LICENSE) veya (tercihine göre) daha sonraki bir sürümüyle
+lisanslanmıştır (`AGPL-3.0-or-later`). Kısaca: kodu kullanabilir, değiştirebilir ve dağıtabilirsin; değiştirilmiş
+bir sürümü bir web sitesinde kullanıcılara sunarsan, o sürümün kaynak kodunu da aynı lisansla onlara açman gerekir.
+Footer'daki "Kaynak kod" bağlantısı bu koşulu sitenin kendisi için karşılar.
