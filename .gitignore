@@ -29,3 +29,8 @@ prototype-export*.json
 
 # Derlemede gold-api.com’dan üretilir (scripts/fetch-prices.ts)
 public/prices.json
+
+# Anahtarlar ve sırlar asla depoya girmesin
+*.pem
+*.key
+.env*
