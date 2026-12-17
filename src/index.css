@@ -125,7 +125,7 @@ h3 { font-size: 15px; font-weight: 800; margin: 0 0 4px; text-transform: upperca
   :root { color-scheme: light; font-size: 10pt; --bg: #fff; --ink: #161412; --mut: #5e5852; --line: #cfcac3; --acc: #c8371e; }
   body { background: #fff; color: #161412; overflow: visible; }
   .app { display: none !important; }
-  .report { display: block; font-size: 10pt; line-height: 1.35; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .report { display: block; font-size: 10pt; line-height: 1.3; break-after: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
 /* Düzenleme formu: tabloyla aynı panelde, üstte */
 .form.editing { padding: 16px; margin-bottom: 16px; border: 2px solid var(--ink); border-radius: 6px; }
@@ -158,9 +158,9 @@ h3 { font-size: 15px; font-weight: 800; margin: 0 0 4px; text-transform: upperca
 /* Rapor görünümü: hem yazdırmada hem ekran önizlemesinde aynı kurallar (pt birimi sabit boyut verir). */
 .report header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #161412; padding-bottom: 6pt; }
 .report h1 { font-size: 22pt; margin: 0; }
-.report h3 { font-size: 9pt; margin: 12pt 0 4pt; }
+.report h3 { font-size: 9pt; margin: 8pt 0 3pt; }
 .report p { margin: 2pt 0; }
-.rp-total { font-size: 34pt; font-weight: 800; line-height: 1.1; margin: 10pt 0 2pt; }
+.rp-total { font-size: 28pt; font-weight: 800; line-height: 1.1; margin: 6pt 0 2pt; }
 .rp-total.sm { font-size: 20pt; margin: 2pt 0; }
 .rp-total span { font-size: 10pt; font-weight: 400; margin-left: 8pt; color: #5e5852; }
 .rp-note { color: #5e5852; font-size: 9pt; }
@@ -168,7 +168,7 @@ h3 { font-size: 15px; font-weight: 800; margin: 0 0 4px; text-transform: upperca
 .rp-cols { columns: 2; column-gap: 24pt; }
 .report section { break-inside: avoid; }
 .report table { width: 100%; border-collapse: collapse; margin: 0 0 4pt; break-inside: avoid; }
-.report th, .report td { padding: 2pt 3pt; border-bottom: 0.5pt solid #cfcac3; vertical-align: top; text-align: left; }
+.report th, .report td { padding: 1.5pt 3pt; border-bottom: 0.5pt solid #cfcac3; vertical-align: top; text-align: left; }
 .report .num { text-align: right; white-space: nowrap; }
 .report td small, .report th small { display: block; font-size: 8pt; color: #5e5852; font-weight: 400; }
 .report th small { display: inline; }
