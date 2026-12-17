@@ -34,6 +34,22 @@ export async function pickFile(): Promise<Handle | null> {
   }
 }
 export const forgetFile = () => saveHandle(null)
+/** Başka yoldan alınmış dosyayı (ör. yedekten yüklenen) otomatik kayıt dosyası yapar. */
+export const rememberFile = (h: FileHandle) => saveHandle(h as Handle)
+
+export type FileHandle = FileSystemFileHandle
+/** Dosyayı yeri bilinerek açar (yazılabilir tutamaçla); seçilmezse null. Yalnızca autosaveSupported ise çağır. */
+export async function openFile(): Promise<{ handle: FileHandle; text: string } | null> {
+  try {
+    const [handle] = await (window as unknown as { showOpenFilePicker: (o: object) => Promise<FileHandle[]> }).showOpenFilePicker({
+      types: [{ description: 'FinTrack', accept: { 'application/json': ['.json'] } }],
+    })
+    return { handle, text: await (await handle.getFile()).text() }
+  } catch (e) {
+    if ((e as DOMException).name === 'AbortError') return null
+    throw e
+  }
+}
 
 /** İzin var mı? `ask` doğruysa (tıklama içinde) tarayıcıdan izin ister. */
 export async function hasPermission(h: Handle, ask = false): Promise<boolean> {
