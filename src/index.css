@@ -244,3 +244,6 @@ h3 { font-size: 15px; font-weight: 800; margin: 0 0 4px; text-transform: upperca
 .filters { margin: 4px 0 8px; }
 .m-only { display: none; align-self: flex-start; margin: 0 10px 8px; }
 @media (max-width: 899px) { .m-only { display: inline-flex; } }
+.planedit { flex: 1; padding: 8px 0; }
+.plan li > span { white-space: nowrap; }
+.autosave { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }

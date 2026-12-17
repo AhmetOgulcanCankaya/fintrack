@@ -20,6 +20,9 @@ import { fetchEcbAll, fetchEcbRates, toRates } from './domain/rates'
 import { LANGUAGES } from './i18n'
 import { downloadCsv } from './domain/csv'
 import { downloadSnapshot } from './import/snapshot'
+import { useAutoSave } from './useAutoSave'
+import { AutoSave } from './components/AutoSave'
+import { exportSnapshot } from './db/repo'
 import { useFinTrackData } from './useFinTrackData'
 
 // Akış: yeni kullanıcı yalnızca "Başla" kartını görür. Boş başlayınca ilk adım (kurum + kalem ekleme)
@@ -33,6 +36,7 @@ export default function App() {
   const [showImport, setShowImport] = useState(false)
   const [offerMonth, setOfferMonth] = useState<string | null>(null)
   const monthLabel = useMonthLabel()
+  const auto = useAutoSave(data)
   const money = useMoney(data?.settings ?? defaultSettings())
   const [view, setView] = useView()
   const [add, setAdd] = useState<AddTab | null>(null)
@@ -90,6 +94,7 @@ export default function App() {
     await putClose(db, buildClose(data, data.settings, month))
     setOfferMonth(month)
     await reload()
+    void auto.saveNow(await exportSnapshot(db)) // önemli işlem: kapanıştan hemen sonra otomatik kayıt
   }
 
   const lang = i18n.resolvedLanguage ?? 'en'
@@ -113,7 +118,7 @@ export default function App() {
           {error && <p className="err" role="alert">{error}</p>}
           {view === 'summary' && (
             <>
-              {days >= 30 && (
+              {days >= 30 && !(auto.lastAt && auto.status === 'ready' && Date.now() - Date.parse(auto.lastAt) < 86_400_000) && (
                 <section className="pan banner" role="status">
                   <span>{p.settings.lastBackupAt ? t('backupReminder.old', { days: Math.floor(days) }) : t('backupReminder.never')}</span>
                   <button className="btn p" onClick={() => void backupNow()}>{t('backupReminder.action')}</button>
@@ -153,9 +158,10 @@ export default function App() {
                 <p className="muted">{t('backup.help')}</p>
                 <div className="row">
                   <button className="btn p" onClick={() => void backupNow()}>{t('backup.export')}</button>
-                  <button className="btn" onClick={() => window.print()}>{t('report.button')}</button>
+                  <button className="btn" onClick={() => { void auto.saveNow(); window.print() }}>{t('report.button')}</button>
                   <button className="btn" onClick={() => downloadCsv(data)}>{t('backup.csv')}</button>
                 </div>
+                <AutoSave auto={auto} />
               </section>
               <RatesForm {...p} />
               <ImportPanel hasData onImport={async (sn) => { await replaceAll(db, sn); await reload() }} />
