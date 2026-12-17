@@ -126,6 +126,8 @@ export interface PlanStep {
   title: string
   description?: string
   done: boolean
+  /** Hedefin alt adımları (tek seviye), ör. üniversite fonu için hesap aç, aylık tutar belirle. */
+  subSteps?: { id: string; title: string; done: boolean }[]
 }
 
 /** Tek kayıtlık uygulama ayarları. */

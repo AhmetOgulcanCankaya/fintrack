@@ -12,6 +12,8 @@ export function PlanPanel({ db, settings: s, onChange }: Props) {
   const { t } = useTranslation()
   const save = async (planSteps: PlanStep[]) => { await putSettings(db, { ...s, planSteps }); await onChange() }
   const [editId, setEditId] = useState<string | null>(null)
+  const [subDraft, setSubDraft] = useState<Record<string, string>>({})
+  const patch = (p: PlanStep, change: Partial<PlanStep>) => s.planSteps.map((x) => x.id === p.id ? { ...x, ...change } : x)
   const done = s.planSteps.filter((p) => p.done).length
 
   return (
@@ -48,6 +50,30 @@ export function PlanPanel({ db, settings: s, onChange }: Props) {
                   <button className="x" aria-label={t('data.deleteNamed', { name: p.title })} title={t('data.delete')}
                     onClick={() => confirm(t('data.deleteItemConfirm', { name: p.title })) && void save(s.planSteps.filter((x) => x.id !== p.id))}>×</button>
                 </span>
+                {(p.subSteps?.length ?? 0) > 0 && <small className="muted subcount">{t('plan.subProgress', { done: p.subSteps!.filter((x) => x.done).length, total: p.subSteps!.length })}</small>}
+                <ul className="substeps">
+                  {p.subSteps?.map((c) => (
+                    <li key={c.id}>
+                      <label className="check">
+                        <input type="checkbox" checked={c.done} onChange={() => void save(patch(p, { subSteps: p.subSteps!.map((x) => x.id === c.id ? { ...x, done: !x.done } : x) }))} />
+                        <span className={c.done ? 'struck' : ''}>{c.title}</span>
+                      </label>
+                      <button className="x" aria-label={t('data.deleteNamed', { name: c.title })} title={t('data.delete')}
+                        onClick={() => void save(patch(p, { subSteps: p.subSteps!.filter((x) => x.id !== c.id) }))}>×</button>
+                    </li>
+                  ))}
+                  <li className="subadd">
+                    <input aria-label={t('plan.subAdd')} placeholder={t('plan.subAdd')} value={subDraft[p.id] ?? ''}
+                      onChange={(e) => setSubDraft({ ...subDraft, [p.id]: e.target.value })}
+                      onKeyDown={(e) => {
+                        const title = (subDraft[p.id] ?? '').trim()
+                        if (e.key !== 'Enter' || !title) return
+                        e.preventDefault()
+                        setSubDraft({ ...subDraft, [p.id]: '' })
+                        void save(patch(p, { subSteps: [...(p.subSteps ?? []), { id: newId('sub'), title, done: false }] }))
+                      }} />
+                  </li>
+                </ul>
                 </>)}
               </li>
             ))}
