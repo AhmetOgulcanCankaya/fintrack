@@ -4,7 +4,7 @@ import type { DB } from '../db/db'
 import { deleteInstitution, deleteItem, putInstitution, putItem, type Snapshot } from '../db/repo'
 import type { Institution, Item, Settings } from '../db/types'
 import { itemValueEur } from '../domain/value'
-import { useNotify } from './Shell'
+import { useNotify } from './nav'
 import { EditInstitution, EditItem } from './EditForms'
 import { useLocale, useMoney, useNumberFormat } from './format'
 

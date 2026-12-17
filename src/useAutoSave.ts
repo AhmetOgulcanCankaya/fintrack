@@ -21,7 +21,7 @@ export function useAutoSave(data: Snapshot | null) {
   const [savedPrint, setSavedPrint] = useState<string | null>(() => localStorage.getItem(PRINT_KEY))
   const [saving, setSaving] = useState(false)
   const latest = useRef(data)
-  latest.current = data
+  useEffect(() => { latest.current = data }, [data])
   const busy = useRef(false)
   const print = useMemo(() => (data?.settings ? fingerprint(data) : null), [data])
 

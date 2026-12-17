@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { Snapshot } from '../db/repo'
 import type { Settings } from '../db/types'
 import { closeTotalEur, monthKey } from '../domain/close'
-import { useLocale, useMoney } from './format'
+import { useLocale, useMoney, useMonthLabel } from './format'
 import { TrendChart } from './TrendChart'
 
 interface Props {
@@ -13,12 +13,6 @@ interface Props {
   offerMonth: string | null
   onBackup: (filename: string) => Promise<void>
   onDismissOffer: () => void
-}
-
-/** "2026-12" → "Aralık 2026" (seçili dilde). */
-export function useMonthLabel() {
-  const locale = useLocale()
-  return (m: string) => new Date(`${m}-01T12:00:00`).toLocaleDateString(locale, { month: 'long', year: 'numeric' })
 }
 
 /** Aylık kapanış: istenen zamanda alınır; aynı ay yeniden kapatılırsa üzerine yazılır. */

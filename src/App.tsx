@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ClosePanel, useMonthLabel } from './components/ClosePanel'
+import { ClosePanel } from './components/ClosePanel'
 import { Dashboard } from './components/Dashboard'
 import { DataView } from './components/DataView'
 import { AddInstitution, AddItem, CurrencyForm, MetalPricesForm, RatesForm } from './components/Editors'
 import { AddFlow, EmergencyPanel, FlowsPanel } from './components/Monthly'
 import { Footer } from './components/Footer'
-import { NotifyContext, Shell, useView, type AddTab, type Toast } from './components/Shell'
+import { NotifyContext, useView, type AddTab, type Toast } from './components/nav'
+import { Shell } from './components/Shell'
 import { ImportPanel } from './components/ImportPanel'
 import { PlanPanel } from './components/PlanPanel'
 import { Report } from './components/Report'
@@ -15,7 +16,7 @@ import { getSettings, putClose, putSettings, replaceAll } from './db/repo'
 import { buildClose, missedMonth } from './domain/close'
 import { sampleSnapshot } from './domain/sample'
 import { daysSinceBackup, groupEur, includedItems } from './domain/value'
-import { useMoney } from './components/format'
+import { useMoney, useMonthLabel } from './components/format'
 import { defaultSettings, emptySnapshot } from './domain/defaults'
 import { fetchEcbAll, fetchEcbRates, toRates } from './domain/rates'
 import { LANGUAGES } from './i18n'
@@ -44,6 +45,8 @@ export default function App() {
   const monthLabel = useMonthLabel()
   const auto = useAutoSave(data)
   const changes = useChangesSinceBackup(data)
+  // Render saf kalsın: "son 24 saatte otomatik kayıt" sayfanın açıldığı ana göre bakılır.
+  const [openedAt] = useState(Date.now)
   const money = useMoney(data?.settings ?? defaultSettings())
   const [view, setView] = useView()
   const [add, setAdd] = useState<AddTab | null>(null)
@@ -146,7 +149,7 @@ export default function App() {
           )}
           {view === 'summary' && (
             <>
-              {(days >= 30 || changes >= 10) && !(auto.lastAt && auto.status === 'ready' && Date.now() - Date.parse(auto.lastAt) < 86_400_000) && (
+              {(days >= 30 || changes >= 10) && !(auto.lastAt && auto.status === 'ready' && openedAt - Date.parse(auto.lastAt) < 86_400_000) && (
                 <section className="pan banner" role="status">
                   <span>{days < 30 ? t('backupReminder.changes', { n: changes })
                     : p.settings.lastBackupAt ? t('backupReminder.old', { days: Math.floor(days) }) : t('backupReminder.never')}</span>
