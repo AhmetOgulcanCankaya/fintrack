@@ -4,7 +4,7 @@ import type { DB } from '../db/db'
 import { deleteFlow, putFlow, putSettings, type Snapshot } from '../db/repo'
 import type { Settings } from '../db/types'
 import { newId } from '../domain/defaults'
-import { emergencyHeldEur, investableEur, fromEur, essentialEur, monthEndEur, toEur } from '../domain/value'
+import { emergencyHeldEur, includedItems, investableEur, fromEur, essentialEur, monthEndEur, toEur } from '../domain/value'
 import { EditFlow, FLOW_KINDS, FlowFields, readFlow } from './EditForms'
 import { flagInvalid, parseAmount, toInput, useLocale, useMoney, useNumberFormat } from './format'
 
@@ -89,6 +89,8 @@ export function EmergencyPanel({ db, data, settings: s, onChange }: Props) {
   const diff = held - target
   const remaining = monthEndEur(data.flows, s.rates)
   const investable = investableEur(remaining, held, target)
+  // Açığı önce EUR cinsinden güvenlik fonu kalemiyle kapat (kullanıcı kararı).
+  const eurItem = includedItems(data.institutions, data.items).find((i) => i.role === 'emergency' && i.kind !== 'gold' && i.currency === 'EUR')
   const pct = target > 0 ? Math.min(held / target, 1) * 100 : 0
   const [bad, setBad] = useState(false)
   const errId = useId()
@@ -118,6 +120,13 @@ export function EmergencyPanel({ db, data, settings: s, onChange }: Props) {
           </p>
           <p className="muted small">{t('emergency.basis', { monthly: money(monthly), n: s.emergencyMonths })}</p>
         </>
+      )}
+      {monthly > 0 && remaining > 0 && diff !== 0 && (
+        <p className="muted small">{diff > 0
+          ? t('emergency.monthsSurplus', { n: Math.ceil(diff / remaining) })
+          : t('emergency.monthsDeficit', { n: Math.ceil(-diff / remaining) })}
+          {diff < 0 && eurItem && ` ${t('emergency.fillFirst', { name: eurItem.name })}`}
+        </p>
       )}
       {monthly > 0 && (
         <p className="invest">

@@ -217,7 +217,10 @@
     "pendingLabel": "Pending transfer ({{c}})",
     "arrived": "Money arrived, reset",
     "investable": "Available to invest",
-    "investableBasis": "Month-end remainder {{month}} + emergency fund surplus {{surplus}}. Your investment orders already count as expenses."
+    "investableBasis": "Month-end remainder {{month}} + emergency fund surplus {{surplus}}. Your investment orders already count as expenses.",
+    "monthsSurplus": "At your month-end remainder, the surplus moves to investments in about {{n}} months.",
+    "monthsDeficit": "At your month-end remainder you reach the target in about {{n}} months.",
+    "fillFirst": "Fill \"{{name}}\" (EUR) first."
   },
   "backupReminder": {
     "never": "You haven't made a backup yet. If the browser clears its data, everything is lost.",

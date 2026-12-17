@@ -217,7 +217,10 @@
     "pendingLabel": "Bekleyen aktarım ({{c}})",
     "arrived": "Para geldi, sıfırla",
     "investable": "Yatırıma ayrılabilir",
-    "investableBasis": "Ay sonu kalan {{month}} + acil fon fazlası {{surplus}}. Yatırım talimatların zaten giderlerde sayılıyor."
+    "investableBasis": "Ay sonu kalan {{month}} + acil fon fazlası {{surplus}}. Yatırım talimatların zaten giderlerde sayılıyor.",
+    "monthsSurplus": "Fazla, aylık kalan hızıyla yaklaşık {{n}} ayda yatırıma geçer.",
+    "monthsDeficit": "Aylık kalanla hedefe yaklaşık {{n}} ayda ulaşırsın.",
+    "fillFirst": "Önce \"{{name}}\" kalemini (EUR) tamamla."
   },
   "backupReminder": {
     "never": "Henüz yedek almadın. Tarayıcı verisi silinirse her şey gider.",
