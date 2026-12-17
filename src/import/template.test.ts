@@ -13,3 +13,13 @@ describe('fintrack-sablon.json', () => {
     expect(totalEur(snapshot.institutions, snapshot.items, snapshot.settings!.rates, snapshot.settings!.metalPrices)).toBeGreaterThan(5000)
   })
 })
+
+describe('bozuk ülke kodu', () => {
+  it('içe aktarmada boşaltılır, kayıt reddedilmez', () => {
+    const raw = JSON.parse(template)
+    raw.institutions[0].country = '123123231'
+    const { snapshot } = importAny(JSON.stringify(raw))
+    expect(snapshot.institutions[0].country).toBe('')
+    expect(snapshot.items).toHaveLength(2)
+  })
+})
