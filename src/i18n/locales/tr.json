@@ -194,7 +194,11 @@
     "kind": "Tür",
     "item": "Bağlı kalem (isteğe bağlı)",
     "noItem": "Yok",
-    "editTitle": "Akışı düzenle: {{name}}"
+    "editTitle": "Akışı düzenle: {{name}}",
+    "add": "Gelir / gider ekle",
+    "expenses": "Giderler",
+    "filter": "Türe göre süz",
+    "all": "Tümü"
   },
   "flowKind": {
     "income": "Gelir",
@@ -232,7 +236,9 @@
     "title": "FinTrack raporu",
     "accounts": "Kurum ve kalemler",
     "compact": "Çok kalem olduğu için yalnızca kurum toplamları gösteriliyor.",
-    "footer": "Yalnızca \"dahil\" kalemler sayılır. Veriler bu cihazda tutulur."
+    "footer": "Yalnızca \"dahil\" kalemler sayılır. Veriler bu cihazda tutulur.",
+    "preview": "Rapor önizleme",
+    "previewHelp": "Rapor tek A4 sayfadır. PDF için yazdır penceresinde \"PDF olarak kaydet\" seç."
   },
   "close": {
     "title": "Aylık kapanış",
@@ -280,5 +286,24 @@
     "on": "Açık. Son kayıt: {{time}}",
     "needsPermission": "Tarayıcı dosya iznini yeniden istiyor. \"İzin ver\"e bas.",
     "error": "Dosyaya yazılamadı. Dosyayı yeniden seç."
+  },
+  "nav": {
+    "label": "Gezinme",
+    "menu": "Menüyü aç",
+    "dismiss": "Kapat",
+    "add": "Ekle",
+    "summary": "Özet",
+    "assets": "Varlıklar",
+    "flows": "Gelir ve gider",
+    "plan": "Plan",
+    "close": "Kapanış ve rapor",
+    "data": "Veri ve yedek",
+    "addTab": {
+      "item": "Kalem",
+      "inst": "Kurum",
+      "flow": "Gelir / gider",
+      "cur": "Para birimi"
+    },
+    "backupAge": "Son yedek {{days}} gün önce"
   }
 }

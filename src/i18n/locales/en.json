@@ -194,7 +194,11 @@
     "kind": "Type",
     "item": "Linked item (optional)",
     "noItem": "None",
-    "editTitle": "Edit flow: {{name}}"
+    "editTitle": "Edit flow: {{name}}",
+    "add": "Add income / expense",
+    "expenses": "Expenses",
+    "filter": "Filter by type",
+    "all": "All"
   },
   "flowKind": {
     "income": "Income",
@@ -232,7 +236,9 @@
     "title": "FinTrack report",
     "accounts": "Institutions and items",
     "compact": "Many items, so only institution totals are shown.",
-    "footer": "Only included items are counted. Data stays on this device."
+    "footer": "Only included items are counted. Data stays on this device.",
+    "preview": "Report preview",
+    "previewHelp": "The report is one A4 page. For PDF, choose \"Save as PDF\" in the print dialog."
   },
   "close": {
     "title": "Monthly close",
@@ -280,5 +286,24 @@
     "on": "On. Last saved: {{time}}",
     "needsPermission": "The browser is asking for file access again. Press \"Grant access\".",
     "error": "Couldn't write to the file. Choose it again."
+  },
+  "nav": {
+    "label": "Navigation",
+    "menu": "Open menu",
+    "dismiss": "Close",
+    "add": "Add",
+    "summary": "Summary",
+    "assets": "Assets",
+    "flows": "Income & expenses",
+    "plan": "Plan",
+    "close": "Close & report",
+    "data": "Data & backup",
+    "addTab": {
+      "item": "Item",
+      "inst": "Institution",
+      "flow": "Income / expense",
+      "cur": "Currency"
+    },
+    "backupAge": "Last backup {{days}} days ago"
   }
 }

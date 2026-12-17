@@ -2,7 +2,7 @@ import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DB } from '../db/db'
 import { deleteFlow, putFlow, putSettings, type Snapshot } from '../db/repo'
-import type { Settings } from '../db/types'
+import type { FlowKind, MonthlyFlow, Settings } from '../db/types'
 import { newId } from '../domain/defaults'
 import { emergencyHeldEur, includedItems, investableEur, fromEur, essentialEur, monthEndEur, toEur } from '../domain/value'
 import { EditFlow, FLOW_KINDS, FlowFields, readFlow } from './EditForms'
@@ -10,17 +10,10 @@ import { flagInvalid, parseAmount, toInput, useLocale, useMoney, useNumberFormat
 
 interface Props { db: DB; data: Snapshot; settings: Settings; onChange: () => Promise<void> }
 
-/** Aylık nakit akışı: her ay tekrar eden gelir ve giderler, ay sonu kalan. */
-export function FlowsPanel({ db, data, settings: s, onChange }: Props) {
+/** Yeni gelir/gider ekleme formu (Ekle çekmecesinde açılır). */
+export function AddFlow({ db, data, settings: s, onChange }: Props) {
   const { t } = useTranslation()
-  const nf = useNumberFormat()
-  const money = useMoney(s)
   const locale = useLocale()
-  const remaining = monthEndEur(data.flows, s.rates)
-
-  const [editId, setEditId] = useState<string | null>(null)
-  const editing = data.flows.find((f) => f.id === editId)
-
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = e.currentTarget
@@ -30,51 +23,80 @@ export function FlowsPanel({ db, data, settings: s, onChange }: Props) {
     form.reset()
     await onChange()
   }
-
   return (
     <section className="pan half">
-      <h2>{t('flow.title')}</h2>
+      <h2>{t('flow.add')}</h2>
+      <form className="form" onSubmit={submit}>
+        <FlowFields data={data} settings={s} />
+        <div className="end"><button className="btn p">{t('edit.add')}</button></div>
+      </form>
+    </section>
+  )
+}
+
+/** Aylık nakit akışı: gelir ve giderler tek listede (gelir önde), tür filtresiyle; altta ay sonu kalan. */
+export function FlowsPanel({ db, data, settings: s, onChange, onAdd }: Props & { onAdd: () => void }) {
+  const { t } = useTranslation()
+  const nf = useNumberFormat()
+  const money = useMoney(s)
+  const remaining = monthEndEur(data.flows, s.rates)
+  const [kind, setKind] = useState<FlowKind | 'all'>('all')
+  const [editId, setEditId] = useState<string | null>(null)
+  const editing = data.flows.find((f) => f.id === editId)
+  const eurOf = (f: MonthlyFlow) => toEur(f.amount, f.currency, s.rates)
+  const sumOf = (ks: FlowKind[]) => data.flows.filter((f) => ks.includes(f.kind)).reduce((a, f) => a + eurOf(f), 0)
+  // FLOW_KINDS sırası (gelir ilk) korunur; liste tek parça.
+  const rows = FLOW_KINDS.flatMap((k) => (kind === 'all' || kind === k ? data.flows.filter((f) => f.kind === k) : []))
+
+  return (
+    <section className="pan">
+      <div className="dash-top">
+        <h2>{t('flow.title')}</h2>
+        <button className="btn p sm" onClick={onAdd}>{t('flow.add')}</button>
+      </div>
       {data.flows.length === 0 && <p className="muted">{t('flow.empty')}</p>}
+      {data.flows.length > 0 && (
+        <>
+          <div className="kpis">
+            <div><span className="muted small">{t('flowKind.income')}</span><b>{money(sumOf(['income']))}</b></div>
+            <div><span className="muted small">{t('flow.expenses')}</span><b>{money(sumOf(['fixed', 'premium', 'investment', 'spending']))}</b></div>
+            <div className={remaining < 0 ? 'warn' : ''}><span className="muted small">{t('flow.remaining')}</span><b>{money(remaining)}</b></div>
+          </div>
+          <div className="filters" role="group" aria-label={t('flow.filter')}>
+            {(['all', ...FLOW_KINDS] as const).map((k) => (
+              <button key={k} aria-pressed={kind === k} onClick={() => setKind(k)}>
+                {k === 'all' ? t('flow.all') : t(`flowKind.${k}`)}
+                <span className="n">{k === 'all' ? data.flows.length : data.flows.filter((f) => f.kind === k).length}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
       {editing && <EditFlow {...{ db, data, settings: s }} flow={editing} onCancel={() => setEditId(null)}
         onDone={async () => { setEditId(null); await onChange() }} key={editing.id} />}
       <table>
         <thead className="sr-only">
           <tr><th scope="col">{t('flow.name')}</th><th scope="col">{t('edit.item.amount')}</th></tr>
         </thead>
-        {FLOW_KINDS.map((k) => {
-            const rows = data.flows.filter((f) => f.kind === k)
-            return rows.length > 0 && (
-              <tbody key={k}>
-              <tr className="gh"><th scope="rowgroup" colSpan={2}>{t(`flowKind.${k}`)}</th></tr>
-              {rows.map((f) => (
-                <tr key={f.id}>
-                  <td>
-                    {f.name}
-                    <small>{nf(f.amount, 2)} {f.currency}{f.essential && ` · ${t('flow.essential')}`}{f.itemId && data.items.some((i) => i.id === f.itemId) && ` · → ${data.items.find((i) => i.id === f.itemId)?.name}`}</small>
-                  </td>
-                  <td className="num">
-                    {k === 'income' ? '' : '−'}{money(toEur(f.amount, f.currency, s.rates))}
-                    <button className="x ed" aria-label={t('edit.named', { name: f.name })} title={t('edit.edit')} onClick={() => setEditId(f.id)}>✎</button>
-                    <button className="x" aria-label={t('data.deleteNamed', { name: f.name })} title={t('data.delete')} onClick={async () => {
-                      if (!confirm(t('data.deleteItemConfirm', { name: f.name }))) return
-                      await deleteFlow(db, f.id); await onChange()
-                    }}>×</button>
-                  </td>
-                </tr>
-              ))}
-              </tbody>
-            )
-          })}
+        <tbody>
+          {rows.map((f) => (
+            <tr key={f.id}>
+              <td>
+                <span className={`dot k-${f.kind}`} aria-hidden="true" />{f.name}
+                <small>{t(`flowKind.${f.kind}`)} · {nf(f.amount, 2)} {f.currency}{f.essential && ` · ${t('flow.essential')}`}{f.itemId && data.items.some((i) => i.id === f.itemId) && ` · → ${data.items.find((i) => i.id === f.itemId)?.name}`}</small>
+              </td>
+              <td className={'num' + (f.kind === 'income' ? ' ok' : '')}>
+                {f.kind === 'income' ? '+' : '−'}{money(eurOf(f))}
+                <button className="x ed" aria-label={t('edit.named', { name: f.name })} title={t('edit.edit')} onClick={() => setEditId(f.id)}>✎</button>
+                <button className="x" aria-label={t('data.deleteNamed', { name: f.name })} title={t('data.delete')} onClick={async () => {
+                  if (!confirm(t('data.deleteItemConfirm', { name: f.name }))) return
+                  await deleteFlow(db, f.id); await onChange()
+                }}>×</button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
       </table>
-      {data.flows.length > 0 && (
-        <p className={'sum ' + (remaining < 0 ? 'warn' : '')}>
-          <span>{t('flow.remaining')}</span><strong>{money(remaining)}</strong>
-        </p>
-      )}
-      <form className="form" onSubmit={submit}>
-        <FlowFields data={data} settings={s} />
-        <div className="end"><button className="btn p">{t('edit.add')}</button></div>
-      </form>
     </section>
   )
 }
