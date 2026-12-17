@@ -154,7 +154,8 @@
     "title": "First step",
     "institution": "Add where your money is: a bank, an insurer, or \"Wallet\".",
     "item": "Add an item there: an account, fund, policy, pension or gold. Your dashboard opens after the first item.",
-    "more": "More options"
+    "more": "More options",
+    "done": "done"
   },
   "dash": {
     "title": "Summary",
@@ -230,7 +231,8 @@
   "backupReminder": {
     "never": "You haven't made a backup yet. If the browser clears its data, everything is lost.",
     "old": "Your last backup was {{days}} days ago. Make a new one.",
-    "action": "Back up now"
+    "action": "Back up now",
+    "changes": "You've made {{n}} changes since your last backup. Take a new backup."
   },
   "report": {
     "button": "PDF report",
@@ -314,7 +316,8 @@
     "report": "Report",
     "added": "{{what}} added",
     "deleted": "\"{{name}}\" deleted",
-    "undo": "Undo"
+    "undo": "Undo",
+    "backupNever": "No backup yet"
   },
   "metal": {
     "gold": "Gold",

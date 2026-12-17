@@ -284,3 +284,5 @@ td .x { min-width: 40px; min-height: 40px; margin-left: 2px; }
 .site-foot li { min-height: 24px; display: flex; align-items: center; }
 .site-foot a { color: inherit; text-decoration: underline; }
 @media print { .site-foot { display: none; } }
+main.contents { display: contents; }
+a:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
