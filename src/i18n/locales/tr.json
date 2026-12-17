@@ -34,7 +34,6 @@
     "emptyStarted": "Henüz kurum yok. Aşağıdan ilk kurumunu ekle.",
     "included": "Dahil",
     "delete": "Sil",
-    "deleteInstitutionConfirm": "\"{{name}}\" ve altındaki tüm kalemler silinsin mi?",
     "deleteItemConfirm": "\"{{name}}\" silinsin mi?",
     "deleteNamed": "Sil: {{name}}",
     "colName": "Ad",

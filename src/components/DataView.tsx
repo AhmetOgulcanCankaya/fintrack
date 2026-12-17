@@ -53,8 +53,13 @@ export function DataView({ db, data, settings: s, onChange }: Props) {
               onEdit: () => setEdit({ type: 'inst', id: inst.id }),
               onEditItem: (it) => setEdit({ type: 'item', id: it.id }),
               onDelete: async () => {
-                if (!confirm(t('data.deleteInstitutionConfirm', { name: inst.name }))) return
+                const items = data.items.filter((i) => i.institutionId === inst.id)
                 await deleteInstitution(db, inst.id); await onChange()
+                notify(t('nav.deleted', { name: inst.name }), async () => {
+                  await putInstitution(db, inst)
+                  await Promise.all(items.map((i) => putItem(db, i)))
+                  await onChange()
+                })
               },
               onDeleteItem: async (it) => {
                 await deleteItem(db, it.id); await onChange()

@@ -44,7 +44,7 @@ export default function App() {
   const notify = (msg: string, undo?: Toast['undo']) => setToast({ msg, undo })
   useEffect(() => {
     if (!toast) return
-    const id = setTimeout(() => setToast(null), toast.undo ? 8000 : 3000)
+    const id = setTimeout(() => setToast(null), toast.undo ? 5000 : 3000)
     return () => clearTimeout(id)
   }, [toast])
   // Gece modu isteğe bağlı: varsayılan açık tema. Seçim bu tarayıcıda hatırlanır (finans verisi değil).
