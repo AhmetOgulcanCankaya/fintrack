@@ -111,7 +111,7 @@ export function Shell({ view, setView, total, backupDays, dark, setDark, add, se
       {toast && (
         <div className="toast" role="status">
           <span>{toast.msg}</span>
-          {toast.undo && <button onClick={() => { void toast.undo?.(); dismissToast() }}>{t('nav.undo')}</button>}
+          {toast.undo && <button onClick={() => { void toast.undo?.(); dismissToast() }}>{t('nav.undo')} <Countdown key={toast.msg} /></button>}
           <button aria-label={t('nav.dismiss')} onClick={dismissToast}>×</button>
         </div>
       )}
@@ -130,4 +130,14 @@ export function Shell({ view, setView, total, backupDays, dark, setDark, add, se
       )}
     </div>
   )
+}
+
+/** Geri al düğmesindeki 5 saniyelik geri sayım (App'teki toast süresiyle aynı). */
+function Countdown() {
+  const [n, setN] = useState(5)
+  useEffect(() => {
+    const id = setInterval(() => setN((v) => Math.max(v - 1, 0)), 1000)
+    return () => clearInterval(id)
+  }, [])
+  return <span aria-hidden="true">({n})</span>
 }

@@ -34,7 +34,6 @@
     "emptyStarted": "No institutions yet. Add your first one below.",
     "included": "Included",
     "delete": "Delete",
-    "deleteInstitutionConfirm": "Delete \"{{name}}\" and all its items?",
     "deleteItemConfirm": "Delete \"{{name}}\"?",
     "deleteNamed": "Delete {{name}}",
     "colName": "Name",
