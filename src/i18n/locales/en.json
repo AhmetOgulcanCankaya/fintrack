@@ -340,6 +340,7 @@
     "note": "Note",
     "noAdvice": "Not investment advice.",
     "rates": "Rates: ECB, via Frankfurter",
-    "metals": "Metal prices: gold-api.com"
+    "metals": "Metal prices: gold-api.com",
+    "license": "License: AGPL-3.0"
   }
 }

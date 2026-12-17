@@ -340,6 +340,7 @@
     "note": "Not",
     "noAdvice": "Yatırım tavsiyesi değildir.",
     "rates": "Kurlar: ECB, Frankfurter üzerinden",
-    "metals": "Maden fiyatları: gold-api.com"
+    "metals": "Maden fiyatları: gold-api.com",
+    "license": "Lisans: AGPL-3.0"
   }
 }

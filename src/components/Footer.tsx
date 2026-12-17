@@ -30,6 +30,7 @@ export function Footer() {
           <li><a href={REPO}>{t('footer.source')}</a></li>
           <li><a href={`${REPO}/releases/tag/v${__APP_VERSION__}`}>{t('footer.version', { v: __APP_VERSION__ })}</a></li>
           <li><a href={`${REPO}/issues`}>{t('footer.issues')}</a></li>
+          <li><a href={`${REPO}/blob/main/LICENSE`}>{t('footer.license')}</a></li>
         </ul>
       </div>
       <div>
