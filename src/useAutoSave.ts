@@ -1,40 +1,52 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { autosaveSupported, forgetFile, hasPermission, loadHandle, pickFile, writeSnapshot } from './autosave'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { autosaveSupported, fingerprint, forgetFile, hasPermission, loadHandle, pickFile, writeSnapshot } from './autosave'
 import type { Snapshot } from './db/repo'
 
 /** Zamanlayıcı aralığı: her değişiklikte değil, dosya erişimi yükü olmasın diye 10 dakikada bir. */
 export const AUTOSAVE_MS = 10 * 60 * 1000
 const LAST_KEY = 'autosaveLast'
+const PRINT_KEY = 'autosavePrint'
 
 type Status = 'off' | 'ready' | 'needsPermission' | 'error'
 
 /**
- * Otomatik kayıt: açıksa her AUTOSAVE_MS'de (veri değiştiyse) ve `saveNow` ile (kapanış, rapor) dosyaya yazar.
+ * Otomatik kayıt: açıksa her AUTOSAVE_MS'de (veri değiştiyse) ve `saveNow` ile (kapanış, rapor, elle) dosyaya yazar.
+ * Değişiklik dosyaya dokunmadan anlaşılır: son yazılan verinin parmak izi bu tarayıcıda saklanır.
  * İzin tarayıcı yeniden açılınca düşebilir; o zaman durum "needsPermission" olur ve kullanıcı tek tıkla verir.
  */
 export function useAutoSave(data: Snapshot | null) {
   const supported = autosaveSupported()
   const [status, setStatus] = useState<Status>('off')
   const [lastAt, setLastAt] = useState<string | null>(() => localStorage.getItem(LAST_KEY))
+  const [savedPrint, setSavedPrint] = useState<string | null>(() => localStorage.getItem(PRINT_KEY))
+  const [saving, setSaving] = useState(false)
   const latest = useRef(data)
   latest.current = data
-  const lastJson = useRef('')
+  const busy = useRef(false)
+  const print = useMemo(() => (data?.settings ? fingerprint(data) : null), [data])
 
-  const write = useCallback(async (snap: Snapshot | null, ask: boolean) => {
-    const h = await loadHandle()
-    if (!h || !snap?.settings) return
+  const write = useCallback(async (snap: Snapshot | null, force: boolean) => {
+    if (!snap?.settings || busy.current) return // aynı anda tek yazma: dosya üst üste açılmaz
+    const fp = fingerprint(snap)
+    if (!force && fp === localStorage.getItem(PRINT_KEY)) return // değişiklik yoksa dosyaya hiç dokunma
+    busy.current = true
+    setSaving(true)
     try {
-      if (!(await hasPermission(h, ask))) return setStatus('needsPermission')
-      const json = JSON.stringify({ ...snap, exportedAt: '' })
-      if (json === lastJson.current && !ask) return setStatus('ready')
+      const h = await loadHandle()
+      if (!h) return
+      if (!(await hasPermission(h, force))) return setStatus('needsPermission')
       await writeSnapshot(h, { ...snap, exportedAt: new Date().toISOString() })
-      lastJson.current = json
       const at = new Date().toISOString()
       localStorage.setItem(LAST_KEY, at)
+      localStorage.setItem(PRINT_KEY, fp)
       setLastAt(at)
+      setSavedPrint(fp)
       setStatus('ready')
     } catch {
       setStatus('error')
+    } finally {
+      busy.current = false
+      setSaving(false)
     }
   }, [])
 
@@ -51,11 +63,13 @@ export function useAutoSave(data: Snapshot | null) {
   }, [status, write])
 
   return {
-    supported, status, lastAt,
-    /** Önemli işlemden sonra hemen yaz (tıklama içinde çağrılırsa gerekirse izin de ister). */
+    supported, status, lastAt, saving,
+    /** Dosyaya henüz yazılmamış değişiklik var mı (dosya okunmadan, bellekte). */
+    dirty: status !== 'off' && print !== null && print !== savedPrint,
+    /** Hemen yaz (kapanış, rapor ya da "Şimdi kaydet"); tıklama içinde çağrılırsa gerekirse izin de ister. */
     saveNow: (snap: Snapshot | null = latest.current) => (status === 'off' ? Promise.resolve() : write(snap, true)),
     choose: async () => { if (await pickFile()) await write(latest.current, true) },
     grant: () => write(latest.current, true),
-    disable: async () => { await forgetFile(); setStatus('off') },
+    disable: async () => { await forgetFile(); localStorage.removeItem(PRINT_KEY); setSavedPrint(null); setStatus('off') },
   }
 }

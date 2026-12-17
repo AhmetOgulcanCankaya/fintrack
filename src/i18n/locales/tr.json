@@ -276,6 +276,8 @@
     "choose": "Dosya seç",
     "grant": "İzin ver",
     "disable": "Kapat",
+    "saveNow": "Şimdi kaydet",
+    "dirty": "Kaydedilmemiş değişiklik var. En geç {{min}} dakikada kaydedilir; beklemeden çıkacaksan \"Şimdi kaydet\"e bas.",
     "on": "Açık. Son kayıt: {{time}}",
     "needsPermission": "Tarayıcı dosya iznini yeniden istiyor. \"İzin ver\"e bas.",
     "error": "Dosyaya yazılamadı. Dosyayı yeniden seç."

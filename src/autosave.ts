@@ -46,3 +46,11 @@ export async function writeSnapshot(h: Handle, s: Snapshot) {
   await w.write(JSON.stringify(s, null, 1))
   await w.close()
 }
+
+/** Verinin kısa parmak izi (exportedAt hariç). Değişiklik dosyaya dokunmadan, bellekte bununla anlaşılır. */
+export function fingerprint(s: Snapshot): string {
+  const json = JSON.stringify({ ...s, exportedAt: '' })
+  let h = 5381
+  for (let i = 0; i < json.length; i++) h = (Math.imul(h, 33) ^ json.charCodeAt(i)) | 0
+  return `${json.length}:${(h >>> 0).toString(36)}`
+}

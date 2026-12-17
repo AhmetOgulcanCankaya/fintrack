@@ -276,6 +276,8 @@
     "choose": "Choose file",
     "grant": "Grant access",
     "disable": "Turn off",
+    "saveNow": "Save now",
+    "dirty": "Unsaved changes. They are saved within {{min}} minutes; press \"Save now\" before leaving.",
     "on": "On. Last saved: {{time}}",
     "needsPermission": "The browser is asking for file access again. Press \"Grant access\".",
     "error": "Couldn't write to the file. Choose it again."

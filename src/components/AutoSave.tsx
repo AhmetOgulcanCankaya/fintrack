@@ -17,7 +17,9 @@ export function AutoSave({ auto }: { auto: ReturnType<typeof useAutoSave> }) {
           <div className="row">
             {auto.status === 'off' && <button className="btn" onClick={() => void auto.choose()}>{t('autosave.choose')}</button>}
             {auto.status === 'needsPermission' && <button className="btn p" onClick={() => void auto.grant()}>{t('autosave.grant')}</button>}
+            {auto.status === 'ready' && <button className={auto.dirty ? 'btn p' : 'btn'} disabled={auto.saving} onClick={() => void auto.saveNow()}>{t('autosave.saveNow')}</button>}
             {auto.status !== 'off' && <button className="btn" onClick={() => void auto.disable()}>{t('autosave.disable')}</button>}
+            {auto.status === 'ready' && auto.dirty && <span className="warn small">{t('autosave.dirty', { min: AUTOSAVE_MS / 60000 })}</span>}
           </div>
           <p role="status" className={auto.status === 'error' || auto.status === 'needsPermission' ? 'warn small' : 'ok small'}>
             {auto.status === 'ready' && t('autosave.on', { time: time ?? '–' })}
