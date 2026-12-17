@@ -54,6 +54,7 @@ export function Report({ data, settings: s, preview }: Props) {
       <p className="rp-total">{money(total)}<span>{t('data.total')}</span></p>
       <p className="rp-note">
         {t('data.rates', { TRY: nf(s.rates.TRY, 2), RON: nf(s.rates.RON, 4), USD: nf(s.rates.USD, 4), date: s.rates.date })}
+        {' · '}{t('report.footer')}
       </p>
 
       <div className="rp-grid">
@@ -111,7 +112,6 @@ export function Report({ data, settings: s, preview }: Props) {
           {s.pendingTransferEur > 0 && <p className="rp-note">{t('emergency.pending', { v: money(s.pendingTransferEur) })}</p>}
         </section>
       </div>
-      <footer>{t('report.footer')}</footer>
     </div>
   )
 }
