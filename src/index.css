@@ -86,8 +86,9 @@ textarea { width: 100%; font: 13px/1.4 ui-monospace, Menlo, monospace; padding: 
 .big .small { font-size: 14px; font-weight: 400; letter-spacing: 0; margin-left: 8px; }
 /* Pano */
 h3 { font-size: 15px; font-weight: 800; margin: 0 0 4px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--mut); }
-.dash-top { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
-.dash-top .seg { max-width: 100%; overflow-x: auto; }
+.dash-top { display: flex; flex-wrap: nowrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+.dash-top h2 { flex: none; }
+.dash-top .seg { min-width: 0; max-width: 100%; overflow-x: auto; }
 .dash-top .seg button { flex: none; }
 @media (max-width: 600px) { .big .small { display: block; margin: 10px 0 0; } }
 .dist { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px 40px; margin-top: 20px; }
@@ -243,8 +244,7 @@ h3 { font-size: 15px; font-weight: 800; margin: 0 0 4px; text-transform: upperca
 .app .wrap { width: 100%; }
 .kpis { margin: 12px 0; }
 .filters { margin: 4px 0 8px; }
-.m-only { display: none; align-self: flex-start; margin: 0 10px 8px; }
-@media (max-width: 899px) { .m-only { display: inline-flex; } }
+.side .lang { align-self: flex-start; margin: 0 10px 8px; }
 .plan .substeps { flex-basis: 100%; list-style: none; margin: 4px 0 0 32px; padding: 0; }
 .plan .substeps li { border-bottom: 0; padding: 2px 0; flex-wrap: nowrap; }
 .plan .subadd input { width: 100%; min-height: 32px; font-size: 14px; border: 1px dashed var(--line); background: transparent; }
@@ -268,3 +268,10 @@ td .x { min-width: 40px; min-height: 40px; margin-left: 2px; }
 .check-total[open] summary::before, .more[open] summary::before { transform: rotate(90deg); }
 @media (max-width: 899px) { .hdr .ttl { font-size: 17px; } .toast { bottom: 88px; } }
 @media (min-width: 900px) { .hdr .ttl { visibility: hidden; } }
+/* Mobilde başlık üst çubukta zaten var; kur ve kişi seçicileri dilden bağımsız tam genişlikte */
+@media (max-width: 899px) {
+  .dash-top h2 { display: none; }
+  .dash > .seg, .dash-top .seg { display: flex; width: 100%; }
+  .dash > .seg { margin-top: 10px; }
+  .dash .seg button { flex: 1; padding: 0 8px; }
+}
