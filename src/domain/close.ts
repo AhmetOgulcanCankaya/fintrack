@@ -30,9 +30,22 @@ export function missedMonth(closes: MonthlyClose[], s: Settings, now = new Date(
   return created && created < new Date(now.getFullYear(), now.getMonth(), 1) ? month : null
 }
 
-/** Kapanış toplamı: kayıtlıysa o, eski kapanışlarda bakiyeler ve o günün kurlarıyla (bugünkü dahil/hariç durumuna göre) yeniden hesaplanır. */
-export function closeTotalEur(c: MonthlyClose, data: Snapshot): number {
-  if (c.totalEur !== undefined) return c.totalEur
+/** Kapanıştaki bakiyeleri verilen kur ve altın fiyatıyla değerler (bugünkü dahil/hariç durumuna göre). */
+function valueAt(c: MonthlyClose, data: Snapshot, rates: MonthlyClose['rates'], gold: MonthlyClose['goldPrices']): number {
   const items = data.items.map((i) => (i.id in c.balances ? (i.kind === 'gold' ? { ...i, quantity: c.balances[i.id] } : { ...i, amount: c.balances[i.id] }) : null)).filter((i) => i !== null)
-  return totalEur(data.institutions, items, c.rates, c.goldPrices)
+  return totalEur(data.institutions, items, rates, gold)
+}
+
+/** Kapanış toplamı: kayıtlıysa o, eski kapanışlarda bakiyeler ve o günün kurlarıyla yeniden hesaplanır. */
+export function closeTotalEur(c: MonthlyClose, data: Snapshot): number {
+  return c.totalEur ?? valueAt(c, data, c.rates, c.goldPrices)
+}
+
+/**
+ * İki kapanış arasındaki değişimi ikiye böler: gerçek büyüme (son bakiyeler, ilk kapanışın kurlarıyla)
+ * ve kur etkisi (aynı bakiyelerin kur ve altın fiyatı değişiminden gelen farkı). İkisinin toplamı toplam değişimdir.
+ */
+export function growthSplit(first: MonthlyClose, last: MonthlyClose, data: Snapshot) {
+  const atOldRates = valueAt(last, data, first.rates, first.goldPrices)
+  return { realEur: atOldRates - closeTotalEur(first, data), fxEur: closeTotalEur(last, data) - atOldRates }
 }
