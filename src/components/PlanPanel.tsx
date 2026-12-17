@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DB } from '../db/db'
 import { putSettings } from '../db/repo'
@@ -10,6 +11,7 @@ interface Props { db: DB; settings: Settings; onChange: () => Promise<void> }
 export function PlanPanel({ db, settings: s, onChange }: Props) {
   const { t } = useTranslation()
   const save = async (planSteps: PlanStep[]) => { await putSettings(db, { ...s, planSteps }); await onChange() }
+  const [editId, setEditId] = useState<string | null>(null)
   const done = s.planSteps.filter((p) => p.done).length
 
   return (
@@ -21,12 +23,32 @@ export function PlanPanel({ db, settings: s, onChange }: Props) {
           <ul className="plan">
             {s.planSteps.map((p) => (
               <li key={p.id}>
+                {editId === p.id ? (
+                  <form className="form planedit" onSubmit={async (e) => {
+                    e.preventDefault()
+                    const f = new FormData(e.currentTarget)
+                    const title = String(f.get('title')).trim()
+                    if (!title) return
+                    const description = String(f.get('description')).trim()
+                    const { description: _old, ...rest } = p
+                    setEditId(null)
+                    await save(s.planSteps.map((x) => x.id === p.id ? { ...rest, title, ...(description && { description }) } : x))
+                  }}>
+                    <label>{t('plan.step')}<input name="title" required defaultValue={p.title} autoFocus /></label>
+                    <label>{t('plan.note')}<input name="description" defaultValue={p.description ?? ''} /></label>
+                    <div className="end row"><button className="btn p">{t('edit.save')}</button><button type="button" className="btn" onClick={() => setEditId(null)}>{t('edit.cancel')}</button></div>
+                  </form>
+                ) : (<>
                 <label className="check">
                   <input type="checkbox" checked={p.done} onChange={() => void save(s.planSteps.map((x) => x.id === p.id ? { ...x, done: !x.done } : x))} />
                   <span className={p.done ? 'struck' : ''}>{p.title}{p.description && <small>{p.description}</small>}</span>
                 </label>
-                <button className="x" aria-label={t('data.deleteNamed', { name: p.title })} title={t('data.delete')}
-                  onClick={() => confirm(t('data.deleteItemConfirm', { name: p.title })) && void save(s.planSteps.filter((x) => x.id !== p.id))}>×</button>
+                <span>
+                  <button className="x ed" aria-label={t('edit.named', { name: p.title })} title={t('edit.edit')} onClick={() => setEditId(p.id)}>✎</button>
+                  <button className="x" aria-label={t('data.deleteNamed', { name: p.title })} title={t('data.delete')}
+                    onClick={() => confirm(t('data.deleteItemConfirm', { name: p.title })) && void save(s.planSteps.filter((x) => x.id !== p.id))}>×</button>
+                </span>
+                </>)}
               </li>
             ))}
           </ul>

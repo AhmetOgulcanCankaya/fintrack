@@ -174,3 +174,5 @@ h3 { font-size: 15px; font-weight: 800; margin: 0 0 4px; text-transform: upperca
 .invest strong { font-size: 24px; font-variant-numeric: tabular-nums; }
 .inline select { font: inherit; font-size: 16px; padding: 8px 10px; min-height: 44px; border: 1.5px solid var(--field); border-radius: 4px; background: var(--pan); color: var(--ink); }
 .inline input[type=number] { width: 96px; }
+.planedit { flex: 1; padding: 8px 0; }
+.plan li > span { white-space: nowrap; }
