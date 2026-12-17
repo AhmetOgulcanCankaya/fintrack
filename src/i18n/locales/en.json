@@ -67,22 +67,16 @@
     "fund": "Fund",
     "policy": "Policy",
     "pension": "Pension",
-    "gold": "Gold"
+    "metal": "Precious metal"
   },
   "role": {
     "emergency": "Emergency fund",
     "invested": "Invested",
     "investable": "Available to invest",
     "longTerm": "Long-term savings",
-    "gold": "Gold",
+    "gold": "Precious metals",
     "reserveCash": "Reserve cash",
     "excluded": "Not in total"
-  },
-  "goldUnit": {
-    "tam": "{{count}} pcs",
-    "yarim": "{{count}} pcs",
-    "ceyrek": "{{count}} pcs",
-    "gram24": "{{count}} g"
   },
   "start": {
     "title": "Welcome",
@@ -123,31 +117,29 @@
       "kind": "Type",
       "currency": "Currency",
       "amount": "Amount",
-      "quantity": "Pieces / grams",
-      "goldUnit": "Gold type",
       "role": "Role",
       "owner": "Owner",
       "me": "me",
       "editTitle": "Edit item: {{name}}",
-      "costBasis": "Amount invested (optional)"
+      "costBasis": "Amount invested (optional)",
+      "metal": "Metal",
+      "grams": "Grams"
     },
     "rates": {
-      "title": "Rates and gold prices",
-      "help": "Rates update from the ECB each time you open the app; you can correct them here. Enter the gram (24k) buy price manually. Quarter, half and full coins are derived from the gram price (1.75 / 3.5 / 7 g, 22k); they exclude the workmanship premium, hence ~ approximate.",
-      "per": "€1 = ? {{c}}",
-      "gold": "{{unit}} buy (TRY)"
+      "title": "Currency rates",
+      "help": "Rates update from the ECB each time you open the app; you can correct them here.",
+      "per": "€1 = ? {{c}}"
     },
     "invalidNumber": "Enter a number.",
     "invalidPositive": "Enter a number greater than 0.",
     "cancel": "Cancel",
     "edit": "Edit",
-    "named": "Edit: {{name}}"
-  },
-  "goldUnitName": {
-    "tam": "Full coin (pcs)",
-    "yarim": "Half coin (pcs)",
-    "ceyrek": "Quarter coin (pcs)",
-    "gram24": "Gram, 24k"
+    "named": "Edit: {{name}}",
+    "metals": {
+      "title": "Metal prices",
+      "help": "Gold and silver prices are entered by hand in USD per troy ounce (31.1035 g). They are not fetched automatically yet; a price provider is planned.",
+      "price": "{{metal}}, USD/oz"
+    }
   },
   "first": {
     "title": "First step",
@@ -305,5 +297,10 @@
       "cur": "Currency"
     },
     "backupAge": "Last backup {{days}} days ago"
-  }
+  },
+  "metal": {
+    "gold": "Gold",
+    "silver": "Silver"
+  },
+  "metalQty": "{{qty}} g"
 }

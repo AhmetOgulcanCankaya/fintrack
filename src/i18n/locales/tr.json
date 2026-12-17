@@ -67,22 +67,16 @@
     "fund": "Fon",
     "policy": "Poliçe",
     "pension": "BES",
-    "gold": "Altın"
+    "metal": "Değerli maden"
   },
   "role": {
     "emergency": "Güvenlik fonu",
     "invested": "Yatırımda",
     "investable": "Yatırıma ayrılabilir",
     "longTerm": "Uzun vadeli birikim",
-    "gold": "Altın",
+    "gold": "Değerli maden",
     "reserveCash": "Yedek nakit",
     "excluded": "Toplama dahil değil"
-  },
-  "goldUnit": {
-    "tam": "{{count}} adet",
-    "yarim": "{{count}} adet",
-    "ceyrek": "{{count}} adet",
-    "gram24": "{{count}} g"
   },
   "start": {
     "title": "Hoş geldin",
@@ -123,31 +117,29 @@
       "kind": "Tür",
       "currency": "Para birimi",
       "amount": "Tutar",
-      "quantity": "Adet / gram",
-      "goldUnit": "Altın cinsi",
       "role": "Rol",
       "owner": "Sahibi",
       "me": "ben",
       "editTitle": "Kalemi düzenle: {{name}}",
-      "costBasis": "Yatırılan tutar (isteğe bağlı)"
+      "costBasis": "Yatırılan tutar (isteğe bağlı)",
+      "metal": "Maden",
+      "grams": "Gram"
     },
     "rates": {
-      "title": "Kurlar ve altın fiyatları",
-      "help": "Kurlar her açılışta ECB'den güncellenir; burada elle düzeltebilirsin. Gram (24 ayar) alış fiyatını elle gir. Çeyrek, yarım ve tam gram fiyatından hesaplanır (1,75 / 3,5 / 7 g, 22 ayar); işçilik payı dahil olmadığı için ~ yaklaşıktır.",
-      "per": "1 € = ? {{c}}",
-      "gold": "{{unit}} alış (TL)"
+      "title": "Para kurları",
+      "help": "Kurlar her açılışta ECB'den güncellenir; burada elle düzeltebilirsin.",
+      "per": "1 € = ? {{c}}"
     },
     "invalidNumber": "Bir sayı girin.",
     "invalidPositive": "0’dan büyük bir sayı girin.",
     "cancel": "Vazgeç",
     "edit": "Düzenle",
-    "named": "Düzenle: {{name}}"
-  },
-  "goldUnitName": {
-    "tam": "Tam (adet)",
-    "yarim": "Yarım (adet)",
-    "ceyrek": "Çeyrek (adet)",
-    "gram24": "Gram, 24 ayar"
+    "named": "Düzenle: {{name}}",
+    "metals": {
+      "title": "Maden fiyatları",
+      "help": "Altın ve gümüş fiyatı USD/troy ons (31,1035 g) olarak elle girilir. Şimdilik otomatik çekilmiyor; ileride bir fiyat sağlayıcısı eklenecek.",
+      "price": "{{metal}}, USD/ons"
+    }
   },
   "first": {
     "title": "İlk adım",
@@ -305,5 +297,10 @@
       "cur": "Para birimi"
     },
     "backupAge": "Son yedek {{days}} gün önce"
-  }
+  },
+  "metal": {
+    "gold": "Altın",
+    "silver": "Gümüş"
+  },
+  "metalQty": "{{qty}} g"
 }

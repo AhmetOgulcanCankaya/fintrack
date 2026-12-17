@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ClosePanel, useMonthLabel } from './components/ClosePanel'
 import { Dashboard } from './components/Dashboard'
 import { DataView } from './components/DataView'
-import { AddInstitution, AddItem, CurrencyForm, RatesForm } from './components/Editors'
+import { AddInstitution, AddItem, CurrencyForm, MetalPricesForm, RatesForm } from './components/Editors'
 import { AddFlow, EmergencyPanel, FlowsPanel } from './components/Monthly'
 import { Shell, useView, type AddTab } from './components/Shell'
 import { ImportPanel } from './components/ImportPanel'
@@ -100,7 +100,7 @@ export default function App() {
   const lang = i18n.resolvedLanguage ?? 'en'
 
   const p = db && data?.settings && hasItems ? { db, data, settings: data.settings, onChange: reload } : null
-  const total = p ? groupEur(includedItems(p.data.institutions, p.data.items), (i) => i.kind, p.settings.rates, p.settings.goldPrices).reduce((n, g) => n + g.eur, 0) : 0
+  const total = p ? groupEur(includedItems(p.data.institutions, p.data.items), (i) => i.kind, p.settings.rates, p.settings.metalPrices).reduce((n, g) => n + g.eur, 0) : 0
   const closeAdd = async () => { await reload(); setAdd(null) }
   const addForm = p && (() => {
     const q = { ...p, onChange: closeAdd }
@@ -164,6 +164,7 @@ export default function App() {
                 <AutoSave auto={auto} />
               </section>
               <RatesForm {...p} />
+              <MetalPricesForm {...p} />
               <ImportPanel hasData onImport={async (sn) => { await replaceAll(db, sn); await reload() }} />
               <section className="pan">
                 <h2>{t('storage.title')}</h2>

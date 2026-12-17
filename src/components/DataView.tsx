@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { DB } from '../db/db'
 import { deleteInstitution, deleteItem, putInstitution, putItem, type Snapshot } from '../db/repo'
 import type { Institution, Item, Settings } from '../db/types'
-import { isDerivedGold, itemValueEur } from '../domain/value'
+import { itemValueEur } from '../domain/value'
 import { EditInstitution, EditItem } from './EditForms'
 import { useLocale, useMoney, useNumberFormat } from './format'
 
@@ -22,7 +22,7 @@ export function DataView({ db, data, settings: s, onChange }: Props) {
   const pf = new Intl.NumberFormat(useLocale(), { style: 'percent', maximumFractionDigits: 1, signDisplay: 'exceptZero' })
   const gain = (diff: number, cost: number, cur: string) =>
     `${t(diff < 0 ? 'data.loss' : 'data.profit')}: ${new Intl.NumberFormat(locale, { signDisplay: 'exceptZero', maximumFractionDigits: 0 }).format(diff)} ${cur} (${pf.format(diff / cost)})`
-  const value = (it: Item) => itemValueEur(it, s.rates, s.goldPrices)
+  const value = (it: Item) => itemValueEur(it, s.rates, s.metalPrices)
 
   return (
     <section className="pan">
@@ -88,7 +88,7 @@ export function DataView({ db, data, settings: s, onChange }: Props) {
               {it.owner === 'spouse' && <span className="muted small"> ({t('data.spouse')})</span>}
               <small>
                 {t(`kind.${it.kind}`)} ·{' '}
-                {it.kind === 'gold' ? t(`goldUnit.${it.goldUnit}`, { count: it.quantity }) : `${nf(it.amount, 2)} ${it.currency}`}
+                {it.kind === 'metal' ? `${t(`metal.${it.metal}`)}, ${t('metalQty', { qty: nf(it.quantity, 2) })}` : `${nf(it.amount, 2)} ${it.currency}`}
                 {it.kind === 'fund' && it.costBasis ? ` · ${gain(it.amount - it.costBasis, it.costBasis, it.currency)}` : ''}
               </small>
             </td>
@@ -98,7 +98,7 @@ export function DataView({ db, data, settings: s, onChange }: Props) {
               <button className="x ed" aria-label={t('edit.named', { name: it.name })} title={t('edit.edit')} onClick={() => p.onEditItem(it)}>✎</button>
               <button className="x" aria-label={t('data.deleteNamed', { name: it.name })} title={t('data.delete')} onClick={() => p.onDeleteItem(it)}>×</button>
             </td>
-            <td className="num">{it.kind === 'gold' && isDerivedGold(it.goldUnit) ? '~' : ''}{money(p.value(it))}</td>
+            <td className="num">{money(p.value(it))}</td>
           </tr>
         ))}
       </>

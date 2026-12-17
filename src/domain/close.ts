@@ -9,11 +9,11 @@ export const monthKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() +
 export function buildClose(data: Snapshot, s: Settings, month: string, now = new Date()): MonthlyClose {
   return {
     month,
-    balances: Object.fromEntries(data.items.map((i) => [i.id, i.kind === 'gold' ? i.quantity : i.amount])),
+    balances: Object.fromEntries(data.items.map((i) => [i.id, i.kind === 'metal' ? i.quantity : i.amount])),
     rates: s.rates,
-    goldPrices: s.goldPrices,
+    metalPrices: s.metalPrices,
     remainingEur: monthEndEur(data.flows, s.rates),
-    totalEur: totalEur(data.institutions, data.items, s.rates, s.goldPrices),
+    totalEur: totalEur(data.institutions, data.items, s.rates, s.metalPrices),
     closedAt: now.toISOString(),
   }
 }
@@ -31,14 +31,14 @@ export function missedMonth(closes: MonthlyClose[], s: Settings, now = new Date(
 }
 
 /** Kapanıştaki bakiyeleri verilen kur ve altın fiyatıyla değerler (bugünkü dahil/hariç durumuna göre). */
-function valueAt(c: MonthlyClose, data: Snapshot, rates: MonthlyClose['rates'], gold: MonthlyClose['goldPrices']): number {
-  const items = data.items.map((i) => (i.id in c.balances ? (i.kind === 'gold' ? { ...i, quantity: c.balances[i.id] } : { ...i, amount: c.balances[i.id] }) : null)).filter((i) => i !== null)
-  return totalEur(data.institutions, items, rates, gold)
+function valueAt(c: MonthlyClose, data: Snapshot, rates: MonthlyClose['rates'], metals: MonthlyClose['metalPrices']): number {
+  const items = data.items.map((i) => (i.id in c.balances ? (i.kind === 'metal' ? { ...i, quantity: c.balances[i.id] } : { ...i, amount: c.balances[i.id] }) : null)).filter((i) => i !== null)
+  return totalEur(data.institutions, items, rates, metals)
 }
 
 /** Kapanış toplamı: kayıtlıysa o, eski kapanışlarda bakiyeler ve o günün kurlarıyla yeniden hesaplanır. */
 export function closeTotalEur(c: MonthlyClose, data: Snapshot): number {
-  return c.totalEur ?? valueAt(c, data, c.rates, c.goldPrices)
+  return c.totalEur ?? valueAt(c, data, c.rates, c.metalPrices)
 }
 
 /**
@@ -46,6 +46,6 @@ export function closeTotalEur(c: MonthlyClose, data: Snapshot): number {
  * ve kur etkisi (aynı bakiyelerin kur ve altın fiyatı değişiminden gelen farkı). İkisinin toplamı toplam değişimdir.
  */
 export function growthSplit(first: MonthlyClose, last: MonthlyClose, data: Snapshot) {
-  const atOldRates = valueAt(last, data, first.rates, first.goldPrices)
+  const atOldRates = valueAt(last, data, first.rates, first.metalPrices)
   return { realEur: atOldRates - closeTotalEur(first, data), fxEur: closeTotalEur(last, data) - atOldRates }
 }

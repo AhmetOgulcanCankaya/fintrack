@@ -22,9 +22,9 @@ export function toCsv(d: Snapshot): string {
   for (const it of d.items) {
     const i = inst.get(it.institutionId)
     rows.push([
-      'item', i?.name ?? '', it.name, it.kind === 'gold' ? `gold:${it.goldUnit}` : it.kind, it.role, it.owner,
-      it.included && !!i?.included, it.kind === 'gold' ? it.quantity : it.amount, it.kind === 'gold' ? 'unit' : it.currency,
-      itemValueEur(it, s.rates, s.goldPrices).toFixed(2),
+      'item', i?.name ?? '', it.name, it.kind === 'metal' ? `metal:${it.metal}` : it.kind, it.role, it.owner,
+      it.included && !!i?.included, it.kind === 'metal' ? it.quantity : it.amount, it.kind === 'metal' ? 'g' : it.currency,
+      itemValueEur(it, s.rates, s.metalPrices).toFixed(2),
     ])
   }
   for (const f of d.flows) {

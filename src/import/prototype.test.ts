@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { COIN_FINE_GRAMS, totalEur } from '../domain/value'
+import { totalEur } from '../domain/value'
+
+const COIN_FINE_GRAMS = { ceyrek: 1.754 * 0.916, yarim: 3.508 * 0.916, tam: 7.016 * 0.916 } as const
 import { convertPrototype, ImportError, parsePrototypeJson } from './prototype'
 import sample from './__fixtures__/prototype-sample.json'
 
@@ -40,7 +42,7 @@ describe('prototip içe aktarma', () => {
   it('toplam, prototipin hesapladığı toplamla aynı çıkar', () => {
     const { snapshot } = convertPrototype(parsePrototypeJson(text))
     const s = snapshot.settings!
-    const got = totalEur(snapshot.institutions, snapshot.items, s.rates, s.goldPrices)
+    const got = totalEur(snapshot.institutions, snapshot.items, s.rates, s.metalPrices)
     expect(got).toBeCloseTo(prototypeTotal(sample.values, sample.excluded), 1)
   })
 
@@ -56,7 +58,8 @@ describe('prototip içe aktarma', () => {
   it('kurları, altın fiyatlarını ve bekleyen aktarımı ayarlara taşır', () => {
     const s = convertPrototype(parsePrototypeJson(text)).snapshot.settings!
     expect(s.rates).toMatchObject({ TRY: 50, RON: 5, USD: 1.25, date: '2026-12-14', source: 'import' })
-    expect(s.goldPrices.ceyrek).toBe(10000)
+    // 6000 TL/g ÷ 50 TL/EUR × 1,25 USD/EUR × 31,1035 g/ons
+    expect(s.metalPrices.gold).toBeCloseTo((6000 / 50) * 1.25 * 31.1035, 2)
     expect(s.pendingTransferEur).toBe(3000)
     expect(s.emergencyMonths).toBe(6)
   })
@@ -92,12 +95,5 @@ describe('importAny', async () => {
     expect(() => importAny('{"format":"fintrack","version":1}')).toThrow(ImportError)
     const noSettings = { format: 'fintrack', version: 1, institutions: [], items: [], flows: [], closes: [], settings: null }
     expect(() => importAny(JSON.stringify(noSettings))).toThrow(ImportError)
-  })
-})
-
-describe('ziynet altını fiyatı', () => {
-  it('çeyrek gram fiyatının ~1,607 katı, tam = 4 çeyrek', () => {
-    expect(COIN_FINE_GRAMS.ceyrek).toBeCloseTo(1.6067, 3)
-    expect(COIN_FINE_GRAMS.tam).toBeCloseTo(4 * COIN_FINE_GRAMS.ceyrek, 9)
   })
 })

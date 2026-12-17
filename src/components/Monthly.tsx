@@ -107,12 +107,12 @@ export function EmergencyPanel({ db, data, settings: s, onChange }: Props) {
   const money = useMoney(s)
   const monthly = essentialEur(data.flows, s.rates)
   const target = monthly * s.emergencyMonths
-  const held = emergencyHeldEur(data.institutions, data.items, s.rates, s.goldPrices)
+  const held = emergencyHeldEur(data.institutions, data.items, s.rates, s.metalPrices)
   const diff = held - target
   const remaining = monthEndEur(data.flows, s.rates)
   const investable = investableEur(remaining, held, target)
   // Açığı önce EUR cinsinden güvenlik fonu kalemiyle kapat (kullanıcı kararı).
-  const eurItem = includedItems(data.institutions, data.items).find((i) => i.role === 'emergency' && i.kind !== 'gold' && i.currency === 'EUR')
+  const eurItem = includedItems(data.institutions, data.items).find((i) => i.role === 'emergency' && i.kind !== 'metal' && i.currency === 'EUR')
   const pct = target > 0 ? Math.min(held / target, 1) * 100 : 0
   const [bad, setBad] = useState(false)
   const errId = useId()

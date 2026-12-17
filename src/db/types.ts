@@ -9,7 +9,7 @@ export type CoreCurrency = (typeof CURRENCIES)[number]
 export type Currency = string
 
 /** Kalemin türü. Altın para birimi taşımaz, adet/gram ile tutulur. */
-export type ItemKind = 'cash' | 'fund' | 'policy' | 'pension' | 'gold'
+export type ItemKind = 'cash' | 'fund' | 'policy' | 'pension' | 'metal'
 
 /** Kalemin rolü: bu para ne işe ayrılmış. */
 export const ROLES = [
@@ -17,15 +17,15 @@ export const ROLES = [
   'invested', // yatırımda
   'investable', // yatırıma ayrılabilir
   'longTerm', // uzun vadeli birikim
-  'gold', // altın
+  'gold', // değerli maden (altın, gümüş)
   'reserveCash', // yedek nakit
   'excluded', // toplama dahil değil
 ] as const
 export type Role = (typeof ROLES)[number]
 
-/** Fiziki altın birimleri. tam/yarım/çeyrek adetle, gram gramla girilir. (Eski "bilezik 22 ayar" birimi kaldırıldı, bkz. migrate.ts.) */
-export const GOLD_UNITS = ['tam', 'yarim', 'ceyrek', 'gram24'] as const
-export type GoldUnit = (typeof GOLD_UNITS)[number]
+/** Değerli madenler: altın ve gümüş, gram olarak tutulur, fiyatı USD/troy ons girilir. */
+export const METALS = ['gold', 'silver'] as const
+export type Metal = (typeof METALS)[number]
 
 export type Owner = 'me' | 'spouse'
 
@@ -54,7 +54,7 @@ interface ItemBase {
 
 /** Para birimli kalem: nakit, fon, poliçe, BES. */
 export interface MoneyItem extends ItemBase {
-  kind: Exclude<ItemKind, 'gold'>
+  kind: Exclude<ItemKind, 'metal'>
   currency: Currency
   /** Güncel değer, kalemin kendi para biriminde. */
   amount: number
@@ -62,14 +62,15 @@ export interface MoneyItem extends ItemBase {
   costBasis?: number
 }
 
-/** Altın kalemi: adet (tam/yarım/çeyrek) veya gram (gram24). */
-export interface GoldItem extends ItemBase {
-  kind: 'gold'
-  goldUnit: GoldUnit
+/** Maden kalemi: altın veya gümüş, gram cinsinden miktar (altında 24 ayar saf gram). */
+export interface MetalItem extends ItemBase {
+  kind: 'metal'
+  metal: Metal
+  /** Gram. */
   quantity: number
 }
 
-export type Item = MoneyItem | GoldItem
+export type Item = MoneyItem | MetalItem
 
 export type FlowKind = 'income' | 'fixed' | 'premium' | 'investment' | 'spending'
 
@@ -99,8 +100,8 @@ export interface Rates {
   source: 'ecb' | 'manual' | 'import'
 }
 
-/** Altın alış fiyatları, TL. tam/yarım/çeyrek adet başına; gram24 gram başına. */
-export type GoldPrices = Record<GoldUnit, number> & {
+/** Maden fiyatları, USD/troy ons (31,1035 g). Şimdilik elle girilir; ileride bir sağlayıcıdan gelebilir. */
+export type MetalPrices = Record<Metal, number> & {
   /** ISO tarih-saat. */
   date: string
 }
@@ -112,7 +113,7 @@ export interface MonthlyClose {
   /** itemId → o ayki tutar (para birimli kalemde tutar, altında adet/gram). */
   balances: Record<string, number>
   rates: Rates
-  goldPrices: GoldPrices
+  metalPrices: MetalPrices
   /** Ay sonu kalan, EUR. */
   remainingEur: number
   /** O günkü kurlarla toplam varlık, EUR. Eski kapanışlarda yoktur; balances + rates'ten de hesaplanabilir. */
@@ -131,7 +132,7 @@ export interface PlanStep {
 export interface Settings {
   displayCurrency: Currency
   rates: Rates
-  goldPrices: GoldPrices
+  metalPrices: MetalPrices
   /** Acil fon hedefi: kaç aylık zorunlu gider. */
   emergencyMonths: number
   /** Acil fondan ayrı tutulan, fona aktarılmayı bekleyen tutar (EUR). */
