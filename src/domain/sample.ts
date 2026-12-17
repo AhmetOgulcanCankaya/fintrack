@@ -3,7 +3,7 @@ import type { MetalItem, Institution, Item, MoneyItem, MonthlyClose, MonthlyFlow
 import { defaultSettings, FALLBACK_RATES } from './defaults'
 
 // "Örnek verilerle dene": her bölümde en az 2 satır olan uydurma bir hane.
-// Kullanıcı neye benzediğini görür, sonra "Tüm verileri sil" ile kendi verisine geçer.
+// Kullanıcı neye benzediğini görür, sonra üstteki banttan "Örnek verileri sil" ile kendi verisine geçer.
 
 export function sampleSnapshot(lang: string, rates: Rates = FALLBACK_RATES, now = new Date()): Snapshot {
   const L = (tr: string, en: string) => (lang === 'tr' ? tr : en)
@@ -57,6 +57,7 @@ export function sampleSnapshot(lang: string, rates: Rates = FALLBACK_RATES, now 
   const settings: Settings = {
     ...defaultSettings(rates),
     metalPrices,
+    sample: lang === 'tr' ? 'tr' : 'en',
     pendingTransferEur: 1500,
     planSteps: [
       { id: 'step-ef', title: L('Acil fonu 6 aya tamamla', 'Fill the emergency fund to 6 months'), done: true },
@@ -73,4 +74,19 @@ export function sampleSnapshot(lang: string, rates: Rates = FALLBACK_RATES, now 
   })
 
   return { format: 'fintrack', version: 1, exportedAt: now.toISOString(), institutions, items, flows, closes, settings }
+}
+
+/**
+ * Örnek veri kullanıcı tarafından değiştirildi mi? Silmeden önce onay sorulup sorulmayacağına karar verir.
+ * Kurlar, maden fiyatları, görüntüleme birimi ve yedek tarihi sayılmaz (kendiliğinden değişir ya da veri değil).
+ * shortcut: kapanışlar yalnızca sayıyla karşılaştırılır (tarihleri bugüne göre üretilir); aynı ayı yeniden kapatmak "değişmedi" sayılır.
+ */
+export function sampleModified(s: Snapshot): boolean {
+  if (!s.settings?.sample) return true
+  const ref = sampleSnapshot(s.settings.sample, s.settings.rates)
+  const core = (x: Snapshot) => JSON.stringify([
+    x.institutions, x.items, x.flows, x.closes.length,
+    x.settings?.planSteps, x.settings?.pendingTransferEur, x.settings?.emergencyMonths, x.settings?.reportedTotalTry,
+  ])
+  return core(s) !== core(ref)
 }

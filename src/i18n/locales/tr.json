@@ -343,5 +343,12 @@
     "rates": "Kurlar: ECB, Frankfurter üzerinden",
     "metals": "Maden fiyatları: gold-api.com",
     "license": "Lisans: AGPL-3.0"
+  },
+  "sample": {
+    "title": "Örnek verilerle deniyorsun",
+    "help": "Buradaki kurumlar, tutarlar ve plan uydurma. Hazır olduğunda silip kendi verinle başla.",
+    "action": "Örnek verileri sil, kendi verimle başla",
+    "confirm": "Örnek veride değişiklik yapmışsın. Silersen bunlar da gider ve geri alınamaz. Denediklerini saklamak istersen önce “Veri ve yedek” bölümünden yedeğini indir.\n\nÖrnek veriler silinsin mi?",
+    "cleared": "Örnek veriler silindi. Kendi verinle başlayabilirsin."
   }
 }
