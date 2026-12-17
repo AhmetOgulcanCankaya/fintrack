@@ -3,8 +3,7 @@ import type { Snapshot } from '../db/repo'
 import type { Settings } from '../db/types'
 import { closeTotalEur, growthSplit } from '../domain/close'
 import { fromEur } from '../domain/value'
-import { useMoney, useNumberFormat } from './format'
-import { useMonthLabel } from './ClosePanel'
+import { useMoney, useMonthLabel, useNumberFormat } from './format'
 
 /** Aylık kapanışlardan toplam varlık çizgisi. Kütüphanesiz SVG; değerler her zaman yanındaki listede de yazılı. */
 export function TrendChart({ data, settings: s }: { data: Snapshot; settings: Settings }) {

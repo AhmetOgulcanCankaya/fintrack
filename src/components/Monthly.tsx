@@ -5,8 +5,9 @@ import { deleteFlow, putFlow, putSettings, type Snapshot } from '../db/repo'
 import type { FlowKind, MonthlyFlow, Settings } from '../db/types'
 import { newId } from '../domain/defaults'
 import { emergencyHeldEur, includedItems, investableEur, fromEur, essentialEur, monthEndEur, toEur } from '../domain/value'
-import { useNotify } from './Shell'
-import { EditFlow, FLOW_KINDS, FlowFields, readFlow } from './EditForms'
+import { useNotify } from './nav'
+import { EditFlow, FlowFields } from './EditForms'
+import { FLOW_KINDS, readFlow } from './flowForm'
 import { flagInvalid, parseAmount, toInput, useLocale, useMoney, useNumberFormat } from './format'
 
 interface Props { db: DB; data: Snapshot; settings: Settings; onChange: () => Promise<void> }

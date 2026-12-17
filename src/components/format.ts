@@ -41,3 +41,9 @@ export function flagInvalid(form: HTMLFormElement, name: string, msg: string) {
   input.reportValidity()
   input.addEventListener('input', () => input.setCustomValidity(''), { once: true })
 }
+
+/** "2026-12" → "Aralık 2026" (seçili dilde). */
+export function useMonthLabel() {
+  const locale = useLocale()
+  return (m: string) => new Date(`${m}-01T12:00:00`).toLocaleDateString(locale, { month: 'long', year: 'numeric' })
+}

@@ -2,13 +2,13 @@ import { useEffect, useRef, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DB } from '../db/db'
 import { putFlow, putInstitution, putItem, type Snapshot } from '../db/repo'
-import { METALS, ROLES, type Currency, type FlowKind, type Metal, type Institution, type Item, type MonthlyFlow, type Owner, type Role, type Settings } from '../db/types'
+import { METALS, ROLES, type Currency, type Metal, type Institution, type Item, type MonthlyFlow, type Owner, type Role, type Settings } from '../db/types'
 import { allCurrencies } from '../domain/value'
 import { flagInvalid, parseAmount, toInput, useLocale } from './format'
+import { FLOW_KINDS, readFlow } from './flowForm'
 
 interface Base { db: DB; data: Snapshot; settings: Settings; onDone: () => Promise<void>; onCancel: () => void }
 
-export const FLOW_KINDS: FlowKind[] = ['income', 'fixed', 'premium', 'investment', 'spending']
 
 /** Mevcut bir kaydı değiştiren formlar. Kayıt kimliği ve sırası korunur; kalemin kurumu değiştirilebilir. */
 function Shell({ title, onSubmit, onCancel, children }: { title: string; onSubmit: (e: FormEvent<HTMLFormElement>) => void; onCancel: () => void; children: React.ReactNode }) {
@@ -131,20 +131,6 @@ export function FlowFields({ data, settings: s, flow }: { data: Snapshot; settin
       <label className="check"><input type="checkbox" name="essential" defaultChecked={flow?.essential} />{t('flow.essentialHelp')}</label>
     </>
   )
-}
-
-/** Akış formunu okur; geçersizse alanı işaretleyip null döner. */
-export function readFlow(form: HTMLFormElement, locale: string, msg: string): Omit<MonthlyFlow, 'id' | 'order'> | null {
-  const f = new FormData(form)
-  const name = String(f.get('name')).trim()
-  const amount = parseAmount(f.get('amount'), locale)
-  if (!name) return null
-  if (!(amount > 0)) { flagInvalid(form, 'amount', msg); return null }
-  const itemId = String(f.get('itemId'))
-  return {
-    name, amount, currency: f.get('currency') as Currency, kind: f.get('kind') as FlowKind,
-    essential: f.get('essential') === 'on', ...(itemId && { itemId }),
-  }
 }
 
 export function EditFlow({ db, data, settings, flow, onDone, onCancel }: Base & { flow: MonthlyFlow }) {
