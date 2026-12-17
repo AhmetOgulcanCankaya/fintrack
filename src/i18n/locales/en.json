@@ -194,7 +194,11 @@
     "kind": "Type",
     "item": "Linked item (optional)",
     "noItem": "None",
-    "editTitle": "Edit flow: {{name}}"
+    "editTitle": "Edit flow: {{name}}",
+    "add": "Add income / expense",
+    "expenses": "Expenses",
+    "filter": "Filter by type",
+    "all": "All"
   },
   "flowKind": {
     "income": "Income",
@@ -232,7 +236,9 @@
     "title": "FinTrack report",
     "accounts": "Institutions and items",
     "compact": "Many items, so only institution totals are shown.",
-    "footer": "Only included items are counted. Data stays on this device."
+    "footer": "Only included items are counted. Data stays on this device.",
+    "preview": "Report preview",
+    "previewHelp": "The report is one A4 page. For PDF, choose \"Save as PDF\" in the print dialog."
   },
   "close": {
     "title": "Monthly close",
@@ -269,5 +275,24 @@
     "summary": "{{from}} → {{to}}: {{change}}.",
     "aria": "Line of total assets over {{n}} monthly closes; values are listed below.",
     "split": "Real growth {{real}}, currency and gold-price effect {{fx}}."
+  },
+  "nav": {
+    "label": "Navigation",
+    "menu": "Open menu",
+    "close": "Close & report",
+    "add": "Add",
+    "summary": "Summary",
+    "assets": "Assets",
+    "flows": "Income & expenses",
+    "plan": "Plan",
+    "data": "Data & backup",
+    "addTab": {
+      "item": "Item",
+      "inst": "Institution",
+      "flow": "Income / expense",
+      "cur": "Currency"
+    },
+    "backupAge": "Last backup {{days}} days ago",
+    "dismiss": "Close"
   }
 }

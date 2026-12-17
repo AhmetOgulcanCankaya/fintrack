@@ -124,28 +124,8 @@ h3 { font-size: 15px; font-weight: 800; margin: 0 0 4px; text-transform: upperca
 @media print {
   :root { color-scheme: light; font-size: 10pt; --bg: #fff; --ink: #161412; --mut: #5e5852; --line: #cfcac3; --acc: #c8371e; }
   body { background: #fff; color: #161412; }
-  #root > main { display: none; }
+  .app { display: none; }
   .report { display: block; font-size: 10pt; line-height: 1.35; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .report header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #161412; padding-bottom: 6pt; }
-  .report h1 { font-size: 22pt; margin: 0; }
-  .report h3 { font-size: 9pt; margin: 12pt 0 4pt; }
-  .report p { margin: 2pt 0; }
-  .rp-total { font-size: 34pt; font-weight: 800; line-height: 1.1; margin: 10pt 0 2pt; }
-  .rp-total.sm { font-size: 20pt; margin: 2pt 0; }
-  .rp-total span { font-size: 10pt; font-weight: 400; margin-left: 8pt; color: #5e5852; }
-  .rp-note { color: #5e5852; font-size: 9pt; }
-  .rp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24pt; }
-  .rp-cols { columns: 2; column-gap: 24pt; }
-  .report table { width: 100%; border-collapse: collapse; margin: 0 0 4pt; break-inside: avoid; }
-  .report th, .report td { padding: 2pt 3pt; border-bottom: 0.5pt solid #cfcac3; vertical-align: top; text-align: left; }
-  .report .num { text-align: right; white-space: nowrap; }
-  .report td small, .report th small { display: block; font-size: 8pt; color: #5e5852; font-weight: 400; }
-  .report th small { display: inline; }
-  .report tr.gh > * { font-weight: 800; border-bottom: 1pt solid #161412; padding-top: 6pt; }
-  .rp-bar { display: block; height: 5pt; background: #cfcac3; border-radius: 3pt; margin-top: 2pt; overflow: hidden; }
-  .rp-bar span { display: block; height: 100%; background: #161412; }
-  .rp-sum td { font-weight: 800; border-top: 1pt solid #161412; }
-  .report footer { margin-top: 10pt; font-size: 8pt; color: #5e5852; }
 }
 /* Düzenleme formu: tabloyla aynı panelde, üstte */
 .form.editing { padding: 16px; margin-bottom: 16px; border: 2px solid var(--ink); border-radius: 6px; }
@@ -174,3 +154,93 @@ h3 { font-size: 15px; font-weight: 800; margin: 0 0 4px; text-transform: upperca
 .invest strong { font-size: 24px; font-variant-numeric: tabular-nums; }
 .inline select { font: inherit; font-size: 16px; padding: 8px 10px; min-height: 44px; border: 1.5px solid var(--field); border-radius: 4px; background: var(--pan); color: var(--ink); }
 .inline input[type=number] { width: 96px; }
+
+/* Rapor görünümü: hem yazdırmada hem ekran önizlemesinde aynı kurallar (pt birimi sabit boyut verir). */
+.report header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #161412; padding-bottom: 6pt; }
+.report h1 { font-size: 22pt; margin: 0; }
+.report h3 { font-size: 9pt; margin: 12pt 0 4pt; }
+.report p { margin: 2pt 0; }
+.rp-total { font-size: 34pt; font-weight: 800; line-height: 1.1; margin: 10pt 0 2pt; }
+.rp-total.sm { font-size: 20pt; margin: 2pt 0; }
+.rp-total span { font-size: 10pt; font-weight: 400; margin-left: 8pt; color: #5e5852; }
+.rp-note { color: #5e5852; font-size: 9pt; }
+.rp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24pt; }
+.rp-cols { columns: 2; column-gap: 24pt; }
+.report table { width: 100%; border-collapse: collapse; margin: 0 0 4pt; break-inside: avoid; }
+.report th, .report td { padding: 2pt 3pt; border-bottom: 0.5pt solid #cfcac3; vertical-align: top; text-align: left; }
+.report .num { text-align: right; white-space: nowrap; }
+.report td small, .report th small { display: block; font-size: 8pt; color: #5e5852; font-weight: 400; }
+.report th small { display: inline; }
+.report tr.gh > * { font-weight: 800; border-bottom: 1pt solid #161412; padding-top: 6pt; }
+.rp-bar { display: block; height: 5pt; background: #cfcac3; border-radius: 3pt; margin-top: 2pt; overflow: hidden; }
+.rp-bar span { display: block; height: 100%; background: #161412; }
+.rp-sum td { font-weight: 800; border-top: 1pt solid #161412; }
+.report footer { margin-top: 10pt; font-size: 8pt; color: #5e5852; }
+.report.preview { display: block; width: 210mm; max-width: none; padding: 12mm; background: #fff; color: #161412; box-shadow: 0 1px 6px rgba(0,0,0,.25); font-size: 10pt; line-height: 1.35; }
+.rp-frame { overflow-x: auto; padding: 4px; }
+
+/* Kabuk: sol kenar çubuğu (mobilde çekmece menü), sabit üst başlık, sağ altta + düğmesi, Ekle çekmecesi. */
+.app { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; }
+.side { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; gap: 4px; padding: 20px 14px; border-right: 2px solid var(--ink); overflow-y: auto; background: var(--bg); }
+.brand { font-weight: 800; font-size: 24px; letter-spacing: -0.01em; padding: 0 10px 14px; }
+.grp { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mut); padding: 14px 10px 4px; }
+.nav { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0 10px; border: 0; border-radius: 6px; background: none; color: var(--ink); text-align: left; font: inherit; font-weight: 600; cursor: pointer; }
+.nav:hover { background: var(--line); }
+.nav[aria-current='page'] { background: var(--ink); color: var(--bg); font-weight: 700; }
+.nav.add { color: var(--acc2); font-weight: 700; }
+.nav.quiet { color: var(--mut); }
+.spacer { flex: 1; }
+.main { display: flex; flex-direction: column; min-width: 0; }
+.hdr { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px clamp(16px, 4vw, 40px); background: var(--bg); border-bottom: 2px solid var(--ink); }
+.hdr .ttl { display: none; font-weight: 800; font-size: 17px; white-space: nowrap; }
+.tot { display: flex; flex-direction: column; line-height: 1.1; margin-right: auto; }
+.tot small { font-size: 12px; color: var(--mut); font-weight: 600; }
+.tot b { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.chip { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border: 1.5px solid var(--acc); border-radius: 999px; background: none; color: var(--acc2); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.hdr .seg button { min-height: 36px; }
+.btn.sm { min-height: 36px; padding: 0 14px; font-size: 14px; }
+.ham { display: none; width: 44px; height: 44px; border: 1.5px solid var(--ink); border-radius: 6px; background: none; color: var(--ink); font-size: 22px; cursor: pointer; }
+.fab { display: none; position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 30; width: 60px; height: 60px; border-radius: 50%; border: 0; background: var(--acc); color: #fff; font-size: 34px; line-height: 1; cursor: pointer; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
+.scrim { position: fixed; inset: 0; z-index: 40; background: rgba(10, 8, 6, 0.5); }
+.sheet { position: fixed; z-index: 50; top: 0; right: 0; bottom: 0; width: min(440px, 100%); display: flex; flex-direction: column; background: var(--pan); border-left: 2px solid var(--ink); box-shadow: 0 0 40px rgba(0, 0, 0, 0.3); }
+.sheet > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 16px 12px 8px 20px; }
+.sheet .body { padding: 8px 20px 24px; overflow-y: auto; }
+.sheet .pan { padding: 0; background: none; }
+.sheet .pan > h2 { display: none; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tabs button { min-height: 40px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 999px; background: none; color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.tabs button[aria-selected='true'] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.sheet .x { width: 44px; height: 44px; font-size: 26px; margin: 0; }
+/* Gelir/gider listesi */
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; border-top: 2px solid var(--ink); padding-top: 10px; }
+.kpis b { display: block; font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.filters button { min-height: 36px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 999px; background: none; color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.filters button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.filters .n { margin-left: 6px; opacity: 0.65; font-variant-numeric: tabular-nums; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 10px; background: var(--ink); }
+.dot.k-income { background: var(--ok); }
+.dot.k-premium { background: var(--mut); }
+.dot.k-investment { background: var(--invested); }
+.dot.k-spending { background: var(--acc); }
+.danger { border: 1.5px dashed var(--field); background: none; }
+@media (max-width: 899px) {
+  .app { display: block; }
+  .side { position: fixed; z-index: 50; left: 0; top: 0; bottom: 0; width: min(300px, 86vw); transform: translateX(-102%); transition: transform 0.2s; box-shadow: 0 0 40px rgba(0, 0, 0, 0.35); }
+  .side.on { transform: none; }
+  .ham { display: inline-flex; align-items: center; justify-content: center; }
+  .hdr .ttl { display: block; }
+  .tot small, .d-only { display: none; }
+  .tot b { font-size: 20px; }
+  .fab { display: block; }
+  .sheet { top: auto; left: 0; width: 100%; max-height: 88dvh; border-left: 0; border-top: 2px solid var(--ink); border-radius: 14px 14px 0 0; }
+  .kpis b { font-size: 17px; }
+  .wrap { padding-bottom: 96px; }
+}
+@media (prefers-reduced-motion: reduce) { .side { transition: none; } }
+.app .wrap > .half { grid-column: 1 / -1; }
+.app .wrap { width: 100%; }
+.kpis { margin: 12px 0; }
+.filters { margin: 4px 0 8px; }
+.m-only { display: none; align-self: flex-start; margin: 0 10px 8px; }
+@media (max-width: 899px) { .m-only { display: inline-flex; } }

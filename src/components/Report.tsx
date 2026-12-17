@@ -5,7 +5,7 @@ import type { FlowKind, Item, Settings } from '../db/types'
 import { emergencyHeldEur, essentialEur, groupEur, includedItems, isDerivedGold, itemValueEur, monthEndEur, toEur } from '../domain/value'
 import { useLocale, useMoney, useNumberFormat } from './format'
 
-interface Props { data: Snapshot; settings: Settings }
+interface Props { data: Snapshot; settings: Settings; /** Ekranda görünen önizleme; yoksa yalnızca yazdırırken görünür. */ preview?: boolean }
 
 const FLOW_KINDS: FlowKind[] = ['income', 'fixed', 'premium', 'investment', 'spending']
 /** Tek sayfaya sığan en çok tablo satırı (kurum + kalem). Aşarsa yazı küçültülmez, kalemler kurum toplamına indirilir. */
@@ -15,7 +15,7 @@ const MAX_TABLE_ROWS = 22
  * Tek sayfalık (A4) rapor. Ekranda gizli; "PDF rapor" düğmesi tarayıcının yazdır penceresini açar,
  * oradan "PDF olarak kaydet" seçilir. Yalnızca "dahil" kalemler sayılır, ekrandaki panoyla aynı toplam.
  */
-export function Report({ data, settings: s }: Props) {
+export function Report({ data, settings: s, preview }: Props) {
   const { t } = useTranslation()
   const locale = useLocale()
   const [today] = useState(() => new Date())
@@ -46,7 +46,7 @@ export function Report({ data, settings: s }: Props) {
   )
 
   return (
-    <div className="report" aria-hidden="true">
+    <div className={'report' + (preview ? ' preview' : '')} aria-hidden={!preview}>
       <header>
         <h1>{t('report.title')}</h1>
         <p>{today.toLocaleDateString(locale, { dateStyle: 'long' })}</p>

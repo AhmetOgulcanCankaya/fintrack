@@ -194,7 +194,11 @@
     "kind": "Tür",
     "item": "Bağlı kalem (isteğe bağlı)",
     "noItem": "Yok",
-    "editTitle": "Akışı düzenle: {{name}}"
+    "editTitle": "Akışı düzenle: {{name}}",
+    "add": "Gelir / gider ekle",
+    "expenses": "Giderler",
+    "filter": "Türe göre süz",
+    "all": "Tümü"
   },
   "flowKind": {
     "income": "Gelir",
@@ -232,7 +236,9 @@
     "title": "FinTrack raporu",
     "accounts": "Kurum ve kalemler",
     "compact": "Çok kalem olduğu için yalnızca kurum toplamları gösteriliyor.",
-    "footer": "Yalnızca \"dahil\" kalemler sayılır. Veriler bu cihazda tutulur."
+    "footer": "Yalnızca \"dahil\" kalemler sayılır. Veriler bu cihazda tutulur.",
+    "preview": "Rapor önizleme",
+    "previewHelp": "Rapor tek A4 sayfadır. PDF için yazdır penceresinde \"PDF olarak kaydet\" seç."
   },
   "close": {
     "title": "Aylık kapanış",
@@ -269,5 +275,24 @@
     "summary": "{{from}} → {{to}}: {{change}}.",
     "aria": "{{n}} aylık kapanıştan toplam varlık çizgisi; değerler altındaki listede.",
     "split": "Gerçek büyüme {{real}}, kur ve altın fiyatı etkisi {{fx}}."
+  },
+  "nav": {
+    "label": "Gezinme",
+    "menu": "Menüyü aç",
+    "close": "Kapanış ve rapor",
+    "add": "Ekle",
+    "summary": "Özet",
+    "assets": "Varlıklar",
+    "flows": "Gelir ve gider",
+    "plan": "Plan",
+    "data": "Veri ve yedek",
+    "addTab": {
+      "item": "Kalem",
+      "inst": "Kurum",
+      "flow": "Gelir / gider",
+      "cur": "Para birimi"
+    },
+    "backupAge": "Son yedek {{days}} gün önce",
+    "dismiss": "Kapat"
   }
 }

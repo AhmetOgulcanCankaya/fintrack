@@ -4,7 +4,8 @@ import { ClosePanel, useMonthLabel } from './components/ClosePanel'
 import { Dashboard } from './components/Dashboard'
 import { DataView } from './components/DataView'
 import { AddInstitution, AddItem, CurrencyForm, RatesForm } from './components/Editors'
-import { EmergencyPanel, FlowsPanel } from './components/Monthly'
+import { AddFlow, EmergencyPanel, FlowsPanel } from './components/Monthly'
+import { Shell, useView, type AddTab } from './components/Shell'
 import { ImportPanel } from './components/ImportPanel'
 import { PlanPanel } from './components/PlanPanel'
 import { Report } from './components/Report'
@@ -12,7 +13,8 @@ import { requestPersistentStorage } from './db/db'
 import { getSettings, putClose, putSettings, replaceAll } from './db/repo'
 import { buildClose, missedMonth } from './domain/close'
 import { sampleSnapshot } from './domain/sample'
-import { daysSinceBackup } from './domain/value'
+import { daysSinceBackup, groupEur, includedItems } from './domain/value'
+import { useMoney } from './components/format'
 import { defaultSettings, emptySnapshot } from './domain/defaults'
 import { fetchEcbAll, fetchEcbRates, toRates } from './domain/rates'
 import { LANGUAGES } from './i18n'
@@ -31,6 +33,9 @@ export default function App() {
   const [showImport, setShowImport] = useState(false)
   const [offerMonth, setOfferMonth] = useState<string | null>(null)
   const monthLabel = useMonthLabel()
+  const money = useMoney(data?.settings ?? defaultSettings())
+  const [view, setView] = useView()
+  const [add, setAdd] = useState<AddTab | null>(null)
   // Gece modu isteğe bağlı: varsayılan açık tema. Seçim bu tarayıcıda hatırlanır (finans verisi değil).
   const [dark, setDark] = useState(() => localStorage.getItem('theme') === 'dark')
   useEffect(() => {
@@ -89,6 +94,98 @@ export default function App() {
 
   const lang = i18n.resolvedLanguage ?? 'en'
 
+  const p = db && data?.settings && hasItems ? { db, data, settings: data.settings, onChange: reload } : null
+  const total = p ? groupEur(includedItems(p.data.institutions, p.data.items), (i) => i.kind, p.settings.rates, p.settings.goldPrices).reduce((n, g) => n + g.eur, 0) : 0
+  const closeAdd = async () => { await reload(); setAdd(null) }
+  const addForm = p && (() => {
+    const q = { ...p, onChange: closeAdd }
+    return add === 'item' ? <AddItem {...q} /> : add === 'inst' ? <AddInstitution {...q} /> : add === 'flow' ? <AddFlow {...q} /> : <CurrencyForm {...q} />
+  })()
+
+  if (p) {
+    const { db, data } = p
+    const missed = missedMonth(data.closes, p.settings)
+    const days = daysSinceBackup(p.settings)
+    return (
+      <>
+        <Shell view={view} setView={setView} total={money(total)} backupDays={days >= 30 ? Math.floor(days) : null}
+          dark={dark} setDark={setDark} add={add} setAdd={setAdd} addForm={addForm}>
+          {error && <p className="err" role="alert">{error}</p>}
+          {view === 'summary' && (
+            <>
+              {days >= 30 && (
+                <section className="pan banner" role="status">
+                  <span>{p.settings.lastBackupAt ? t('backupReminder.old', { days: Math.floor(days) }) : t('backupReminder.never')}</span>
+                  <button className="btn p" onClick={() => void backupNow()}>{t('backupReminder.action')}</button>
+                </section>
+              )}
+              {missed && !offerMonth && (
+                <section className="pan banner" role="status">
+                  <span>{t('close.missed', { month: monthLabel(missed) })}</span>
+                  <button className="btn p" onClick={() => void closeMonth(missed)}>{t('close.action')}</button>
+                </section>
+              )}
+              <Dashboard {...p} ratesFailed={ratesFailed} />
+              <EmergencyPanel {...p} />
+            </>
+          )}
+          {view === 'assets' && <DataView {...p} />}
+          {view === 'flows' && <FlowsPanel {...p} onAdd={() => setAdd('flow')} />}
+          {view === 'plan' && <PlanPanel db={db} settings={p.settings} onChange={reload} />}
+          {view === 'close' && (
+            <>
+              <ClosePanel data={data} settings={p.settings} onClose={closeMonth} offerMonth={offerMonth}
+                onBackup={async (f) => { await backupNow(f); setOfferMonth(null) }} onDismissOffer={() => setOfferMonth(null)} />
+              <section className="pan">
+                <div className="dash-top">
+                  <h2>{t('report.preview')}</h2>
+                  <button className="btn p" onClick={() => window.print()}>{t('report.button')}</button>
+                </div>
+                <p className="muted small">{t('report.previewHelp')}</p>
+                <div className="rp-frame"><Report data={data} settings={p.settings} preview /></div>
+              </section>
+            </>
+          )}
+          {view === 'data' && (
+            <>
+              <section className="pan">
+                <h2>{t('backup.title')}</h2>
+                <p className="muted">{t('backup.help')}</p>
+                <div className="row">
+                  <button className="btn p" onClick={() => void backupNow()}>{t('backup.export')}</button>
+                  <button className="btn" onClick={() => window.print()}>{t('report.button')}</button>
+                  <button className="btn" onClick={() => downloadCsv(data)}>{t('backup.csv')}</button>
+                </div>
+              </section>
+              <RatesForm {...p} />
+              <ImportPanel hasData onImport={async (sn) => { await replaceAll(db, sn); await reload() }} />
+              <section className="pan">
+                <h2>{t('storage.title')}</h2>
+                <p>{t('storage.local')}</p>
+                {persist !== null && (
+                  <p className={persist === true ? 'ok' : 'warn'}>
+                    {persist === true ? t('storage.persisted') : persist === 'unsupported' ? t('storage.unsupported') : t('storage.notPersisted')}
+                  </p>
+                )}
+              </section>
+              <section className="pan danger">
+                <h2>{t('data.clear')}</h2>
+                <div className="row">
+                  <button className="btn" onClick={async () => {
+                    if (!confirm(t('data.clearConfirm'))) return
+                    await replaceAll(db, emptySnapshot())
+                    await reload()
+                  }}>{t('data.clear')}</button>
+                </div>
+              </section>
+            </>
+          )}
+        </Shell>
+        <Report data={data} settings={p.settings} />
+      </>
+    )
+  }
+
   return (
     <>
     <main className="wrap">
@@ -146,75 +243,11 @@ export default function App() {
         )
       })()}
 
-      {db && data?.settings && hasItems && (() => {
-        const p = { db, data, settings: data.settings, onChange: reload }
-        return (
-          <>
-            {daysSinceBackup(data.settings) >= 30 && (
-              <section className="pan banner" role="status">
-                <span>{data.settings.lastBackupAt
-                  ? t('backupReminder.old', { days: Math.floor(daysSinceBackup(data.settings)) })
-                  : t('backupReminder.never')}</span>
-                <button className="btn p" onClick={() => void backupNow()}>{t('backupReminder.action')}</button>
-              </section>
-            )}
-            {(() => {
-              const missed = missedMonth(data.closes, data.settings)
-              return missed && !offerMonth && (
-                <section className="pan banner" role="status">
-                  <span>{t('close.missed', { month: monthLabel(missed) })}</span>
-                  <button className="btn p" onClick={() => void closeMonth(missed)}>{t('close.action')}</button>
-                </section>
-              )
-            })()}
-            <Dashboard {...p} ratesFailed={ratesFailed} />
-            <EmergencyPanel {...p} />
-            <FlowsPanel {...p} />
-            <ClosePanel data={data} settings={data.settings} onClose={closeMonth} offerMonth={offerMonth}
-              onBackup={async (f) => { await backupNow(f); setOfferMonth(null) }} onDismissOffer={() => setOfferMonth(null)} />
-            <PlanPanel db={db} settings={data.settings} onChange={reload} />
-            <DataView {...p} />
-            <AddInstitution {...p} />
-            <AddItem {...p} />
-            <RatesForm {...p} />
-            <CurrencyForm {...p} />
-            <section className="pan half">
-              <h2>{t('backup.title')}</h2>
-              <p className="muted">{t('backup.help')}</p>
-              <div className="row">
-                <button className="btn p" onClick={() => void backupNow()}>
-                  {t('backup.export')}
-                </button>
-                <button className="btn" onClick={() => window.print()}>{t('report.button')}</button>
-                <button className="btn" onClick={() => downloadCsv(data)}>{t('backup.csv')}</button>
-                <button className="btn" onClick={async () => {
-                  if (!confirm(t('data.clearConfirm'))) return
-                  await replaceAll(db, emptySnapshot())
-                  await reload()
-                }}>{t('data.clear')}</button>
-              </div>
-            </section>
-          </>
-        )
-      })()}
-
       {db && data && (started ? hasItems : showImport) && (
         <ImportPanel hasData={started} onImport={async (s) => { await replaceAll(db, s); await reload() }} />
       )}
 
-      {started && hasItems && (
-        <section className="pan">
-          <h2>{t('storage.title')}</h2>
-          <p>{t('storage.local')}</p>
-          {persist !== null && (
-            <p className={persist === true ? 'ok' : 'warn'}>
-              {persist === true ? t('storage.persisted') : persist === 'unsupported' ? t('storage.unsupported') : t('storage.notPersisted')}
-            </p>
-          )}
-        </section>
-      )}
     </main>
-    {data?.settings && hasItems && <Report data={data} settings={data.settings} />}
     </>
   )
 }
