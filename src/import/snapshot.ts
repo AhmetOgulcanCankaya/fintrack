@@ -1,5 +1,6 @@
 import { migrateSnapshot } from '../db/migrate'
 import type { Snapshot } from '../db/repo'
+import { encryptText } from '../backup/crypto'
 import { ImportError } from './prototype'
 
 /** FinTrack'in kendi yedek dosyasını (.json) çözer ve basitçe doğrular. */
@@ -14,9 +15,10 @@ export function parseSnapshot(raw: unknown): Snapshot {
   return migrateSnapshot(o as Snapshot)
 }
 
-/** Tüm veriyi .json dosyası olarak indirir. */
-export function downloadSnapshot(s: Snapshot, filename = `fintrack-backup-${s.exportedAt.slice(0, 10)}.json`) {
-  const blob = new Blob([JSON.stringify(s, null, 1)], { type: 'application/json' })
+/** Tüm veriyi .json dosyası olarak indirir; parola verilirse dosya şifrelenir. */
+export async function downloadSnapshot(s: Snapshot, filename = `fintrack-backup-${s.exportedAt.slice(0, 10)}.json`, password?: string) {
+  const json = JSON.stringify(s, null, 1)
+  const blob = new Blob([password ? JSON.stringify(await encryptText(json, password)) : json], { type: 'application/json' })
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)
   a.download = filename

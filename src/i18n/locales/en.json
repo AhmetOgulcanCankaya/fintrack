@@ -57,13 +57,16 @@
     "errors": {
       "invalidJson": "The text is not valid JSON.",
       "notPrototype": "This doesn't look like the prototype's export format.",
-      "missingRates": "Exchange rates are missing or zero."
+      "missingRates": "Exchange rates are missing or zero.",
+      "wrongPassword": "Wrong password, or the file is damaged."
     },
     "warnings": {
       "missingField": "The prototype had no \"{{field}}\" field; it was set to 0.",
       "noIncome": "No monthly net income entered; month-end remainder can't be calculated."
     },
-    "textLabel": "Paste the exported text"
+    "textLabel": "Paste the exported text",
+    "password": "This backup is encrypted. Enter its password",
+    "unlock": "Unlock and import"
   },
   "kind": {
     "cash": "Cash",
@@ -98,9 +101,12 @@
   },
   "backup": {
     "title": "Backup",
-    "help": "Download all your data as a single .json file. You can load it in another browser or device with the import box below. (Password encryption comes in week 3.)",
+    "help": "Download all your data as a single .json file. You can load it in another browser or device with the import box below.",
     "export": "Download backup (.json)",
-    "csv": "Download CSV"
+    "csv": "Download CSV",
+    "password": "Password (optional)",
+    "passwordHelp": "With a password the backup is encrypted in this browser (AES-GCM). The password is never sent or stored: if you forget it, the backup can't be opened. The auto-save file is not encrypted.",
+    "exportEncrypted": "Download encrypted backup"
   },
   "edit": {
     "add": "Add",

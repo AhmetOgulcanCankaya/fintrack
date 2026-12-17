@@ -39,6 +39,7 @@ export default function App() {
   const [offerMonth, setOfferMonth] = useState<string | null>(null)
   // Yedekten yüklenen dosya (Chrome/Edge): otomatik kaydın bu dosyaya yazması önerilir.
   const [fileOffer, setFileOffer] = useState<FileHandle | null>(null)
+  const [backupPw, setBackupPw] = useState('')
   const monthLabel = useMonthLabel()
   const auto = useAutoSave(data)
   const money = useMoney(data?.settings ?? defaultSettings())
@@ -92,11 +93,11 @@ export default function App() {
     await reload()
   }
 
-  async function backupNow(filename?: string) {
+  async function backupNow(filename?: string, password?: string) {
     if (!db || !data?.settings) return
     const settings = { ...data.settings, lastBackupAt: new Date().toISOString() }
     await putSettings(db, settings)
-    downloadSnapshot({ ...data, settings, exportedAt: settings.lastBackupAt }, filename)
+    await downloadSnapshot({ ...data, settings, exportedAt: settings.lastBackupAt }, filename, password || undefined)
     await reload()
   }
 
@@ -181,8 +182,13 @@ export default function App() {
               <section className="pan">
                 <h2>{t('backup.title')}</h2>
                 <p className="muted">{t('backup.help')}</p>
+                <label className="field">{t('backup.password')}
+                  <input type="password" autoComplete="new-password" value={backupPw} onChange={(e) => setBackupPw(e.target.value)}
+                    aria-describedby="pw-help" />
+                </label>
+                <p id="pw-help" className="muted small">{t('backup.passwordHelp')}</p>
                 <div className="row">
-                  <button className="btn p" onClick={() => void backupNow()}>{t('backup.export')}</button>
+                  <button className="btn p" onClick={() => void backupNow(undefined, backupPw)}>{backupPw ? t('backup.exportEncrypted') : t('backup.export')}</button>
                   <button className="btn" onClick={() => { void auto.saveNow(); window.print() }}>{t('report.button')}</button>
                   <button className="btn" onClick={() => downloadCsv(data)}>{t('backup.csv')}</button>
                 </div>

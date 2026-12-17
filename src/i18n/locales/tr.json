@@ -57,13 +57,16 @@
     "errors": {
       "invalidJson": "Metin geçerli bir JSON değil.",
       "notPrototype": "Bu, prototipin dışa aktarma biçimine benzemiyor.",
-      "missingRates": "Kurlar eksik veya sıfır."
+      "missingRates": "Kurlar eksik veya sıfır.",
+      "wrongPassword": "Parola yanlış ya da dosya bozuk."
     },
     "warnings": {
       "missingField": "Prototipte \"{{field}}\" alanı yoktu, 0 kabul edildi.",
       "noIncome": "Aylık net gelir girilmemiş; ay sonu kalan hesaplanamayacak."
     },
-    "textLabel": "Dışa aktarılan metni yapıştır"
+    "textLabel": "Dışa aktarılan metni yapıştır",
+    "password": "Bu yedek şifreli. Parolasını gir",
+    "unlock": "Aç ve içe aktar"
   },
   "kind": {
     "cash": "Nakit",
@@ -98,9 +101,12 @@
   },
   "backup": {
     "title": "Yedek",
-    "help": "Tüm verini tek bir .json dosyası olarak indir. Bu dosyayı aşağıdaki içe aktarma kutusuyla başka bir tarayıcıya veya cihaza yükleyebilirsin. (Parolayla şifreleme 3. haftada.)",
+    "help": "Tüm verini tek bir .json dosyası olarak indir. Bu dosyayı aşağıdaki içe aktarma kutusuyla başka bir tarayıcıya veya cihaza yükleyebilirsin.",
     "export": "Yedeği indir (.json)",
-    "csv": "CSV indir"
+    "csv": "CSV indir",
+    "password": "Parola (isteğe bağlı)",
+    "passwordHelp": "Parola girersen yedek bu tarayıcıda şifrelenir (AES-GCM). Parola hiçbir yere gönderilmez ve saklanmaz: unutursan yedek açılamaz. Otomatik kayıt dosyası şifresizdir.",
+    "exportEncrypted": "Şifreli yedeği indir"
   },
   "edit": {
     "add": "Ekle",

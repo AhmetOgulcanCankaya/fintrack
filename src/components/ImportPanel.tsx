@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Snapshot } from '../db/repo'
 import { autosaveSupported, openFile, type FileHandle } from '../autosave'
+import { decryptText, isEncrypted, type EncryptedBackup } from '../backup/crypto'
 import { ImportError, importAny } from '../import'
 
 interface Props { onImport: (s: Snapshot) => Promise<void>; hasData: boolean; onBackupFile?: (h: FileHandle) => void }
@@ -12,9 +13,30 @@ export function ImportPanel({ onImport, hasData, onBackupFile }: Props) {
   const [text, setText] = useState('')
   const [msg, setMsg] = useState<{ ok: boolean; lines: string[] } | null>(null)
   const canOpen = !!onBackupFile && autosaveSupported()
+  // Şifreli yedek: önce parola istenir. Şifreli dosya otomatik kayda önerilmez (kayıt şifresiz yazar).
+  const [locked, setLocked] = useState<EncryptedBackup | null>(null)
+  const [pw, setPw] = useState('')
+
+  async function unlock() {
+    if (!locked) return
+    try {
+      const plain = await decryptText(locked, pw)
+      setLocked(null)
+      setPw('')
+      await run(plain)
+    } catch {
+      setMsg({ ok: false, lines: [t('import.errors.wrongPassword')] })
+    }
+  }
 
   async function run(json: string, handle?: FileHandle) {
     try {
+      const raw: unknown = (() => { try { return JSON.parse(json) } catch { return null } })()
+      if (isEncrypted(raw)) {
+        setLocked(raw)
+        setMsg(null)
+        return
+      }
       const { snapshot, warnings } = importAny(json)
       if (hasData && !confirm(t('import.replaceWarning'))) return
       await onImport(snapshot)
@@ -59,6 +81,14 @@ export function ImportPanel({ onImport, hasData, onBackupFile }: Props) {
           </label>
         )}
       </div>
+      {locked && (
+        <form className="row" onSubmit={(e) => { e.preventDefault(); void unlock() }}>
+          <label className="field">{t('import.password')}
+            <input type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} autoFocus />
+          </label>
+          <button className="btn p" disabled={!pw}>{t('import.unlock')}</button>
+        </form>
+      )}
       {hasData && <p className="muted small">{t('import.replaceWarning')}</p>}
       <div role="status" className={msg?.ok ? 'ok' : 'err'}>{msg?.lines.map((l, i) => <p key={i}>{l}</p>)}</div>
     </section>
