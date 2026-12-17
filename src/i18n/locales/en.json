@@ -16,7 +16,7 @@
     "local": "Your data lives only in this browser, in IndexedDB. It is never sent to a server."
   },
   "data": {
-    "title": "Accounts",
+    "title": "Assets",
     "institutions_one": "{{count}} institution",
     "institutions_other": "{{count}} institutions",
     "items_one": "{{count}} item",
@@ -156,7 +156,7 @@
     "more": "More options"
   },
   "dash": {
-    "title": "Dashboard",
+    "title": "Summary",
     "display": "Display currency",
     "byCurrency": "By currency",
     "byRole": "By role",
@@ -184,7 +184,7 @@
     "dark": "Night mode"
   },
   "flow": {
-    "title": "Monthly cash flow",
+    "title": "Income & expenses",
     "empty": "Add income and costs that repeat every month: salary, rent, bills, premiums, investment orders.",
     "essential": "essential",
     "essentialHelp": "Essential cost (counts toward emergency fund)",
@@ -237,7 +237,7 @@
     "accounts": "Institutions and items",
     "compact": "Many items, so only institution totals are shown.",
     "footer": "Only included items are counted. Data stays on this device.",
-    "preview": "Report preview",
+    "preview": "Report",
     "previewHelp": "The report is one A4 page. For PDF, choose \"Save as PDF\" in the print dialog."
   },
   "close": {
@@ -296,7 +296,7 @@
     "assets": "Assets",
     "flows": "Income & expenses",
     "plan": "Plan",
-    "close": "Close & report",
+    "close": "Monthly close",
     "data": "Data & backup",
     "addTab": {
       "item": "Item",
@@ -304,6 +304,11 @@
       "flow": "Income / expense",
       "cur": "Currency"
     },
-    "backupAge": "Last backup {{days}} days ago"
+    "backupAge": "Last backup {{days}} days ago",
+    "emergency": "Emergency fund",
+    "report": "Report",
+    "added": "{{what}} added",
+    "deleted": "\"{{name}}\" deleted",
+    "undo": "Undo"
   }
 }
