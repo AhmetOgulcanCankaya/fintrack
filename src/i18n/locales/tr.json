@@ -215,7 +215,9 @@
     "noItems": "Acil fonda sayılması için kalemin rolünü \"Güvenlik fonu\" seç.",
     "monthsInvalid": "1 ile 36 arasında tam sayı girin.",
     "pendingLabel": "Bekleyen aktarım ({{c}})",
-    "arrived": "Para geldi, sıfırla"
+    "arrived": "Para geldi, sıfırla",
+    "investable": "Yatırıma ayrılabilir",
+    "investableBasis": "Ay sonu kalan {{month}} + acil fon fazlası {{surplus}}. Yatırım talimatların zaten giderlerde sayılıyor."
   },
   "backupReminder": {
     "never": "Henüz yedek almadın. Tarayıcı verisi silinirse her şey gider.",

@@ -215,7 +215,9 @@
     "noItems": "To count an item here, set its role to \"Emergency fund\".",
     "monthsInvalid": "Enter a whole number from 1 to 36.",
     "pendingLabel": "Pending transfer ({{c}})",
-    "arrived": "Money arrived, reset"
+    "arrived": "Money arrived, reset",
+    "investable": "Available to invest",
+    "investableBasis": "Month-end remainder {{month}} + emergency fund surplus {{surplus}}. Your investment orders already count as expenses."
   },
   "backupReminder": {
     "never": "You haven't made a backup yet. If the browser clears its data, everything is lost.",
