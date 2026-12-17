@@ -3,7 +3,7 @@ import type { Institution, Item, Rates } from '../db/types'
 import { EMPTY_GOLD } from './defaults'
 import { toRates } from './rates'
 import { sampleSnapshot } from './sample'
-import { allCurrencies, daysSinceBackup, emergencyHeldEur, essentialEur, fromEur, groupEur, includedItems, monthEndEur, toEur } from './value'
+import { allCurrencies, daysSinceBackup, emergencyHeldEur, essentialEur, fromEur, groupEur, includedItems, investableEur, monthEndEur, toEur } from './value'
 
 const rates: Rates = { TRY: 50, RON: 5, USD: 1.1, custom: { CHF: { rate: 0.9, ecb: true }, BTC: { rate: 0.00001, ecb: false } }, date: '2026-12-15', source: 'ecb' }
 
@@ -65,5 +65,13 @@ describe('aylık akış, acil fon, örnek veri', () => {
     expect(daysSinceBackup({ createdAt: '2026-12-01T00:00:00Z' }, now)).toBe(30)
     expect(daysSinceBackup({ createdAt: '2026-01-01T00:00:00Z', lastBackupAt: '2026-12-30T00:00:00Z' }, now)).toBe(1)
     expect(daysSinceBackup({}, now)).toBe(Infinity)
+  })
+})
+
+describe('yatırıma ayrılabilir', () => {
+  it('ay sonu kalan + acil fon fazlası; eksiler sıfırlanır', () => {
+    expect(investableEur(1000, 12000, 10000)).toBe(3000)
+    expect(investableEur(-50, 9000, 10000)).toBe(0)
+    expect(investableEur(500, 9000, 10000)).toBe(500)
   })
 })

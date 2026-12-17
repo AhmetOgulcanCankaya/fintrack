@@ -4,7 +4,7 @@ import type { DB } from '../db/db'
 import { deleteFlow, putFlow, putSettings, type Snapshot } from '../db/repo'
 import type { Settings } from '../db/types'
 import { newId } from '../domain/defaults'
-import { emergencyHeldEur, fromEur, essentialEur, monthEndEur, toEur } from '../domain/value'
+import { emergencyHeldEur, investableEur, fromEur, essentialEur, monthEndEur, toEur } from '../domain/value'
 import { EditFlow, FLOW_KINDS, FlowFields, readFlow } from './EditForms'
 import { flagInvalid, parseAmount, toInput, useLocale, useMoney, useNumberFormat } from './format'
 
@@ -87,6 +87,8 @@ export function EmergencyPanel({ db, data, settings: s, onChange }: Props) {
   const target = monthly * s.emergencyMonths
   const held = emergencyHeldEur(data.institutions, data.items, s.rates, s.goldPrices)
   const diff = held - target
+  const remaining = monthEndEur(data.flows, s.rates)
+  const investable = investableEur(remaining, held, target)
   const pct = target > 0 ? Math.min(held / target, 1) * 100 : 0
   const [bad, setBad] = useState(false)
   const errId = useId()
@@ -116,6 +118,12 @@ export function EmergencyPanel({ db, data, settings: s, onChange }: Props) {
           </p>
           <p className="muted small">{t('emergency.basis', { monthly: money(monthly), n: s.emergencyMonths })}</p>
         </>
+      )}
+      {monthly > 0 && (
+        <p className="invest">
+          <span>{t('emergency.investable')}</span><strong>{money(investable)}</strong>
+          <small className="muted">{t('emergency.investableBasis', { month: money(Math.max(remaining, 0)), surplus: money(Math.max(diff, 0)) })}</small>
+        </p>
       )}
       <PendingTransfer {...{ db, settings: s, onChange }} />
       {held === 0 && <p className="muted small">{t('emergency.noItems')}</p>}

@@ -72,3 +72,10 @@ export function daysSinceBackup(s: { lastBackupAt?: string; createdAt?: string }
   const since = s.lastBackupAt ?? s.createdAt
   return since ? (now - Date.parse(since)) / 86_400_000 : Infinity
 }
+
+/**
+ * Yatırıma ayrılabilir, EUR: ay sonu kalan (gelir − sabit gider, prim, mevcut yatırım talimatları ve harcama bütçesi)
+ * + acil fon fazlası. Eksi kalanlar sıfırlanır; açık hedefi dolduracak tutar ayrıca gösterilir.
+ */
+export const investableEur = (remainingEur: number, heldEur: number, targetEur: number) =>
+  Math.max(remainingEur, 0) + Math.max(heldEur - targetEur, 0)
