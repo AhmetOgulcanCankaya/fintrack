@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'none'; object-src 'none'; base-uri 'self'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinTrack gizlilik politikası / Privacy policy</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./pages.css" />
+</head>
+<body>
+<main>
+  <nav><a href="./">← FinTrack</a><a href="#en" hreflang="en" lang="en">English</a></nav>
+
+  <h1>Gizlilik politikası</h1>
+  <p class="muted">Son güncelleme: 17 Aralık 2026</p>
+  <p>FinTrack’in sunucusu, veritabanı ve kullanıcı hesabı yoktur. Girdiğin hiçbir finans verisi bize gönderilmez; biz göremeyiz, saklayamayız, satamayız.</p>
+
+  <h2 id="veri">Veriler nerede durur</h2>
+  <ul>
+    <li><strong>Tarayıcının kendi deposunda (IndexedDB).</strong> Kurumlar, kalemler, aylık akışlar, kapanışlar ve ayarlar yalnızca bu cihazdaki bu tarayıcıda durur. Uygulama, tarayıcıdan bu verinin kendiliğinden silinmemesini ister.</li>
+    <li><strong>Senin seçtiğin dosyalarda.</strong> “Yedeği indir”, “CSV indir” ve otomatik kayıt yalnızca senin seçtiğin yere dosya yazar. Otomatik kayıt dosyasının yeri yine bu tarayıcıda hatırlanır.</li>
+    <li><strong>Küçük ayarlar (localStorage).</strong> Dil, gece modu, son otomatik kayıt zamanı. Finans verisi değildir.</li>
+  </ul>
+  <p>Çerez, analitik ya da reklam kodu yoktur. Yazı tipi de sitenin kendi dosyasıdır.</p>
+
+  <h2>Sayfa nereye bağlanır</h2>
+  <table>
+    <thead><tr><th>Adres</th><th>Neden</th><th>Giden bilgi</th></tr></thead>
+    <tbody>
+      <tr><td>Sitenin adresi (GitHub Pages)</td><td>Uygulamanın dosyalarını indirmek</td><td>Standart istek. GitHub, ziyaretçinin IP adresini görür (<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub gizlilik bildirimi</a>).</td></tr>
+      <tr><td><code>api.frankfurter.dev</code></td><td>Her açılışta güncel ECB kurlarını almak</td><td>Yalnızca “güncel kurlar” isteği. Finans veri taşımaz; servis IP adresini görür.</td></tr>
+    </tbody>
+  </table>
+  <p>İleride isteğe bağlı Google Drive yedeği eklendiğinde bu sayfa önce güncellenecek; Drive’a giden dosya şifreli olacak ve uygulama yalnızca kendi dosyasına erişecek.</p>
+
+  <h2 id="dogrula">Kendin doğrula</h2>
+  <ol>
+    <li>Tarayıcının geliştirici araçlarını aç (Chrome’da F12 ya da ⌥⌘I) ve <strong>Network / Ağ</strong> sekmesine geç.</li>
+    <li>Sayfayı yenile, birkaç kalem ekle, yedek indir.</li>
+    <li>Listede yalnızca sitenin kendi adresi ve <code>api.frankfurter.dev</code> görünmeli.</li>
+  </ol>
+  <p>Ayrıca sayfa kaynağında bir <strong>Content-Security-Policy</strong> satırı vardır: tarayıcı, bu listede olmayan bir adrese isteği kendisi engeller. Kaynak kod herkese açıktır; footer’daki sürüm numarası, yayındaki kodun hangi sürüm etiketine karşılık geldiğini gösterir.</p>
+
+  <h2>Verini silmek</h2>
+  <p>Uygulamada “Veri ve yedek” bölümündeki <strong>Tüm verileri sil</strong> düğmesi ya da tarayıcının site verilerini temizleme ayarı yeterlidir. İndirdiğin dosyalar senin cihazında kalır; onları sen silersin.</p>
+
+  <h2>Not ve iletişim</h2>
+  <p>FinTrack yatırım tavsiyesi vermez; gösterilen hesaplar senin girdiğin sayılara dayanır. Soru ve hata bildirimi için: <a href="https://github.com/AhmetOgulcanCankaya/fintrack/issues">GitHub Issues</a>.</p>
+
+  <section id="en" lang="en">
+    <h1>Privacy policy</h1>
+    <p class="muted">Last updated: 17 December 2026</p>
+    <p>FinTrack has no server, no database and no user accounts. None of the financial data you enter is ever sent to us; we cannot see, keep or sell it.</p>
+
+    <h2 id="en-data">Where your data lives</h2>
+    <ul>
+      <li><strong>In your browser’s own storage (IndexedDB).</strong> Institutions, items, monthly flows, closes and settings stay only in this browser on this device. The app asks the browser not to clear this data on its own.</li>
+      <li><strong>In files you choose.</strong> “Download backup”, “Download CSV” and auto-save only write where you pick. The auto-save file’s location is remembered in this browser too.</li>
+      <li><strong>Small preferences (localStorage).</strong> Language, night mode, last auto-save time. Not financial data.</li>
+    </ul>
+    <p>There are no cookies, analytics or ads. The font is served from the site itself.</p>
+
+    <h2>What the page connects to</h2>
+    <table>
+      <thead><tr><th>Address</th><th>Why</th><th>What is sent</th></tr></thead>
+      <tbody>
+        <tr><td>The site’s address (GitHub Pages)</td><td>To download the app’s files</td><td>A standard request. GitHub sees the visitor’s IP address (<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>).</td></tr>
+        <tr><td><code>api.frankfurter.dev</code></td><td>To get current ECB rates on every visit</td><td>Only a “latest rates” request. No financial data; the service sees your IP address.</td></tr>
+      </tbody>
+    </table>
+    <p>When an optional Google Drive backup is added, this page will be updated first; the file sent to Drive will be encrypted and the app will only reach its own file.</p>
+
+    <h2 id="en-verify">Check it yourself</h2>
+    <ol>
+      <li>Open your browser’s developer tools (F12 or ⌥⌘I in Chrome) and go to the <strong>Network</strong> tab.</li>
+      <li>Reload the page, add a few items, download a backup.</li>
+      <li>Only the site’s own address and <code>api.frankfurter.dev</code> should appear.</li>
+    </ol>
+    <p>The page source also has a <strong>Content-Security-Policy</strong> line: the browser itself blocks requests to any address not on that list. The source code is public; the version number in the footer shows which release tag the live code matches.</p>
+
+    <h2>Deleting your data</h2>
+    <p>Use <strong>Delete all data</strong> under “Data &amp; backup”, or clear the site’s data in your browser settings. Files you downloaded stay on your device; you delete those yourself.</p>
+
+    <h2>Note and contact</h2>
+    <p>FinTrack is not investment advice; its figures are based on the numbers you enter. For questions and bug reports: <a href="https://github.com/AhmetOgulcanCankaya/fintrack/issues">GitHub Issues</a>.</p>
+  </section>
+</main>
+</body>
+</html>

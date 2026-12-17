@@ -314,5 +314,21 @@
     "gold": "Altın",
     "silver": "Gümüş"
   },
-  "metalQty": "{{qty}} g"
+  "metalQty": "{{qty}} g",
+  "footer": {
+    "data": "Verin",
+    "where": "Veriler nerede durur",
+    "privacy": "Gizlilik politikası",
+    "verify": "Kendin doğrula",
+    "format": "Veri biçimi",
+    "formatPage": "Yedek dosyası nasıl okunur",
+    "template": "Şablonu indir",
+    "project": "Proje",
+    "source": "Kaynak kod",
+    "version": "Sürüm v{{v}}",
+    "issues": "Hata bildir",
+    "note": "Not",
+    "noAdvice": "Yatırım tavsiyesi değildir.",
+    "rates": "Kurlar: ECB, Frankfurter üzerinden"
+  }
 }
