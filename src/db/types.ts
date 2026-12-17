@@ -146,4 +146,6 @@ export interface Settings {
   lastBackupAt?: string
   /** Kullanıcının başladığı an (ISO). Hiç yedek yoksa hatırlatma buradan sayar. */
   createdAt?: string
+  /** Örnek verilerle başlandıysa örneğin dili ('tr' | 'en'). Örnek veri bandı ve "değişti mi" kontrolü buna bakar. */
+  sample?: string
 }

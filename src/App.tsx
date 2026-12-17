@@ -14,7 +14,7 @@ import { Report } from './components/Report'
 import { requestPersistentStorage } from './db/db'
 import { getSettings, putClose, putSettings, replaceAll } from './db/repo'
 import { buildClose, missedMonth } from './domain/close'
-import { sampleSnapshot } from './domain/sample'
+import { sampleModified, sampleSnapshot } from './domain/sample'
 import { daysSinceBackup, groupEur, includedItems } from './domain/value'
 import { useMoney, useMonthLabel } from './components/format'
 import { defaultSettings, emptySnapshot } from './domain/defaults'
@@ -43,6 +43,7 @@ export default function App() {
   // Yedekten yüklenen dosya (Chrome/Edge): otomatik kaydın bu dosyaya yazması önerilir.
   const [fileOffer, setFileOffer] = useState<FileHandle | null>(null)
   const [backupPw, setBackupPw] = useState('')
+  const [sampleCleared, setSampleCleared] = useState(false)
   const monthLabel = useMonthLabel()
   const auto = useAutoSave(data)
   const changes = useChangesSinceBackup(data)
@@ -107,6 +108,15 @@ export default function App() {
     await reload()
   }
 
+  // Örnek veri bandı: değiştirilmemiş örnek sormadan silinir, değiştirilmişse bir kez onay istenir.
+  async function clearSample() {
+    if (!db || !data) return
+    if (sampleModified(data) && !confirm(t('sample.confirm'))) return
+    await replaceAll(db, emptySnapshot())
+    setSampleCleared(true)
+    await reload()
+  }
+
   async function backupNow(filename?: string, password?: string) {
     if (!db || !data?.settings) return
     const settings = { ...data.settings, lastBackupAt: new Date().toISOString() }
@@ -139,10 +149,19 @@ export default function App() {
     const days = daysSinceBackup(p.settings)
     return (
       <>
-        <Shell view={view} setView={setView} total={money(total)} backupDays={days >= 30 ? Math.floor(days) : null}
+        <Shell view={view} setView={setView} total={money(total)} backupDays={days >= 30 && !p.settings.sample ? Math.floor(days) : null}
           dark={dark} setDark={setDark} add={add} setAdd={setAdd} addForm={addForm} toast={toast} dismissToast={() => setToast(null)}>
           <NotifyContext.Provider value={notify}>
           {error && <p className="err" role="alert">{error}</p>}
+          {p.settings.sample && (
+            <section className="pan banner" aria-labelledby="sample-title">
+              <div>
+                <strong id="sample-title">{t('sample.title')}</strong>
+                <p className="muted small" style={{ margin: 0 }}>{t('sample.help')}</p>
+              </div>
+              <button className="btn p" onClick={() => void clearSample()}>{t('sample.action')}</button>
+            </section>
+          )}
           {fileOffer && (
             <section className="pan banner" role="status">
               <span>{t('import.adoptHelp', { name: fileOffer.name })}</span>
@@ -158,7 +177,7 @@ export default function App() {
           )}
           {view === 'summary' && (
             <>
-              {(days >= 30 || changes >= 10) && !(auto.lastAt && auto.status === 'ready' && openedAt - Date.parse(auto.lastAt) < 86_400_000) && (
+              {(days >= 30 || changes >= 10) && !p.settings.sample && !(auto.lastAt && auto.status === 'ready' && openedAt - Date.parse(auto.lastAt) < 86_400_000) && (
                 <section className="pan banner" role="status">
                   <span>{days < 30 ? t('backupReminder.changes', { n: changes })
                     : p.settings.lastBackupAt ? t('backupReminder.old', { days: Math.floor(days) }) : t('backupReminder.never')}</span>
@@ -265,6 +284,7 @@ export default function App() {
 
       {error && <p className="err" role="alert">{error}</p>}
 
+      {db && data && !started && sampleCleared && <p className="pan ok" role="status">{t('sample.cleared')}</p>}
       {db && data && !started && (
         <section className="pan">
           <h2>{t('start.title')}</h2>

@@ -343,5 +343,12 @@
     "rates": "Rates: ECB, via Frankfurter",
     "metals": "Metal prices: gold-api.com",
     "license": "License: AGPL-3.0"
+  },
+  "sample": {
+    "title": "You're trying FinTrack with sample data",
+    "help": "The institutions, amounts and plan here are made up. When you're ready, delete them and start with your own.",
+    "action": "Delete sample data, start with mine",
+    "confirm": "You've changed the sample data. Deleting removes those changes too and can't be undone. To keep what you tried, download a backup from “Data & backup” first.\n\nDelete the sample data?",
+    "cleared": "Sample data deleted. You can start with your own data."
   }
 }

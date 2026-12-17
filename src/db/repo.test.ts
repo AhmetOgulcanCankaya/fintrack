@@ -58,3 +58,16 @@ describe('IndexedDB veri katmanı', () => {
     expect(all[0].remainingEur).toBe(999)
   })
 })
+
+describe('örnek veri', () => {
+  it('kaydedilip geri okununca "değişmedi" sayılır, bir tutar değişince "değişti"', async () => {
+    const { sampleModified, sampleSnapshot } = await import('../domain/sample')
+    await repo.replaceAll(db, sampleSnapshot('tr'))
+    const back = await repo.exportSnapshot(db)
+    expect(back.settings?.sample).toBe('tr')
+    expect(sampleModified(back)).toBe(false)
+    expect(sampleModified({ ...back, settings: { ...back.settings!, displayCurrency: 'TRY', metalPrices: { gold: 3700, silver: 43, date: '2026-12-18' } } })).toBe(false)
+    const item = back.items[0]
+    expect(sampleModified({ ...back, items: [{ ...item, name: item.name + ' (düzenlendi)' }, ...back.items.slice(1)] })).toBe(true)
+  })
+})
