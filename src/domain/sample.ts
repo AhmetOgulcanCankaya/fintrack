@@ -52,7 +52,8 @@ export function sampleSnapshot(lang: string, rates: Rates = FALLBACK_RATES, now 
     flow('fun', L('Eğlence', 'Fun'), 'spending', 1000, 'RON'),
   ]
 
-  const metalPrices = { gold: 2650, silver: 31, date: now.toISOString() }
+  // Tarihsiz: örnek fiyat yer tutucudur, açılışta yayımlanan güncel fiyat hemen yerine geçsin.
+  const metalPrices = { gold: 2650, silver: 31, date: '' }
   const settings: Settings = {
     ...defaultSettings(rates),
     metalPrices,
