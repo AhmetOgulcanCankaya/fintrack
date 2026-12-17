@@ -26,3 +26,6 @@ dist-ssr
 # Gerçek finans verisi depoya girmesin
 prototype-export*.json
 *-backup*.json
+
+# Derlemede gold-api.com’dan üretilir (scripts/fetch-prices.ts)
+public/prices.json

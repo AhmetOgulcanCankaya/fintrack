@@ -146,8 +146,9 @@
     "named": "Düzenle: {{name}}",
     "metals": {
       "title": "Maden fiyatları",
-      "help": "Altın ve gümüş fiyatı USD/troy ons (31,1035 g) olarak elle girilir. Şimdilik otomatik çekilmiyor; ileride bir fiyat sağlayıcısı eklenecek.",
-      "price": "{{metal}}, USD/ons"
+      "help": "Altın ve gümüş fiyatı USD/troy ons (31,1035 g). Günde 3 kez gold-api.com’dan güncellenir. Elle düzeltirsen, daha yeni bir fiyat gelene kadar seninki kullanılır.",
+      "price": "{{metal}}, USD/ons",
+      "asOf": "Fiyat zamanı: {{date}}"
     }
   },
   "first": {
@@ -338,6 +339,7 @@
     "issues": "Hata bildir",
     "note": "Not",
     "noAdvice": "Yatırım tavsiyesi değildir.",
-    "rates": "Kurlar: ECB, Frankfurter üzerinden"
+    "rates": "Kurlar: ECB, Frankfurter üzerinden",
+    "metals": "Maden fiyatları: gold-api.com"
   }
 }

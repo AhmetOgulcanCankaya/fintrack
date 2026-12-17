@@ -18,6 +18,7 @@ import { sampleSnapshot } from './domain/sample'
 import { daysSinceBackup, groupEur, includedItems } from './domain/value'
 import { useMoney, useMonthLabel } from './components/format'
 import { defaultSettings, emptySnapshot } from './domain/defaults'
+import { fetchPublished, newerMetalPrices } from './domain/prices'
 import { fetchEcbAll, fetchEcbRates, toRates } from './domain/rates'
 import { LANGUAGES } from './i18n'
 import { downloadCsv } from './domain/csv'
@@ -68,26 +69,34 @@ export default function App() {
     requestPersistentStorage().then(setPersist, () => setPersist(false))
   }, [])
 
-  // Spec: kurlar sayfa her açıldığında ECB'den çekilir; çekilemezse son kayıtlı kur kalır.
+  // Spec: kurlar ve maden fiyatları sayfa her açıldığında güncellenir; çekilemezse son kayıtlı değer kalır.
+  // Kurlar ECB'den (Frankfurter), maden fiyatları sitenin kendi prices.json dosyasından gelir.
+  // İkisi tek ayar kaydında: birbirinin yazdığını ezmesin diye ikisi de gelince tek seferde yazılır.
   const started = !!data?.settings
   const hasItems = !!data?.items.length
   useEffect(() => {
     if (!db || !started) return
     const ctrl = new AbortController()
-    fetchEcbAll(ctrl.signal)
-      .then(async (ecb) => {
-        const s = await getSettings(db)
-        if (!s) return
-        // Elle düzeltilen kur, ECB daha yeni bir kur yayımlayana kadar korunur.
-        if (s.rates.source === 'manual' && s.rates.date >= ecb.date) return
-        // Eklenen birimlerden ECB'de olanlar güncellenir, elle girilenler korunur.
-        const rates = toRates(ecb, s.rates.custom)
-        if (JSON.stringify(rates) !== JSON.stringify(s.rates)) {
-          await putSettings(db, { ...s, rates })
-          await reload()
-        }
-      })
-      .catch(() => !ctrl.signal.aborted && setRatesFailed(true))
+    void Promise.allSettled([fetchEcbAll(ctrl.signal), fetchPublished(ctrl.signal)]).then(async ([ecb, metals]) => {
+      if (ctrl.signal.aborted) return
+      if (ecb.status === 'rejected') setRatesFailed(true)
+      const s = await getSettings(db)
+      if (!s) return
+      let next = s
+      // Elle düzeltilen kur, ECB daha yeni bir kur yayımlayana kadar korunur.
+      // Eklenen birimlerden ECB'de olanlar güncellenir, elle girilenler korunur.
+      if (ecb.status === 'fulfilled' && !(s.rates.source === 'manual' && s.rates.date >= ecb.value.date)) {
+        const rates = toRates(ecb.value, s.rates.custom)
+        if (JSON.stringify(rates) !== JSON.stringify(s.rates)) next = { ...next, rates }
+      }
+      // Elle girilen maden fiyatı da daha yeni bir fiyat yayımlanana kadar korunur.
+      const metalPrices = metals.status === 'fulfilled' ? newerMetalPrices(s.metalPrices, metals.value) : null
+      if (metalPrices) next = { ...next, metalPrices }
+      if (next !== s) {
+        await putSettings(db, next)
+        await reload()
+      }
+    })
     return () => ctrl.abort()
   }, [db, started, reload])
 

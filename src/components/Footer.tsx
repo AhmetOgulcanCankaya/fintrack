@@ -37,6 +37,7 @@ export function Footer() {
         <ul>
           <li>{t('footer.noAdvice')}</li>
           <li><a href="https://frankfurter.dev/">{t('footer.rates')}</a></li>
+          <li><a href="https://www.gold-api.com/">{t('footer.metals')}</a></li>
         </ul>
       </div>
     </footer>

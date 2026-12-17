@@ -146,8 +146,9 @@
     "named": "Edit: {{name}}",
     "metals": {
       "title": "Metal prices",
-      "help": "Gold and silver prices are entered by hand in USD per troy ounce (31.1035 g). They are not fetched automatically yet; a price provider is planned.",
-      "price": "{{metal}}, USD/oz"
+      "help": "Gold and silver prices in USD per troy ounce (31.1035 g). Updated 3 times a day from gold-api.com. If you correct them by hand, yours are used until a newer price arrives.",
+      "price": "{{metal}}, USD/oz",
+      "asOf": "Price as of {{date}}"
     }
   },
   "first": {
@@ -338,6 +339,7 @@
     "issues": "Report a bug",
     "note": "Note",
     "noAdvice": "Not investment advice.",
-    "rates": "Rates: ECB, via Frankfurter"
+    "rates": "Rates: ECB, via Frankfurter",
+    "metals": "Metal prices: gold-api.com"
   }
 }

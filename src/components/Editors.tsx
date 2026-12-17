@@ -173,6 +173,9 @@ export function MetalPricesForm({ db, settings: s, onChange }: Props) {
     <section className="pan half">
       <h2>{t('edit.metals.title')}</h2>
       <p className="muted small">{t('edit.metals.help')}</p>
+      {s.metalPrices.date && (
+        <p className="muted small">{t('edit.metals.asOf', { date: new Date(s.metalPrices.date).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' }) })}</p>
+      )}
       <form className="form" onSubmit={submit} key={locale + s.metalPrices.date}>
         {METALS.map((m) => (
           <label key={m}>{t('edit.metals.price', { metal: t(`metal.${m}`) })}
