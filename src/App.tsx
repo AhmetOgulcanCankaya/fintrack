@@ -23,6 +23,7 @@ import { downloadCsv } from './domain/csv'
 import { downloadSnapshot } from './import/snapshot'
 import type { FileHandle } from './autosave'
 import { useAutoSave } from './useAutoSave'
+import { useChangesSinceBackup } from './useChangesSinceBackup'
 import { AutoSave } from './components/AutoSave'
 import { exportSnapshot } from './db/repo'
 import { useFinTrackData } from './useFinTrackData'
@@ -42,6 +43,7 @@ export default function App() {
   const [backupPw, setBackupPw] = useState('')
   const monthLabel = useMonthLabel()
   const auto = useAutoSave(data)
+  const changes = useChangesSinceBackup(data)
   const money = useMoney(data?.settings ?? defaultSettings())
   const [view, setView] = useView()
   const [add, setAdd] = useState<AddTab | null>(null)
@@ -144,9 +146,10 @@ export default function App() {
           )}
           {view === 'summary' && (
             <>
-              {days >= 30 && !(auto.lastAt && auto.status === 'ready' && Date.now() - Date.parse(auto.lastAt) < 86_400_000) && (
+              {(days >= 30 || changes >= 10) && !(auto.lastAt && auto.status === 'ready' && Date.now() - Date.parse(auto.lastAt) < 86_400_000) && (
                 <section className="pan banner" role="status">
-                  <span>{p.settings.lastBackupAt ? t('backupReminder.old', { days: Math.floor(days) }) : t('backupReminder.never')}</span>
+                  <span>{days < 30 ? t('backupReminder.changes', { n: changes })
+                    : p.settings.lastBackupAt ? t('backupReminder.old', { days: Math.floor(days) }) : t('backupReminder.never')}</span>
                   <button className="btn p" onClick={() => void backupNow()}>{t('backupReminder.action')}</button>
                 </section>
               )}
@@ -227,7 +230,7 @@ export default function App() {
 
   return (
     <>
-    <main className="wrap">
+    <div className="wrap">
       <header className="top">
         <div>
           <h1>{t('app.title')}</h1>
@@ -236,7 +239,7 @@ export default function App() {
         <div className="row">
           <div className="seg" role="group" aria-label={t('lang.label')}>
             {LANGUAGES.map((l) => (
-              <button key={l} aria-pressed={lang === l} onClick={() => void i18n.changeLanguage(l)}>
+              <button key={l} lang={l} aria-pressed={lang === l} onClick={() => void i18n.changeLanguage(l)}>
                 {t(`lang.${l}`)}
               </button>
             ))}
@@ -245,6 +248,8 @@ export default function App() {
             onClick={() => setDark(!dark)}>{dark ? '☀' : '☾'}</button>
         </div>
       </header>
+      {/* header, main'in kardeşi olsun diye (banner landmark); main ızgarayı bozmasın diye display: contents */}
+      <main className="contents">
 
       {error && <p className="err" role="alert">{error}</p>}
 
@@ -268,7 +273,9 @@ export default function App() {
             <section className="pan">
               <h2>{t('first.title')}</h2>
               <ol className="steps">
-                <li className={data.institutions.length ? 'done' : ''}>{t('first.institution')}</li>
+                <li className={data.institutions.length ? 'done' : ''}>
+                  {t('first.institution')}{data.institutions.length > 0 && <span className="sr-only"> ({t('first.done')})</span>}
+                </li>
                 <li>{t('first.item')}</li>
               </ol>
             </section>
@@ -286,7 +293,8 @@ export default function App() {
         <ImportPanel hasData={started} onImport={async (s) => { await replaceAll(db, s); await reload() }} onBackupFile={setFileOffer} />
       )}
 
-    </main>
+      </main>
+    </div>
     <Footer />
     </>
   )

@@ -88,7 +88,7 @@ export function Shell({ view, setView, total, backupDays, dark, setDark, add, se
         <div className="spacer" />
         <div className="seg lang" role="group" aria-label={t('lang.label')}>
           {LANGUAGES.map((l) => (
-            <button key={l} aria-pressed={lang === l} onClick={() => void i18n.changeLanguage(l)}>{t(`lang.${l}`)}</button>
+            <button key={l} lang={l} aria-pressed={lang === l} onClick={() => void i18n.changeLanguage(l)}>{t(`lang.${l}`)}</button>
           ))}
         </div>
         <button className="nav quiet" aria-pressed={dark} onClick={() => setDark(!dark)}>{dark ? '☀' : '☾'} {t('theme.dark')}</button>
@@ -100,7 +100,7 @@ export function Shell({ view, setView, total, backupDays, dark, setDark, add, se
           <h1 className="ttl">{t(`nav.${view}`)}</h1>
           <div className="tot" hidden={view === 'summary'}><small>{t('data.total')}</small><b>{total}</b></div>
           {backupDays !== null && (
-            <button className="chip warn d-only" onClick={() => go('data')}>{t('nav.backupAge', { days: backupDays })}</button>
+            <button className="chip warn d-only" onClick={() => go('data')}>{Number.isFinite(backupDays) ? t('nav.backupAge', { days: backupDays }) : t('nav.backupNever')}</button>
           )}
           <button className="btn p sm d-only" onClick={() => openAdd(last)}>+ {t('nav.add')}</button>
         </header>

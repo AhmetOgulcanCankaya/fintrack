@@ -125,6 +125,9 @@ export function RatesForm({ db, settings: s, onChange }: Props) {
     const r = { TRY: parseAmount(f.get('TRY'), locale), RON: parseAmount(f.get('RON'), locale), USD: parseAmount(f.get('USD'), locale) }
     const bad = (['TRY', 'RON', 'USD'] as const).find((c) => !(r[c] > 0))
     if (bad) return flagInvalid(form, bad, t('edit.invalidPositive'))
+    // Eklenen birimlerde de geçersiz kur sessizce yok sayılmasın.
+    const badCustom = Object.keys(s.rates.custom ?? {}).find((c) => !(parseAmount(f.get(c), locale) > 0))
+    if (badCustom) return flagInvalid(form, badCustom, t('edit.invalidPositive'))
     const custom = Object.fromEntries(Object.entries(s.rates.custom ?? {}).map(([c, v]) => {
       const rate = parseAmount(f.get(c), locale)
       return [c, rate > 0 ? { ...v, rate } : v]
@@ -158,6 +161,9 @@ export function MetalPricesForm({ db, settings: s, onChange }: Props) {
     e.preventDefault()
     const form = e.currentTarget
     const f = new FormData(form)
+    // Boş alan 0 (fiyat girilmemiş) demektir; yazılmış ama sayı olmayan ya da eksi değer hata verir.
+    const badMetal = METALS.find((m) => String(f.get(m) ?? '').trim() !== '' && !(parseAmount(f.get(m), locale) >= 0))
+    if (badMetal) return flagInvalid(form, badMetal, t('edit.invalidNumber'))
     const p = Object.fromEntries(METALS.map((m) => [m, parseAmount(f.get(m), locale) || 0])) as Record<Metal, number>
     if (METALS.every((m) => p[m] === s.metalPrices[m])) return
     await putSettings(db, { ...s, metalPrices: { ...p, date: new Date().toISOString() } })
@@ -199,6 +205,7 @@ export function CurrencyForm({ db, data, settings: s, onChange }: Props) {
     const code = String(f.get('code')).trim().toUpperCase()
     if (!/^[A-Z]{3}$/.test(code)) return setMsg({ ok: false, text: t('currency.invalid') })
     if (allCurrencies(s.rates).includes(code)) return setMsg({ ok: false, text: t('currency.exists', { code }) })
+    if (String(f.get('rate') ?? '').trim() !== '' && !(parseAmount(f.get('rate'), locale) > 0)) return flagInvalid(form, 'rate', t('edit.invalidPositive'))
     setBusy(true)
     const ecb = await fetchEcbAll().then((j) => j.rates[code], () => null)
     setBusy(false)

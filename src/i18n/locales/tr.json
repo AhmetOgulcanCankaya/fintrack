@@ -154,7 +154,8 @@
     "title": "İlk adım",
     "institution": "Paranın durduğu yeri ekle: banka, sigorta şirketi ya da \"Cüzdan\".",
     "item": "Oraya bir kalem ekle: hesap, fon, poliçe, BES veya altın. İlk kalemden sonra panon açılır.",
-    "more": "Başka seçenekler"
+    "more": "Başka seçenekler",
+    "done": "tamam"
   },
   "dash": {
     "title": "Özet",
@@ -230,7 +231,8 @@
   "backupReminder": {
     "never": "Henüz yedek almadın. Tarayıcı verisi silinirse her şey gider.",
     "old": "Son yedeğin {{days}} gün önce. Yeni bir yedek al.",
-    "action": "Şimdi yedek al"
+    "action": "Şimdi yedek al",
+    "changes": "Son yedekten beri {{n}} değişiklik yaptın. Yeni bir yedek al."
   },
   "report": {
     "button": "PDF rapor",
@@ -314,7 +316,8 @@
     "report": "Rapor",
     "added": "{{what}} eklendi",
     "deleted": "\"{{name}}\" silindi",
-    "undo": "Geri al"
+    "undo": "Geri al",
+    "backupNever": "Henüz yedek yok"
   },
   "metal": {
     "gold": "Altın",
