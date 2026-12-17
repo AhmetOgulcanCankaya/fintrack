@@ -141,7 +141,7 @@ h3 { font-size: 15px; font-weight: 800; margin: 0 0 4px; text-transform: upperca
 .check-total summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
 /* Plan listesi */
 .plan { list-style: none; margin: 8px 0 12px; padding: 0; }
-.plan li { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); padding: 6px 0; }
+.plan li { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); padding: 6px 0; }
 .plan .check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
 .plan input { width: 22px; height: 22px; margin-top: 2px; flex: none; }
 .plan small { display: block; color: var(--mut); font-size: 13px; }
@@ -244,6 +244,10 @@ h3 { font-size: 15px; font-weight: 800; margin: 0 0 4px; text-transform: upperca
 .filters { margin: 4px 0 8px; }
 .m-only { display: none; align-self: flex-start; margin: 0 10px 8px; }
 @media (max-width: 899px) { .m-only { display: inline-flex; } }
+.plan .substeps { flex-basis: 100%; list-style: none; margin: 4px 0 0 32px; padding: 0; }
+.plan .substeps li { border-bottom: 0; padding: 2px 0; flex-wrap: nowrap; }
+.plan .subadd input { width: 100%; min-height: 32px; font-size: 14px; border: 1px dashed var(--line); background: transparent; }
+.plan .subcount { margin-left: 32px; flex-basis: 100%; }
 .planedit { flex: 1; padding: 8px 0; }
 .plan li > span { white-space: nowrap; }
 .autosave { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }

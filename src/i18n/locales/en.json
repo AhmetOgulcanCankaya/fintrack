@@ -260,7 +260,9 @@
     "progress": "{{done}} of {{total}} steps done",
     "step": "Step",
     "stepPh": "e.g. Invest surplus euros gradually",
-    "note": "Note (optional)"
+    "note": "Note (optional)",
+    "subAdd": "Add sub-step (Enter)",
+    "subProgress": "{{done}} / {{total}} sub-steps"
   },
   "trend": {
     "title": "Total assets",

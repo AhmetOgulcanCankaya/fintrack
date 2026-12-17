@@ -260,7 +260,9 @@
     "progress": "{{done}} / {{total}} adım tamam",
     "step": "Adım",
     "stepPh": "ör. Fazla euroyu kademeli yatır",
-    "note": "Not (isteğe bağlı)"
+    "note": "Not (isteğe bağlı)",
+    "subAdd": "Alt adım ekle (Enter)",
+    "subProgress": "{{done}} / {{total}} alt adım"
   },
   "trend": {
     "title": "Toplam varlık",
