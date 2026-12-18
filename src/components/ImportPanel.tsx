@@ -4,6 +4,7 @@ import type { Snapshot } from '../db/repo'
 import { autosaveSupported, openFile, type FileHandle } from '../autosave'
 import { decryptText, isEncrypted, type EncryptedBackup } from '../backup/crypto'
 import { ImportError, importAny } from '../import'
+import { PasswordField } from './PasswordField'
 
 interface Props { onImport: (s: Snapshot) => Promise<void>; hasData: boolean; onBackupFile?: (h: FileHandle) => void }
 
@@ -83,9 +84,7 @@ export function ImportPanel({ onImport, hasData, onBackupFile }: Props) {
       </div>
       {locked && (
         <form className="row" onSubmit={(e) => { e.preventDefault(); void unlock() }}>
-          <label className="field">{t('import.password')}
-            <input type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} autoFocus />
-          </label>
+          <PasswordField label={t('import.password')} value={pw} onChange={setPw} autoComplete="current-password" autoFocus />
           <button className="btn p" disabled={!pw}>{t('import.unlock')}</button>
         </form>
       )}

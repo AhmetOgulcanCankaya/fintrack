@@ -358,5 +358,9 @@
     "action": "Örnek verileri sil, kendi verimle başla",
     "confirm": "Örnek veride değişiklik yapmışsın. Silersen bunlar da gider ve geri alınamaz. Denediklerini saklamak istersen önce “Veri ve yedek” bölümünden yedeğini indir.\n\nÖrnek veriler silinsin mi?",
     "cleared": "Örnek veriler silindi. Kendi verinle başlayabilirsin."
+  },
+  "password": {
+    "show": "Göster",
+    "hide": "Gizle"
   }
 }
