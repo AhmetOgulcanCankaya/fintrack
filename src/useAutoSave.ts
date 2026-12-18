@@ -6,8 +6,10 @@ import type { Snapshot } from './db/repo'
 export const AUTOSAVE_MS = 10 * 60 * 1000
 const LAST_KEY = 'autosaveLast'
 const PRINT_KEY = 'autosavePrint'
+// Şifreli kayıt seçildi mi? Parolanın kendisi hiçbir yerde saklanmaz; yalnızca bu bayrak kalır.
+const ENC_KEY = 'autosaveEnc'
 
-type Status = 'off' | 'ready' | 'needsPermission' | 'error'
+type Status = 'off' | 'ready' | 'needsPermission' | 'needsPassword' | 'error'
 
 /**
  * Otomatik kayıt: açıksa her AUTOSAVE_MS'de (veri değiştiyse) ve `saveNow` ile (kapanış, rapor, elle) dosyaya yazar.
@@ -23,19 +25,23 @@ export function useAutoSave(data: Snapshot | null) {
   const latest = useRef(data)
   useEffect(() => { latest.current = data }, [data])
   const busy = useRef(false)
+  // Parola yalnızca bellekte (sekme kapanınca yok olur). Bayrak açıkken parola yoksa şifresiz yazmak yerine durulur.
+  const pw = useRef('')
+  const [encrypted, setEncrypted] = useState(() => localStorage.getItem(ENC_KEY) === '1')
   const print = useMemo(() => (data?.settings ? fingerprint(data) : null), [data])
 
   const write = useCallback(async (snap: Snapshot | null, force: boolean) => {
     if (!snap?.settings || busy.current) return // aynı anda tek yazma: dosya üst üste açılmaz
     const fp = fingerprint(snap)
     if (!force && fp === localStorage.getItem(PRINT_KEY)) return // değişiklik yoksa dosyaya hiç dokunma
+    if (localStorage.getItem(ENC_KEY) === '1' && !pw.current) return setStatus('needsPassword')
     busy.current = true
     setSaving(true)
     try {
       const h = await loadHandle()
       if (!h) return
       if (!(await hasPermission(h, force))) return setStatus('needsPermission')
-      await writeSnapshot(h, { ...snap, exportedAt: new Date().toISOString() })
+      await writeSnapshot(h, { ...snap, exportedAt: new Date().toISOString() }, pw.current || undefined)
       const at = new Date().toISOString()
       localStorage.setItem(LAST_KEY, at)
       localStorage.setItem(PRINT_KEY, fp)
@@ -53,7 +59,11 @@ export function useAutoSave(data: Snapshot | null) {
   // Açılışta: kayıtlı dosya varsa durumu belirle.
   useEffect(() => {
     if (!supported) return
-    void loadHandle().then(async (h) => setStatus(h ? ((await hasPermission(h)) ? 'ready' : 'needsPermission') : 'off'))
+    void loadHandle().then(async (h) => {
+      if (!h) return setStatus('off')
+      if (!(await hasPermission(h))) return setStatus('needsPermission')
+      setStatus(localStorage.getItem(ENC_KEY) === '1' ? 'needsPassword' : 'ready')
+    })
   }, [supported])
 
   useEffect(() => {
@@ -63,7 +73,15 @@ export function useAutoSave(data: Snapshot | null) {
   }, [status, write])
 
   return {
-    supported, status, lastAt, saving,
+    supported, status, lastAt, saving, encrypted,
+    /** Parolayı belleğe alır (boş = şifrelemeyi kapat) ve hemen yeniden yazar; şifreli/şifresiz geçiş dosyaya anında yansır. */
+    setPassword: async (p: string) => {
+      pw.current = p
+      if (p) localStorage.setItem(ENC_KEY, '1'); else localStorage.removeItem(ENC_KEY)
+      setEncrypted(!!p)
+      if (status === 'needsPassword') setStatus('ready')
+      if (status !== 'off') await write(latest.current, true)
+    },
     /** Dosyaya henüz yazılmamış değişiklik var mı (dosya okunmadan, bellekte). */
     dirty: status !== 'off' && print !== null && print !== savedPrint,
     /** Hemen yaz (kapanış, rapor ya da "Şimdi kaydet"); tıklama içinde çağrılırsa gerekirse izin de ister. */
@@ -72,6 +90,6 @@ export function useAutoSave(data: Snapshot | null) {
     grant: () => write(latest.current, true),
     /** Yüklenen yedek dosyasını otomatik kayıt dosyası yapar ve hemen yazar (tıklama içinde: izin ister). */
     adopt: async (h: FileHandle) => { await rememberFile(h); await write(latest.current, true) },
-    disable: async () => { await forgetFile(); localStorage.removeItem(PRINT_KEY); setSavedPrint(null); setStatus('off') },
+    disable: async () => { pw.current = ''; localStorage.removeItem(ENC_KEY); setEncrypted(false); await forgetFile(); localStorage.removeItem(PRINT_KEY); setSavedPrint(null); setStatus('off') },
   }
 }

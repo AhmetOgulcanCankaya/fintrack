@@ -199,7 +199,7 @@ export default function App() {
           {view === 'plan' && <PlanPanel db={db} settings={p.settings} onChange={reload} />}
           {view === 'close' && (
             <ClosePanel data={data} settings={p.settings} onClose={closeMonth} offerMonth={offerMonth}
-              onBackup={async (f) => { await backupNow(f); setOfferMonth(null) }} onDismissOffer={() => setOfferMonth(null)} />
+              onBackup={async (f, p) => { await backupNow(f, p); setOfferMonth(null) }} onDismissOffer={() => setOfferMonth(null)} />
           )}
           {view === 'report' && (
             <section className="pan">

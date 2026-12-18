@@ -18,10 +18,15 @@ export function parseSnapshot(raw: unknown): Snapshot {
   return { ...s, institutions: s.institutions.map((i) => ({ ...i, country: normalizeCountry(i.country) })) }
 }
 
+/** Dosyaya yazılacak metin: düz JSON ya da (parola verilirse) şifreli zarf. İndirme ve otomatik kayıt ortak kullanır. */
+export async function snapshotFileText(s: Snapshot, password?: string) {
+  const json = JSON.stringify(s, null, 1)
+  return password ? JSON.stringify(await encryptText(json, password)) : json
+}
+
 /** Tüm veriyi .json dosyası olarak indirir; parola verilirse dosya şifrelenir. */
 export async function downloadSnapshot(s: Snapshot, filename = `fintrack-backup-${s.exportedAt.slice(0, 10)}.json`, password?: string) {
-  const json = JSON.stringify(s, null, 1)
-  const blob = new Blob([password ? JSON.stringify(await encryptText(json, password)) : json], { type: 'application/json' })
+  const blob = new Blob([await snapshotFileText(s, password)], { type: 'application/json' })
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)
   a.download = filename
