@@ -289,3 +289,12 @@ a:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
 /* Boşluksuz uzun ad (ör. içe aktarılan 300 harf) sayfayı yatayda taşırmasın; tutar ve düğmeler bölünmez. */
 body { overflow-wrap: anywhere; }
 button, .num, .tag { overflow-wrap: normal; }
+
+/* v0.32.1: parola alanı (Göster/Gizle düğmeli), diğer alanlarla aynı kenar ve odak stili */
+.pw { position: relative; display: block; width: min(320px, 100%); }
+.pw input { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 10px 76px 10px 12px; min-height: 44px; border: 1.5px solid var(--field); border-radius: 4px; background: var(--pan); color: var(--ink); }
+.pw input:focus-visible { border-color: var(--ink); }
+.pw-toggle { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); min-height: 36px; padding: 0 10px; border: 0; border-radius: 4px; background: none; color: var(--mut); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.pw-toggle:hover, .pw-toggle[aria-pressed='true'] { color: var(--ink); }
+.autosave .row { align-items: flex-end; }
+.offer .pw { width: min(240px, 100%); }

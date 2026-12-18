@@ -27,6 +27,7 @@ import type { FileHandle } from './autosave'
 import { useAutoSave } from './useAutoSave'
 import { useChangesSinceBackup } from './useChangesSinceBackup'
 import { AutoSave } from './components/AutoSave'
+import { PasswordField } from './components/PasswordField'
 import { exportSnapshot } from './db/repo'
 import { useFinTrackData } from './useFinTrackData'
 
@@ -216,10 +217,7 @@ export default function App() {
               <section className="pan">
                 <h2>{t('backup.title')}</h2>
                 <p className="muted">{t('backup.help')}</p>
-                <label className="field">{t('backup.password')}
-                  <input type="password" autoComplete="new-password" value={backupPw} onChange={(e) => setBackupPw(e.target.value)}
-                    aria-describedby="pw-help" />
-                </label>
+                <PasswordField label={t('backup.password')} value={backupPw} onChange={setBackupPw} describedBy="pw-help" />
                 <p id="pw-help" className="muted small">{t('backup.passwordHelp')}</p>
                 <div className="row">
                   <button className="btn p" onClick={() => void backupNow(undefined, backupPw)}>{backupPw ? t('backup.exportEncrypted') : t('backup.export')}</button>

@@ -5,6 +5,7 @@ import type { Settings } from '../db/types'
 import { closeTotalEur, monthKey } from '../domain/close'
 import { useLocale, useMoney, useMonthLabel } from './format'
 import { TrendChart } from './TrendChart'
+import { PasswordField } from './PasswordField'
 
 interface Props {
   data: Snapshot; settings: Settings
@@ -46,8 +47,8 @@ export function ClosePanel({ data, settings: s, onClose, offerMonth, onBackup, o
           if (name) await onBackup(name.endsWith('.json') ? name : `${name}.json`, String(f.get('password')) || undefined)
         }}>
           <p className="ok full">{t('close.done', { month: label(offerMonth) })}</p>
-          <label>{t('close.filename')}<input name="filename" required defaultValue={`fintrack-kapanis-${offerMonth}.json`} /></label>
-          <label>{t('backup.password')}<input name="password" type="password" autoComplete="new-password" aria-describedby="close-pw-help" /></label>
+          <label className="field">{t('close.filename')}<input name="filename" required defaultValue={`fintrack-kapanis-${offerMonth}.json`} /></label>
+          <PasswordField name="password" label={t('backup.password')} describedBy="close-pw-help" />
           <p id="close-pw-help" className="muted small full">{t('close.passwordHelp')}</p>
           <button className="btn p">{t('close.download')}</button>
           <button type="button" className="btn" onClick={onDismissOffer}>{t('close.later')}</button>

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { useAutoSave } from '../useAutoSave'
 import { AUTOSAVE_MS } from '../useAutoSave'
 import { useLocale } from './format'
+import { PasswordField } from './PasswordField'
 
 /** Otomatik kayıt kartı (yedek bölümünün içinde). Desteklenmeyen tarayıcıda yalnızca açıklama gösterir. */
 export function AutoSave({ auto }: { auto: ReturnType<typeof useAutoSave> }) {
@@ -17,9 +18,7 @@ export function AutoSave({ auto }: { auto: ReturnType<typeof useAutoSave> }) {
         <>
           <p className="muted small">{t('autosave.help', { min: AUTOSAVE_MS / 60000 })}</p>
           <div className="row">
-            <label className="field">{t('autosave.passwordLabel')}
-              <input type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} aria-describedby="as-pw-help" />
-            </label>
+            <PasswordField label={t('autosave.passwordLabel')} value={pw} onChange={setPw} describedBy="as-pw-help" />
             {pw && <button className="btn p" onClick={async () => { await auto.setPassword(pw); setPw('') }}>{auto.status === 'needsPassword' ? t('autosave.unlock') : t('autosave.encrypt')}</button>}
             {auto.encrypted && <button className="btn" onClick={() => void auto.setPassword('')}>{t('autosave.removeEncryption')}</button>}
           </div>
