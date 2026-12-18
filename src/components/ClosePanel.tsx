@@ -11,7 +11,7 @@ interface Props {
   onClose: (month: string) => Promise<void>
   /** Kapanıştan hemen sonra yedek önerilen ay (varsa). */
   offerMonth: string | null
-  onBackup: (filename: string) => Promise<void>
+  onBackup: (filename: string, password?: string) => Promise<void>
   onDismissOffer: () => void
 }
 
@@ -41,11 +41,14 @@ export function ClosePanel({ data, settings: s, onClose, offerMonth, onBackup, o
       {offerMonth && (
         <form className="inline offer" role="status" onSubmit={async (e) => {
           e.preventDefault()
-          const name = String(new FormData(e.currentTarget).get('filename')).trim()
-          if (name) await onBackup(name.endsWith('.json') ? name : `${name}.json`)
+          const f = new FormData(e.currentTarget)
+          const name = String(f.get('filename')).trim()
+          if (name) await onBackup(name.endsWith('.json') ? name : `${name}.json`, String(f.get('password')) || undefined)
         }}>
           <p className="ok full">{t('close.done', { month: label(offerMonth) })}</p>
           <label>{t('close.filename')}<input name="filename" required defaultValue={`fintrack-kapanis-${offerMonth}.json`} /></label>
+          <label>{t('backup.password')}<input name="password" type="password" autoComplete="new-password" aria-describedby="close-pw-help" /></label>
+          <p id="close-pw-help" className="muted small full">{t('close.passwordHelp')}</p>
           <button className="btn p">{t('close.download')}</button>
           <button type="button" className="btn" onClick={onDismissOffer}>{t('close.later')}</button>
         </form>

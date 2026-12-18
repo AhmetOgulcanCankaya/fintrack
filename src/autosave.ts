@@ -1,5 +1,6 @@
 import { openDB } from 'idb'
 import type { Snapshot } from './db/repo'
+import { snapshotFileText } from './import/snapshot'
 
 // Otomatik dosyaya kaydetme (File System Access API: Chrome ve Edge masaüstü). Kullanıcı bir kez dosya seçer,
 // uygulama bu dosyayı zamanlayıcıyla ve önemli işlemlerden sonra günceller. Dosya tutamacı ayrı küçük bir
@@ -57,9 +58,10 @@ export async function hasPermission(h: Handle, ask = false): Promise<boolean> {
   return ask && (await h.requestPermission({ mode: 'readwrite' })) === 'granted'
 }
 
-export async function writeSnapshot(h: Handle, s: Snapshot) {
+export async function writeSnapshot(h: Handle, s: Snapshot, password?: string) {
+  const text = await snapshotFileText(s, password) // önce şifrele: hata olursa dosya hiç açılmaz, eski içerik bozulmaz
   const w = await h.createWritable()
-  await w.write(JSON.stringify(s, null, 1))
+  await w.write(text)
   await w.close()
 }
 

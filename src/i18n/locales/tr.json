@@ -105,7 +105,7 @@
     "export": "Yedeği indir (.json)",
     "csv": "CSV indir",
     "password": "Parola (isteğe bağlı)",
-    "passwordHelp": "Parola girersen yedek bu tarayıcıda şifrelenir (AES-GCM). Parola hiçbir yere gönderilmez ve saklanmaz: unutursan yedek açılamaz. Otomatik kayıt dosyası şifresizdir.",
+    "passwordHelp": "Parola girersen yedek bu tarayıcıda şifrelenir (AES-GCM). Parola hiçbir yere gönderilmez ve saklanmaz: unutursan yedek açılamaz. Otomatik kayıt için ayrı şifre seçeneği var.",
     "exportEncrypted": "Şifreli yedeği indir"
   },
   "edit": {
@@ -257,7 +257,8 @@
     "filename": "Dosya adı",
     "download": "Yedeği indir",
     "later": "Şimdi değil",
-    "year": "Yıl"
+    "year": "Yıl",
+    "passwordHelp": "Boş bırakırsan dosya şifresiz iner. Parola girersen dosya şifrelenir; unutursan açılamaz."
   },
   "check": {
     "title": "Kendi tahminimle karşılaştır",
@@ -294,7 +295,14 @@
     "dirty": "Kaydedilmemiş değişiklik var. En geç {{min}} dakikada kaydedilir; beklemeden çıkacaksan \"Şimdi kaydet\"e bas.",
     "on": "Açık. Son kayıt: {{time}}",
     "needsPermission": "Tarayıcı dosya iznini yeniden istiyor. \"İzin ver\"e bas.",
-    "error": "Dosyaya yazılamadı. Dosyayı yeniden seç."
+    "error": "Dosyaya yazılamadı. Dosyayı yeniden seç.",
+    "passwordLabel": "Şifreleme parolası (isteğe bağlı)",
+    "passwordHelp": "Parola girersen kayıt dosyası şifreli yazılır. Parola yalnızca bu sekmenin belleğinde tutulur, hiçbir yere kaydedilmez: uygulamayı her açışında bir kez yeniden girersin, o zamana kadar dosyaya yazılmaz. Parolayı unutursan dosya açılamaz. Boş bırakırsan dosya şifresiz yazılır: klasör Drive/Dropbox gibi bulutla eşitleniyorsa şifresiz dosya da buluta gider.",
+    "encrypt": "Şifrele",
+    "unlock": "Aç",
+    "removeEncryption": "Şifrelemeyi kapat",
+    "needsPassword": "Şifreli kayıt açık ama parola bellekte yok. Parolayı gir; girene kadar dosyaya yazılmaz.",
+    "onEncrypted": "Açık, şifreli. Son kayıt: {{time}}"
   },
   "nav": {
     "label": "Gezinme",
