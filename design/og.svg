@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#e7e4df"/>
+  <rect x="0" y="0" width="16" height="630" fill="#c8371e"/>
+  <text x="90" y="150" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="44" font-weight="800" fill="#161412">FinTrack</text>
+  <text x="90" y="260" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="64" font-weight="800" fill="#161412">Tüm varlığın ve ay sonu</text>
+  <text x="90" y="340" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="64" font-weight="800" fill="#161412">kalanın, tek ekranda.</text>
+  <text x="90" y="420" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="30" fill="#5e5852">Banka · fon · altın · döviz — EUR, TRY, RON, USD</text>
+  <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="26" font-weight="700">
+    <rect x="90" y="480" width="190" height="56" rx="28" fill="#c8371e"/><text x="185" y="517" text-anchor="middle" fill="#fff">Ücretsiz</text>
+    <rect x="300" y="480" width="190" height="56" rx="28" fill="none" stroke="#161412" stroke-width="2.5"/><text x="395" y="517" text-anchor="middle" fill="#161412">Hesapsız</text>
+    <rect x="510" y="480" width="330" height="56" rx="28" fill="none" stroke="#161412" stroke-width="2.5"/><text x="675" y="517" text-anchor="middle" fill="#161412">Veriler tarayıcında</text>
+  </g>
+  <text x="1110" y="590" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" fill="#5e5852">fintrack.cankaya.xyz</text>
+</svg>

@@ -2,13 +2,49 @@
 <html lang="tr">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FinTrack</title>
+    <title>FinTrack: çoklu para birimli varlık takibi, ücretsiz ve hesapsız</title>
+    <meta name="description" content="Banka, fon, altın ve döviz varlıklarını tek ekranda topla. EUR, TRY, RON, USD; aylık nakit akışı, acil durum fonu ve ay sonu kalan. Hesap yok, veriler yalnızca tarayıcında." />
+    <link rel="canonical" href="https://fintrack.cankaya.xyz/" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="theme-color" content="#e7e4df" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FinTrack" />
+    <meta property="og:url" content="https://fintrack.cankaya.xyz/" />
+    <meta property="og:title" content="FinTrack: tüm varlığın ve ay sonu kalanın, tek ekranda" />
+    <meta property="og:description" content="Çoklu para birimli varlık takibi: banka, fon, altın, döviz. Ücretsiz, hesapsız, veriler yalnızca tarayıcında." />
+    <meta property="og:image" content="https://fintrack.cankaya.xyz/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"WebApplication","name":"FinTrack","url":"https://fintrack.cankaya.xyz/","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":["tr","en"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"license":"https://www.gnu.org/licenses/agpl-3.0.html","description":"Çoklu para birimli kişisel varlık takibi: banka, fon, altın ve döviz tek ekranda; aylık nakit akışı ve acil durum fonu. Veriler yalnızca kullanıcının tarayıcısında."}
+    </script>
     <script src="./theme.js"></script>
+    <script type="module" src="/src/main.tsx"></script>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <!-- Uygulama açılınca bu tanıtım metninin yerini alır; arama motorları ve JavaScript'siz tarayıcılar bunu görür. -->
+    <div id="root">
+      <main class="wrap">
+        <section class="pan">
+          <h1>FinTrack: çoklu para birimli varlık takibi</h1>
+          <p>Birden fazla ülkede ve para biriminde birikimi olan haneler için ücretsiz kişisel finans panosu. Banka hesaplarını, yatırım fonlarını, sigorta ve BES birikimini, fiziki altını ve gümüşü EUR, TRY, RON ve USD ile tek ekranda topla.</p>
+          <ul>
+            <li>Toplam varlık, para birimine ve role göre dağılım; kurlar her açılışta ECB'den</li>
+            <li>Aylık nakit akışı ve ay sonu kalan, acil durum fonu hedefi, yatırıma ayrılabilir tutar</li>
+            <li>Aylık kapanışla varlık trendi, kur etkisi ayrımı, PDF rapor ve CSV</li>
+            <li>Hesap ve sunucu yok: veriler yalnızca tarayıcında; parolalı yedek ve otomatik dosyaya kayıt</li>
+          </ul>
+        </section>
+        <section class="pan" lang="en">
+          <h2>FinTrack: a private multi-currency net worth tracker</h2>
+          <p>A free personal finance dashboard for households with savings in several countries and currencies. Track bank accounts, funds, insurance and pension savings, gold and silver in EUR, TRY, RON and USD on one screen: net worth, monthly cash flow, emergency fund and what is left at month end. No account, no server: your data stays in your browser.</p>
+        </section>
+        <noscript><p class="pan">FinTrack bir web uygulamasıdır; kullanmak için JavaScript'i aç. / FinTrack is a web app; turn on JavaScript to use it.</p></noscript>
+      </main>
+    </div>
   </body>
 </html>

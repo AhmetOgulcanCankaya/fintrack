@@ -5,6 +5,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'none'; object-src 'none'; base-uri 'self'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FinTrack gizlilik politikası / Privacy policy</title>
+  <meta name="description" content="FinTrack’in sunucusu ve hesabı yok: finans verin yalnızca tarayıcında durur. Sayfanın nereye bağlandığını kendin nasıl doğrularsın." />
+  <link rel="canonical" href="https://fintrack.cankaya.xyz/gizlilik.html" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="stylesheet" href="./pages.css" />
 </head>
@@ -13,7 +15,7 @@
   <nav><a href="./">← FinTrack</a><a href="#en" hreflang="en" lang="en">English</a></nav>
 
   <h1>Gizlilik politikası</h1>
-  <p class="muted">Son güncelleme: 17 Aralık 2026</p>
+  <p class="muted">Son güncelleme: 19 Aralık 2026</p>
   <p>FinTrack’in sunucusu, veritabanı ve kullanıcı hesabı yoktur. Girdiğin hiçbir finans verisi bize gönderilmez; biz göremeyiz, saklayamayız, satamayız.</p>
 
   <h2 id="veri">Veriler nerede durur</h2>
@@ -28,11 +30,11 @@
   <table>
     <thead><tr><th>Adres</th><th>Neden</th><th>Giden bilgi</th></tr></thead>
     <tbody>
-      <tr><td>Sitenin adresi (GitHub Pages)</td><td>Uygulamanın dosyalarını indirmek</td><td>Standart istek. GitHub, ziyaretçinin IP adresini görür (<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub gizlilik bildirimi</a>).</td></tr>
+      <tr><td>Sitenin adresi (<code>fintrack.cankaya.xyz</code>)</td><td>Uygulamanın dosyalarını indirmek</td><td>Standart istek. Her web sunucusu gibi bu sunucu da erişim kaydına IP adresini, zamanı ve istenen dosyayı yazar; kayıtlar 14 gün sonra silinir. Finans verin bu isteklerde yoktur.</td></tr>
       <tr><td><code>api.frankfurter.dev</code></td><td>Her açılışta güncel ECB kurlarını almak</td><td>Yalnızca “güncel kurlar” isteği. Finans veri taşımaz; servis IP adresini görür.</td></tr>
     </tbody>
   </table>
-  <p>Altın ve gümüş fiyatı sitenin kendi <code>prices.json</code> dosyasından okunur. Bu dosyayı GitHub’ın sunucusu günde 3 kez <a href="https://www.gold-api.com/">gold-api.com</a>’dan çekip yazar; senin tarayıcın gold-api.com’a bağlanmaz.</p>
+  <p>Altın ve gümüş fiyatı sitenin kendi <code>prices.json</code> dosyasından okunur. Fiyatlar <a href="https://www.gold-api.com/">gold-api.com</a>’dan sunucu tarafında alınıp bu dosyaya yazılır; senin tarayıcın gold-api.com’a bağlanmaz.</p>
   <p>İleride isteğe bağlı Google Drive yedeği eklendiğinde bu sayfa önce güncellenecek; Drive’a giden dosya şifreli olacak ve uygulama yalnızca kendi dosyasına erişecek.</p>
 
   <h2 id="dogrula">Kendin doğrula</h2>
@@ -51,7 +53,7 @@
 
   <section id="en" lang="en">
     <h1>Privacy policy</h1>
-    <p class="muted">Last updated: 17 December 2026</p>
+    <p class="muted">Last updated: 19 December 2026</p>
     <p>FinTrack has no server, no database and no user accounts. None of the financial data you enter is ever sent to us; we cannot see, keep or sell it.</p>
 
     <h2 id="en-data">Where your data lives</h2>
@@ -66,11 +68,11 @@
     <table>
       <thead><tr><th>Address</th><th>Why</th><th>What is sent</th></tr></thead>
       <tbody>
-        <tr><td>The site’s address (GitHub Pages)</td><td>To download the app’s files</td><td>A standard request. GitHub sees the visitor’s IP address (<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>).</td></tr>
+        <tr><td>The site’s address (<code>fintrack.cankaya.xyz</code>)</td><td>To download the app’s files</td><td>A standard request. Like any web server, this one writes the IP address, time and requested file to its access log; logs are deleted after 14 days. Your financial data is never in these requests.</td></tr>
         <tr><td><code>api.frankfurter.dev</code></td><td>To get current ECB rates on every visit</td><td>Only a “latest rates” request. No financial data; the service sees your IP address.</td></tr>
       </tbody>
     </table>
-    <p>Gold and silver prices are read from the site’s own <code>prices.json</code> file. GitHub’s server fetches them from <a href="https://www.gold-api.com/">gold-api.com</a> 3 times a day and writes that file; your browser never connects to gold-api.com.</p>
+    <p>Gold and silver prices are read from the site’s own <code>prices.json</code> file. The prices are fetched from <a href="https://www.gold-api.com/">gold-api.com</a> on the server side and written to that file; your browser never connects to gold-api.com.</p>
     <p>When an optional Google Drive backup is added, this page will be updated first; the file sent to Drive will be encrypted and the app will only reach its own file.</p>
 
     <h2 id="en-verify">Check it yourself</h2>
