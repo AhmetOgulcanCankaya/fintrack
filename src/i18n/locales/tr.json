@@ -353,6 +353,7 @@
     "license": "Lisans: AGPL-3.0"
   },
   "sample": {
+    "sidebar": "Örnek veriyi sıfırla",
     "title": "Örnek verilerle deniyorsun",
     "help": "Buradaki kurumlar, tutarlar ve plan uydurma. Hazır olduğunda silip kendi verinle başla.",
     "action": "Örnek verileri sil, kendi verimle başla",

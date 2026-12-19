@@ -151,7 +151,8 @@ export default function App() {
     return (
       <>
         <Shell view={view} setView={setView} total={money(total)} backupDays={days >= 30 && !p.settings.sample ? Math.floor(days) : null}
-          dark={dark} setDark={setDark} add={add} setAdd={setAdd} addForm={addForm} toast={toast} dismissToast={() => setToast(null)}>
+          dark={dark} setDark={setDark} add={add} setAdd={setAdd} addForm={addForm} toast={toast} dismissToast={() => setToast(null)}
+          onClearSample={p.settings.sample ? () => void clearSample() : undefined}>
           <NotifyContext.Provider value={notify}>
           {error && <p className="err" role="alert">{error}</p>}
           {p.settings.sample && (

@@ -13,11 +13,13 @@ interface Props {
   /** Çekmecenin içeriği: seçili sekmenin formu. */
   addForm: ReactNode
   toast: Toast | null; dismissToast: () => void
+  /** Örnek veri açıksa verilir; kenar çubuğunun altında sıfırlama düğmesi çıkar. */
+  onClearSample?: () => void
   children: ReactNode
 }
 
 /** Sol kenar çubuğu (mobilde menü), sabit üst başlık, sağ altta + düğmesi ve Ekle çekmecesi. */
-export function Shell({ view, setView, total, backupDays, dark, setDark, add, setAdd, addForm, toast, dismissToast, children }: Props) {
+export function Shell({ view, setView, total, backupDays, dark, setDark, add, setAdd, addForm, toast, dismissToast, onClearSample, children }: Props) {
   const { t, i18n } = useTranslation()
   const [menu, setMenu] = useState(false)
   const sheet = useRef<HTMLElement>(null)
@@ -65,6 +67,7 @@ export function Shell({ view, setView, total, backupDays, dark, setDark, add, se
         <div className="grp">{t('nav.add')}</div>
         {ADD_TABS.map((a) => <button key={a} className="nav add" onClick={() => pick(a)}>+ {t(`nav.addTab.${a}`)}</button>)}
         <div className="spacer" />
+        {onClearSample && <button className="nav quiet" onClick={() => { setMenu(false); onClearSample() }}>{t('sample.sidebar')}</button>}
         <div className="seg lang" role="group" aria-label={t('lang.label')}>
           {LANGUAGES.map((l) => (
             <button key={l} lang={l} aria-pressed={lang === l} onClick={() => void i18n.changeLanguage(l)}>{t(`lang.${l}`)}</button>
