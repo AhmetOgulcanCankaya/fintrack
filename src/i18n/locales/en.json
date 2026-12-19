@@ -353,6 +353,7 @@
     "license": "License: AGPL-3.0"
   },
   "sample": {
+    "sidebar": "Reset sample data",
     "title": "You're trying FinTrack with sample data",
     "help": "The institutions, amounts and plan here are made up. When you're ready, delete them and start with your own.",
     "action": "Delete sample data, start with mine",
