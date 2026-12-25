@@ -57,6 +57,7 @@
     "errors": {
       "invalidJson": "Metin geçerli bir JSON değil.",
       "notPrototype": "Bu, prototipin dışa aktarma biçimine benzemiyor.",
+      "invalidBackup": "Yedek dosyası bozuk (\"{{detail}}\"). Hiçbir şey silinmedi.",
       "missingRates": "Kurlar eksik veya sıfır.",
       "wrongPassword": "Parola yanlış ya da dosya bozuk."
     },
@@ -296,7 +297,7 @@
     "dirty": "Kaydedilmemiş değişiklik var. En geç {{min}} dakikada kaydedilir; beklemeden çıkacaksan \"Şimdi kaydet\"e bas.",
     "on": "Açık. Son kayıt: {{time}}",
     "needsPermission": "Tarayıcı dosya iznini yeniden istiyor. \"İzin ver\"e bas.",
-    "error": "Dosyaya yazılamadı. Dosyayı yeniden seç.",
+    "error": "Dosyaya yazılamadı; 10 dakikada bir yeniden denenir. Düzelmezse dosyayı yeniden seç.",
     "passwordLabel": "Şifreleme parolası (isteğe bağlı)",
     "passwordHelp": "Parola girersen kayıt dosyası şifreli yazılır. Parola yalnızca bu sekmenin belleğinde tutulur, hiçbir yere kaydedilmez: uygulamayı her açışında bir kez yeniden girersin, o zamana kadar dosyaya yazılmaz. Parolayı unutursan dosya açılamaz. Boş bırakırsan dosya şifresiz yazılır: klasör Drive/Dropbox gibi bulutla eşitleniyorsa şifresiz dosya da buluta gider.",
     "encrypt": "Şifrele",

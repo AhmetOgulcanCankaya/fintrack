@@ -67,7 +67,8 @@ export function useAutoSave(data: Snapshot | null) {
   }, [supported])
 
   useEffect(() => {
-    if (status !== 'ready') return
+    // Hata durumunda da dene: çoğu hata geçicidir (kilitli klasör, dolu disk); izin/parola ise kullanıcıyı bekler.
+    if (status !== 'ready' && status !== 'error') return
     const id = setInterval(() => void write(latest.current, false), AUTOSAVE_MS)
     return () => clearInterval(id)
   }, [status, write])

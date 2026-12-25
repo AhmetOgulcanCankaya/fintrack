@@ -41,7 +41,10 @@ export interface ImportResult {
   warnings: { key: string; field?: string }[]
 }
 
-export class ImportError extends Error {}
+export class ImportError extends Error {
+  detail: string
+  constructor(key: string, detail = '') { super(key); this.detail = detail }
+}
 
 /** Yapıştırılan metni çözer. Düğmenin çıktısını veya ham `finpano-v5` nesnesini kabul eder. */
 export function parsePrototypeJson(text: string): PrototypeExport {

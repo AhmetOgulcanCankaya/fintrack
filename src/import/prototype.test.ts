@@ -96,4 +96,11 @@ describe('importAny', async () => {
     const noSettings = { format: 'fintrack', version: 1, institutions: [], items: [], flows: [], closes: [], settings: null }
     expect(() => importAny(JSON.stringify(noSettings))).toThrow(ImportError)
   })
+  it('içeriği bozuk yedeği reddeder (kur 0, kalem tutarsız ya da kurumsuz)', () => {
+    const good = convertPrototype(parsePrototypeJson(text)).snapshot
+    const tweak = (f: (s: typeof good) => void) => { const c = structuredClone(good); f(c); return JSON.stringify(c) }
+    expect(() => importAny(tweak((c) => { c.settings!.rates.USD = 0 }))).toThrow('invalidBackup')
+    expect(() => importAny(tweak((c) => { c.items[0].institutionId = 'yok' }))).toThrow('invalidBackup')
+    expect(() => importAny(tweak((c) => { (c.items[0] as { amount?: unknown }).amount = 'x'; (c.items[0] as { quantity?: unknown }).quantity = undefined }))).toThrow('invalidBackup')
+  })
 })

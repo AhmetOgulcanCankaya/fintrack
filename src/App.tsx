@@ -164,6 +164,12 @@ export default function App() {
               <button className="btn p" onClick={() => void clearSample()}>{t('sample.action')}</button>
             </section>
           )}
+          {auto.status === 'error' && (
+            <section className="pan banner" role="alert">
+              <span className="warn">{t('autosave.error')}</span>
+              <button className="btn" onClick={() => void auto.saveNow()}>{t('autosave.saveNow')}</button>
+            </section>
+          )}
           {fileOffer && (
             <section className="pan banner" role="status">
               <span>{t('import.adoptHelp', { name: fileOffer.name })}</span>

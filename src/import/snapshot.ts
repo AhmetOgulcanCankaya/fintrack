@@ -4,6 +4,31 @@ import { encryptText } from '../backup/crypto'
 import { normalizeCountry } from '../domain/country'
 import { ImportError } from './prototype'
 
+const num = (n: unknown) => typeof n === 'number' && Number.isFinite(n)
+const bad = (detail: string): never => { throw new ImportError('invalidBackup', detail) }
+
+/** İçerik doğrulaması: bozuk yedek, mevcut veriyi silmeden önce (replaceAll'dan önce) reddedilir. */
+function validateContents(s: Snapshot) {
+  const r = s.settings!.rates
+  for (const k of ['TRY', 'RON', 'USD'] as const) if (!(r?.[k] > 0)) bad(`${k}`)
+  for (const [code, c] of Object.entries(r.custom ?? {})) if (!(c?.rate > 0)) bad(code)
+  for (const c of s.closes) {
+    if (typeof c.month !== 'string') bad('close')
+    for (const k of ['TRY', 'RON', 'USD'] as const) if (!(c.rates?.[k] > 0)) bad(`${c.month} ${k}`)
+  }
+  const inst = new Set<string>()
+  for (const i of s.institutions) { if (!i.id) bad('institution'); inst.add(i.id) }
+  const ids = new Set<string>()
+  for (const it of s.items) {
+    const name = String(it.name ?? it.id)
+    if (!it.id || ids.has(it.id)) bad(name)
+    ids.add(it.id)
+    if (!inst.has(it.institutionId)) bad(name)
+    if (!num(it.kind === 'metal' ? it.quantity : it.amount)) bad(name)
+  }
+  for (const f of s.flows) if (!f.id || !num(f.amount)) bad(String(f.name ?? f.id))
+}
+
 /** FinTrack'in kendi yedek dosyasını (.json) çözer ve basitçe doğrular. */
 export function parseSnapshot(raw: unknown): Snapshot {
   const o = raw as Partial<Snapshot> | null
@@ -15,6 +40,7 @@ export function parseSnapshot(raw: unknown): Snapshot {
   if (!o.settings) throw new ImportError('notPrototype')
   // Elle düzenlenmiş yedekte bozuk ülke kodu kaydı reddettirmez, boş bırakılır.
   const s = migrateSnapshot(o as Snapshot)
+  validateContents(s)
   return { ...s, institutions: s.institutions.map((i) => ({ ...i, country: normalizeCountry(i.country) })) }
 }
 
