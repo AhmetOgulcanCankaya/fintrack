@@ -160,6 +160,7 @@
     "done": "done"
   },
   "dash": {
+    "noMetalPrice": "No price set for: {{metals}}. Counted as 0 in the total. Enter the price.",
     "title": "Summary",
     "display": "Display currency",
     "byCurrency": "By currency",

@@ -160,6 +160,7 @@
     "done": "tamam"
   },
   "dash": {
+    "noMetalPrice": "Fiyatı girilmemiş maden var ({{metals}}); toplamda 0 sayılıyor. Fiyatı girin.",
     "title": "Özet",
     "display": "Gösterim para birimi",
     "byCurrency": "Para birimine göre",

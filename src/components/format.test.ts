@@ -7,6 +7,9 @@ describe('parseAmount', () => {
     expect(parseAmount('12.000,50', 'tr-TR')).toBe(12000.5)
     expect(parseAmount('50,5', 'tr-TR')).toBe(50.5)
     expect(parseAmount(' 85 000 ', 'tr-TR')).toBe(85000)
+    expect(parseAmount('12.5', 'tr-TR')).toBe(12.5)
+    expect(parseAmount('0.75', 'tr-TR')).toBe(0.75)
+    expect(parseAmount('1.500', 'tr-TR')).toBe(1500)
   })
 
   it('İngilizce yazımı okur', () => {

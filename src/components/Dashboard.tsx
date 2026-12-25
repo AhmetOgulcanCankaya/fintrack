@@ -19,6 +19,7 @@ export function Dashboard({ db, data, settings: s, onChange, ratesFailed }: Prop
   const byCurrency = groupEur(items, (i) => (i.kind === 'metal' ? i.metal : i.currency), s.rates, s.metalPrices)
   const byRole = groupEur(items, (i: Item) => i.role, s.rates, s.metalPrices)
   const total = byCurrency.reduce((sum, g) => sum + g.eur, 0)
+  const unpriced = [...new Set(items.flatMap((i) => (i.kind === 'metal' && !(s.metalPrices[i.metal] > 0) ? [i.metal] : [])))]
   const custom = Object.entries(s.rates.custom ?? {})
 
   return (
@@ -46,6 +47,7 @@ export function Dashboard({ db, data, settings: s, onChange, ratesFailed }: Prop
         {' · '}{t(`rates.source.${s.rates.source}`)}
         {ratesFailed && <span className="warn"> · {t('rates.offline')}</span>}
       </p>
+      {unpriced.length > 0 && <p className="warn small" role="alert">{t('dash.noMetalPrice', { metals: unpriced.map((m) => t(`metal.${m}`)).join(', ') })}</p>}
       <TotalCheck settings={s} totalEur={total} db={db} onChange={onChange} />
       <div className="dist">
         <Distribution title={t('dash.byCurrency')} total={total} money={money}

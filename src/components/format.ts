@@ -7,7 +7,9 @@ export const useLocale = () => (useTranslation().i18n.resolvedLanguage === 'tr' 
 /** Formdaki sayıyı seçili dile göre okur: tr'de "12.000,50", en'de "12,000.50". Boşsa NaN. */
 export function parseAmount(v: FormDataEntryValue | null, locale: string): number {
   const s = String(v ?? '').replace(/\s/g, '')
-  return parseFloat(locale === 'tr-TR' ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, ''))
+  // tr'de virgülsüz tek nokta + 1-2 hane ondalıktır ("12.5"); 3 hane binliktir ("1.500")
+  if (locale === 'tr-TR') return parseFloat(/^\d*\.\d{1,2}$/.test(s) ? s : s.replace(/\./g, '').replace(',', '.'))
+  return parseFloat(s.replace(/,/g, ''))
 }
 
 /** Forma önceden yazılan sayı: gruplamasız ve tam hassasiyette, parseAmount aynen geri okur. */
