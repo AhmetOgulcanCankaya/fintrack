@@ -52,8 +52,8 @@ export function ImportPanel({ onImport, hasData, onBackupFile }: Props) {
       // Yalnızca FinTrack yedeği aynı biçimde yazılabilir; prototip çıktısının üzerine yazmayı önermeyiz.
       if (handle && (JSON.parse(json) as { format?: unknown }).format === 'fintrack') onBackupFile?.(handle)
     } catch (e) {
-      const key = e instanceof ImportError ? (e.message as 'invalidJson' | 'notPrototype' | 'missingRates') : null
-      setMsg({ ok: false, lines: [key ? t(`import.errors.${key}`) : String(e)] })
+      const key = e instanceof ImportError ? (e.message as 'invalidJson' | 'notPrototype' | 'missingRates' | 'invalidBackup') : null
+      setMsg({ ok: false, lines: [key ? t(`import.errors.${key}`, { detail: (e as ImportError).detail }) : String(e)] })
     }
   }
 
